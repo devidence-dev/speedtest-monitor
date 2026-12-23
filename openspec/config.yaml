@@ -1,0 +1,34 @@
+schema: spec-driven
+
+context: |
+  Write all artifacts, code, comments, and docs in English, whatever the language of the conversation.
+  Speedtest Monitor measures an internet connection on a schedule. One container, one process, one SQLite file.
+  Architecture decisions are in docs/adr/. Read them first and do not contradict an accepted ADR;
+  a change that needs a different decision adds a new ADR.
+  go.laravel.com is pinned (ADR 0002). Check its APIs in the docs bundled with the module, never from memory
+  of Laravel PHP: .agents/skills/writing-laravel-go-apps/scripts/docs-path.sh prints their location.
+  Go and Node run in Docker. See README.md for the test command.
+  A real test uses about 2 GB of traffic on the owner's line. Automated tests never run the real Ookla CLI.
+  Results hold IP and MAC addresses. Never put real ones in fixtures, logs, or docs.
+
+rules:
+  proposal:
+    - Keep proposals under 400 words and state what is out of scope.
+  specs:
+    - Describe observable behavior with concrete, testable scenarios, including failures.
+  design:
+    - Record alternatives and why they lost. Reuse existing packages before adding new ones.
+    - Add an interface only for an external dependency (ADR 0004).
+  tasks:
+    - Keep each task small enough to implement and verify in one sitting.
+    - Write the test before the logic it covers.
+    - End with go vet, go test -race, and openspec validate --strict.
+
+operations:
+  apply:
+    guidance:
+      - Do not commit, push, or change dependencies beyond what the design names.
+      - Report skipped or failed checks explicitly.
+  archive:
+    guidance:
+      - Check that the automated checks passed on the current code before archiving.

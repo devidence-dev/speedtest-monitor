@@ -6,6 +6,7 @@ This is a full-stack Laravel for Go application with an Inertia + React + TypeSc
 
 - Write everything in English: code, comments, docs, UI text, and commit messages.
 - Read `docs/adr/` before changing the design. Record new decisions there.
+- Changes in behavior follow OpenSpec (ADR 0008): `openspec/specs/` holds the current behavior and `openspec/changes/` the approved work.
 - Keep `go.laravel.com` pinned. Upgrade it only on request (ADR 0002).
 - Run Go and Node in Docker when they are not installed locally.
 - `speedtest-tracker/` is an ignored checkout of the upstream project, for reference only.

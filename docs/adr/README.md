@@ -13,3 +13,4 @@ Statuses: **Accepted** (confirmed), **Proposed** (needs confirmation or testing)
 | [0005](0005-sqlite-schema-and-importer.md) | New SQLite schema and importer | Accepted |
 | [0006](0006-authelia-oidc-login.md) | OIDC login with Authelia and group-based roles | Accepted |
 | [0007](0007-test-execution-and-scheduling.md) | Execution and scheduling of tests | Accepted |
+| [0008](0008-openspec-for-behavior.md) | OpenSpec describes behavior, ADRs record decisions | Proposed |
