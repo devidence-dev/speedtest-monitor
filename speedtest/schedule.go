@@ -67,20 +67,30 @@ func (s *Scheduler) Check(ctx context.Context) error {
 	return err
 }
 
-// due reports whether the cron expression has a time after last, up to and including now.
-func due(expression, timezone string, last, now time.Time) (bool, error) {
+// Next returns the next time the cron expression runs after the given time,
+// or the zero time when nothing is scheduled or the expression never fires.
+func Next(expression, timezone string, after time.Time) (time.Time, error) {
 	if expression == "" {
-		return false, nil
+		return time.Time{}, nil
 	}
 	schedule, err := cronParser.Parse(expression)
 	if err != nil {
-		return false, fmt.Errorf("speedtest: invalid schedule %q: %w", expression, err)
+		return time.Time{}, fmt.Errorf("speedtest: invalid schedule %q: %w", expression, err)
 	}
 	location, err := time.LoadLocation(timezone)
 	if err != nil {
-		return false, fmt.Errorf("speedtest: invalid time zone: %w", err)
+		return time.Time{}, fmt.Errorf("speedtest: invalid time zone: %w", err)
 	}
-	next := schedule.Next(last.In(location))
+
+	return schedule.Next(after.In(location)), nil
+}
+
+// due reports whether the cron expression has a time after last, up to and including now.
+func due(expression, timezone string, last, now time.Time) (bool, error) {
+	next, err := Next(expression, timezone, last)
+	if err != nil {
+		return false, err
+	}
 
 	return !next.IsZero() && !next.After(now), nil
 }

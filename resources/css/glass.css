@@ -1,0 +1,122 @@
+/*
+ * Glass recipe. Every surface shares it, and a variant only sets variables.
+ * Glass inside glass gets no blur of its own: it costs a layer and shows nothing more.
+ */
+.glass {
+    border: 1px solid var(--rim);
+    background: linear-gradient(165deg, var(--sheen), transparent 46%), var(--glass-fill);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.7);
+    backdrop-filter: blur(var(--glass-blur)) saturate(1.7);
+    box-shadow:
+        inset 0 1px 0 var(--rim-top),
+        inset 0 -1px 0 var(--rim-bottom),
+        var(--glass-shadow);
+}
+.glass-panel {
+    --glass-fill: var(--glass-panel);
+    --glass-blur: var(--blur-panel);
+    --glass-shadow: var(--shadow-panel);
+    border-radius: var(--radius-panel);
+}
+.glass-bar {
+    --glass-fill: var(--glass-bar);
+    --glass-blur: var(--blur-bar);
+    --glass-shadow: var(--shadow-bar);
+    border-radius: var(--radius-round);
+}
+.glass-control {
+    border: 1px solid var(--rim);
+    background: var(--glass-control);
+    box-shadow: inset 0 1px 0 var(--rim-top);
+    transition:
+        background-color var(--motion-quick),
+        color var(--motion-quick),
+        opacity var(--motion-quick);
+}
+
+.glass-panel-danger {
+    --glass-fill: var(--glass-danger);
+}
+
+.segmented {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: repeat(var(--count), minmax(0, 1fr));
+    padding: 3px;
+    border-radius: var(--radius-round);
+}
+.segmented::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 3px auto 3px 3px;
+    width: calc((100% - 6px) / var(--count));
+    border: 1px solid var(--rim);
+    border-radius: inherit;
+    background: var(--glass-thumb);
+    box-shadow:
+        inset 0 1px 0 var(--rim-top),
+        var(--shadow-thumb);
+    transform: translateX(calc(100% * var(--index)));
+    transition: transform var(--motion-slide);
+}
+.segmented[data-has-current="false"]::before {
+    opacity: 0;
+}
+.segmented a {
+    display: grid;
+    place-items: center;
+    min-height: 38px;
+    padding: 0 16px;
+    border-radius: inherit;
+    font-size: var(--size-label);
+    font-weight: 600;
+    color: var(--ink-soft);
+    white-space: nowrap;
+}
+.segmented a[aria-current],
+.segmented a:hover {
+    color: var(--ink);
+}
+
+.select-control {
+    min-height: 46px;
+}
+.select-control option {
+    background: var(--ground);
+    color: var(--ink);
+}
+
+.toggle-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 36px;
+    padding: 0 14px;
+    border-radius: var(--radius-round);
+    font-size: var(--size-label);
+    font-weight: 600;
+}
+.toggle-chip:hover {
+    background: var(--glass-control-hover);
+}
+.toggle-chip[aria-pressed="false"] {
+    background: transparent;
+    color: var(--ink-soft);
+    font-weight: 500;
+    box-shadow: none;
+}
+.toggle-chip[aria-pressed="false"] svg {
+    opacity: 0.4;
+}
+
+.page-shell {
+    max-width: 1160px;
+    margin: 0 auto;
+}
+
+.chart-plot {
+    position: relative;
+    height: 270px;
+}

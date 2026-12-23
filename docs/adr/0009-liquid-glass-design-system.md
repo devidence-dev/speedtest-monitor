@@ -1,6 +1,6 @@
 # 0009. Liquid glass design system in four layers
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-23
 
 ## Context
@@ -10,7 +10,7 @@ The interface takes the look of Apple's liquid glass, as Kodama does. An audit o
 ## Decision
 
 - Build the interface in four layers: tokens, primitives, components, and pages. A layer uses only the layers below it.
-- `resources/css/tokens.css` is the only file with raw colors, sizes, shadows, and radii. Limits: 5 text sizes, 3 radii, and 3 shadows. A new value replaces one or has a reason in the change that adds it.
+- `resources/css/tokens.css` is the only file with raw colors, text sizes, shadows, and radii. Limits: 5 text sizes, 3 radii, and 3 shadows. A new value replaces one or has a reason in the change that adds it.
 - Each color defines both themes in one declaration with `light-dark()`.
 - One glass recipe serves every surface. Variants only set variables.
 - Primitives know nothing about speed tests. Components receive only the data they show.

@@ -13,7 +13,7 @@ The application measures and stores results, but there is no way to see them. Th
 - Add a history page with every result, including failed tests and their errors.
 - Refresh the dashboard by itself every minute.
 - Follow the light or dark theme of the device and work on a phone.
-- Look like liquid glass, in the style of Kodama, built from design tokens, primitives, and reusable components (ADR 0009). `mockup/` shows the result with invented data.
+- Look like liquid glass, in the style of Kodama, built from design tokens, primitives, and reusable components (ADR 0009).
 - Stop loading fonts from a third-party server, so opening the dashboard contacts no other site.
 
 Out of scope: a theme switch, optical refraction, login, starting a test by hand, choosing servers, changing settings, deleting results, exporting, thresholds, and a custom date range. Actions that change something come with the login. Until then the application must not be reachable from outside the development machine.

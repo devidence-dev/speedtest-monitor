@@ -36,7 +36,7 @@ Inertia with React is installed and used only by the sample page. `models.Result
 
 ### Design system
 
-`mockup/tokens.css` and `mockup/glass.css` are the real files, not examples: move them to `resources/css/` unchanged. `mockup/index.html` is the visual reference for layout, sizes, and states. Its script is throwaway code and must not be copied. Delete `mockup/` from the change when the pages match it.
+The tokens and the glass recipe were designed in a mock-up, approved by the owner, and moved to `resources/css/`. The mock-up was deleted once the pages matched it.
 
 Each layer uses only the layers above it in this table (ADR 0009):
 
@@ -62,5 +62,5 @@ Pure functions and their tests go in `resources/js/lib/`, and shared types in `r
 
 - [The pages have no login yet] → The server listens on `127.0.0.1` by default, and there is no production image. The login comes before the deployment.
 - [A test every minute would put 43,000 points in the month] → Accepted. Hourly tests are the known use, and each test uses about 2 GB.
-- [Blur costs graphics work on weak devices] → At most seven blurred surfaces per page, none nested, and none when the device asks for less transparency.
+- [Blur costs graphics work on weak devices] → At most eight blurred surfaces per page, none nested, and none when the device asks for less transparency.
 - [Orange and aqua have low contrast on white] → Values are also in the tiles, the tooltip, and the history.

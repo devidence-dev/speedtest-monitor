@@ -7,15 +7,13 @@ interface Props {
 
 export default function ErrorPage({ error }: Props) {
     return (
-        <>
-            <div className="flex min-h-screen items-center justify-center bg-white px-6 text-[#1b1b18]">
-                <main className="flex items-center gap-4 text-[#706f6c]">
-                    <span className="border-r border-[#1b1b18]/10 pr-4 text-lg font-medium text-[#1b1b18]">
-                        {error.status}
-                    </span>
-                    <p className="text-sm">{error.message}</p>
-                </main>
-            </div>
-        </>
+        <div className="flex min-h-screen items-center justify-center bg-ground px-6 text-ink">
+            <main className="glass glass-panel flex items-center gap-4 px-6 py-5 text-ink-soft">
+                <span className="border-r border-hairline pr-4 text-heading font-semibold text-ink">
+                    {error.status}
+                </span>
+                <p className="text-label">{error.message}</p>
+            </main>
+        </div>
     );
 }

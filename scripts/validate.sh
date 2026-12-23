@@ -38,8 +38,11 @@ docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -e GOFLAGS=-buildvcs=fal
 	exit 1
 }
 
-echo "==> tsc ($NODE_IMAGE)"
+echo "==> tokens"
+sh scripts/check-tokens.sh
+
+echo "==> tsc and js tests ($NODE_IMAGE)"
 mkdir -p "$CACHE/npm"
 docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -e npm_config_cache=/cache -v "$CACHE/npm:/cache" -v "$PWD:/app" -w /app "$NODE_IMAGE" \
-	sh -c 'npm ci --ignore-scripts --prefer-offline --no-audit --no-fund >/dev/null && npm run --silent types:check'
+	sh -c 'npm ci --ignore-scripts --prefer-offline --no-audit --no-fund >/dev/null && npm run --silent types:check && npm test'
 echo "==> validation passed"

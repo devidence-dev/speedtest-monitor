@@ -1,14 +1,90 @@
 @import "tailwindcss";
+@import "./tokens.css";
+/* In a layer, so a utility on the element can still override the recipe. */
+@import "./glass.css" layer(components);
 
 @source "../js";
-
 @source not "../../storage";
 
-@source inline("flex items-center justify-between gap-1 rounded-md border border-gray-200 border-gray-300 border-gray-900 bg-gray-900 hover:bg-gray-50 px-3 py-1.5 text-sm text-white text-gray-400 text-gray-700");
+/* Some names repeat those of tokens.css, which wins because it is outside any layer. */
+@theme inline {
+    --color-*: initial;
+    --text-*: initial;
+    --radius-*: initial;
+    --shadow-*: initial;
+    --blur-*: initial;
+    --font-*: initial;
 
-@theme {
-    --font-sans:
-        "Instrument Sans", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji",
-        "Segoe UI Symbol", "Noto Color Emoji";
-    --font-serif: "Instrument Serif", ui-serif, Georgia, serif;
+    --color-ground: var(--ground);
+    --color-ink: var(--ink);
+    --color-ink-soft: var(--ink-soft);
+    --color-accent: var(--accent);
+    --color-danger: var(--danger);
+    --color-hairline: var(--hairline);
+
+    --color-series-download: var(--series-download);
+    --color-series-upload: var(--series-upload);
+    --color-series-ping: var(--series-ping);
+
+    --color-glass-panel: var(--glass-panel);
+    --color-glass-bar: var(--glass-bar);
+    --color-glass-control: var(--glass-control);
+    --color-glass-control-hover: var(--glass-control-hover);
+    --color-glass-thumb: var(--glass-thumb);
+    --color-glass-danger: var(--glass-danger);
+
+    --color-rim: var(--rim);
+    --color-rim-top: var(--rim-top);
+    --color-rim-bottom: var(--rim-bottom);
+
+    --text-caption: var(--size-caption);
+    --text-label: var(--size-label);
+    --text-body: var(--size-body);
+    --text-heading: var(--size-heading);
+    --text-figure: var(--size-figure);
+
+    --radius-control: var(--radius-control);
+    --radius-panel: var(--radius-panel);
+    --radius-round: var(--radius-round);
+
+    --shadow-panel: var(--shadow-panel);
+    --shadow-bar: var(--shadow-bar);
+    --shadow-thumb: var(--shadow-thumb);
+
+    --blur-panel: var(--blur-panel);
+    --blur-bar: var(--blur-bar);
+
+    --font-ui: var(--font-ui);
+}
+
+@layer base {
+    *,
+    *::before,
+    *::after {
+        box-sizing: border-box;
+        min-width: 0;
+    }
+
+    body {
+        margin: 0;
+        min-height: 100vh;
+        color: var(--ink);
+        font: var(--size-body) / 1.5 var(--font-ui);
+        -webkit-font-smoothing: antialiased;
+        background:
+            radial-gradient(620px 460px at 0 0, var(--glow-cyan), transparent 70%),
+            radial-gradient(680px 520px at 100% 8%, var(--glow-blue), transparent 70%),
+            radial-gradient(760px 520px at 38% 82%, var(--glow-deep), transparent 72%), var(--ground);
+        background-attachment: fixed;
+    }
+
+    button,
+    a {
+        cursor: pointer;
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+    }
 }

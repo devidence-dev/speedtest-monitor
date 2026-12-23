@@ -47,4 +47,6 @@ type Result struct {
 
 	Raw        *string `json:"-"` // original CLI output, which holds IP and MAC addresses
 	ImportedID *int64  `json:"-"` // ID in the Speedtest Tracker database it came from
+
+	Server *Server `json:"server" model:"belongs_to"`
 }
