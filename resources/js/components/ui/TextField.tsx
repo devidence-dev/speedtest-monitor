@@ -7,7 +7,7 @@ export interface TextFieldProps extends Omit<InputHTMLAttributes<HTMLInputElemen
     wrapperClassName?: string;
 }
 
-export function TextField({ label, hint, error, wrapperClassName, className, ...props }: TextFieldProps) {
+export function TextField({ label, hint, error, wrapperClassName, className, ...props }: Readonly<TextFieldProps>) {
     const id = useId();
     const hintId = hint ? `${id}-hint` : undefined;
     const errorId = error ? `${id}-error` : undefined;

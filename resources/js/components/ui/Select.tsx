@@ -29,7 +29,7 @@ export function Select({
     name,
     disabled = false,
     className,
-}: SelectProps) {
+}: Readonly<SelectProps>) {
     const id = useId();
     const hintId = hint ? `${id}-hint` : undefined;
     const errorId = error ? `${id}-error` : undefined;

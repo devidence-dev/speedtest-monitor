@@ -1,5 +1,5 @@
 import { router } from '@inertiajs/react';
-import { type FormEvent, useMemo, useState } from 'react';
+import { type SubmitEvent, useMemo, useState } from 'react';
 import { formatBytes, formatDateTime, formatTestCount } from '../lib/format';
 import { buildTimeZoneOptions, CUSTOM_SCHEDULE, presetForExpression, SCHEDULE_SELECT_OPTIONS } from '../lib/schedule';
 import { Button } from './ui/Button';
@@ -19,7 +19,7 @@ export interface ScheduleSettingsPanelProps {
     schedule: ScheduleSummary;
 }
 
-export function ScheduleSettingsPanel({ schedule }: ScheduleSettingsPanelProps) {
+export function ScheduleSettingsPanel({ schedule }: Readonly<ScheduleSettingsPanelProps>) {
     const [preset, setPreset] = useState(() => presetForExpression(schedule.expression));
     const [customExpression, setCustomExpression] = useState(() => schedule.expression);
     const [timezone, setTimezone] = useState(() => schedule.timezone);
@@ -41,7 +41,7 @@ export function ScheduleSettingsPanel({ schedule }: ScheduleSettingsPanelProps) 
         setPreset(value);
     };
 
-    const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
         event.preventDefault();
         setSaved(false);
         setErrors({});
@@ -49,7 +49,7 @@ export function ScheduleSettingsPanel({ schedule }: ScheduleSettingsPanelProps) 
             '/settings/schedule',
             { expression: currentExpression, timezone },
             {
-                only: ['schedule', 'timezone'],
+                only: ['schedule'],
                 preserveState: true,
                 preserveScroll: true,
                 onStart: () => setProcessing(true),
@@ -115,11 +115,7 @@ export function ScheduleSettingsPanel({ schedule }: ScheduleSettingsPanelProps) 
                     <Button type="submit" disabled={processing}>
                         {processing ? 'Saving…' : 'Save schedule'}
                     </Button>
-                    {saved ? (
-                        <p role="status" className="text-label text-ink-soft">
-                            Schedule saved.
-                        </p>
-                    ) : null}
+                    {saved ? <output className="block text-label text-ink-soft">Schedule saved.</output> : null}
                 </div>
             </form>
 

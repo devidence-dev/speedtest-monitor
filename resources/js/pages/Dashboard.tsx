@@ -50,7 +50,7 @@ function StatusText({
     nextTestAt,
     timezone,
     nowMs,
-}: Pick<DashboardProps, 'running' | 'nextTestAt' | 'timezone'> & { nowMs: number }) {
+}: Readonly<Pick<DashboardProps, 'running' | 'nextTestAt' | 'timezone'> & { nowMs: number }>) {
     const status = describeStatus(running, nextTestAt, timezone, nowMs);
     if (status.value === null) {
         return <>{status.label}</>;
@@ -79,7 +79,7 @@ interface DashboardChartsProps {
     names: ReadonlyMap<number, string>;
 }
 
-function DashboardCharts({ points, range, timezone, nowMs, slots, names }: DashboardChartsProps) {
+function DashboardCharts({ points, range, timezone, nowMs, slots, names }: Readonly<DashboardChartsProps>) {
     const { startMs, endMs } = useMemo(() => rangeWindow(range, nowMs), [range, nowMs]);
     const ticks = useMemo(() => buildAxisTicks(startMs, endMs, range, timezone), [startMs, endMs, range, timezone]);
     const formatTick = useCallback(
@@ -129,7 +129,7 @@ function ManualTestControls({
     error,
     onServerChange,
     onStart,
-}: ManualTestControlsProps) {
+}: Readonly<ManualTestControlsProps>) {
     const busy = running || starting;
     return (
         <div className="flex flex-wrap items-center gap-2">
@@ -164,7 +164,7 @@ export default function Dashboard({
     servers,
     selectedServers,
     points,
-}: DashboardProps) {
+}: Readonly<DashboardProps>) {
     const { auth } = usePage<SharedAuthProps>().props;
     const isAdmin = auth?.user?.role === 'admin';
 

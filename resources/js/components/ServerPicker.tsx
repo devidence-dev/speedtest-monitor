@@ -4,7 +4,7 @@ import { ToggleChip } from './ui/ToggleChip';
 
 const HUES = ['download', 'upload', 'ping'] as const;
 
-function ToneSample({ tone }: { tone: Tone | null }) {
+function ToneSample({ tone }: Readonly<{ tone: Tone | null }>) {
     return (
         <svg width="16" height="12" viewBox="0 0 16 12" className="shrink-0" aria-hidden="true">
             {HUES.map((hue, index) => (
@@ -27,7 +27,7 @@ export interface ServerPickerProps {
     onToggle: (serverId: number) => void;
 }
 
-export function ServerPicker({ names, slots, onToggle }: ServerPickerProps) {
+export function ServerPicker({ names, slots, onToggle }: Readonly<ServerPickerProps>) {
     const full = !slots.includes(null);
 
     return (

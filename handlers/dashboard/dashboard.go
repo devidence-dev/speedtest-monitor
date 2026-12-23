@@ -15,6 +15,8 @@ import (
 	"app/speedtest"
 )
 
+const serverID = "servers.id"
+
 type ServerOption struct {
 	ID       int64  `json:"id"`
 	Name     string `json:"name"`
@@ -121,13 +123,13 @@ func parseRange(raw string, now time.Time) (string, time.Time) {
 
 func offeredServers(r *web.Request) ([]ServerOption, error) {
 	servers, err := db.Table("servers").
-		Join("results", "results.server_id", "=", "servers.id").
-		Select("servers.id", "servers.name", "servers.location").
+		Join("results", "results.server_id", "=", serverID).
+		Select(serverID, "servers.name", "servers.location").
 		SelectRaw("count(results.id) as tests").
-		GroupBy("servers.id", "servers.name", "servers.location").
+		GroupBy(serverID).
 		OrderBy("servers.name").
 		OrderBy("servers.location").
-		OrderBy("servers.id").
+		OrderBy(serverID).
 		Get[ServerOption](r)
 	if err != nil {
 		return nil, err

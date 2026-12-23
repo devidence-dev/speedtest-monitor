@@ -12,7 +12,7 @@ export interface AppLayoutProps {
     children: ReactNode;
 }
 
-function UserControls({ user, className }: { user: AuthUser; className?: string }) {
+function UserControls({ user, className }: Readonly<{ user: AuthUser; className?: string }>) {
     const classes = ['flex min-w-0 items-center gap-2', className ?? ''].filter(Boolean).join(' ');
 
     return (
@@ -30,7 +30,7 @@ function UserControls({ user, className }: { user: AuthUser; className?: string 
     );
 }
 
-export function AppLayout({ current, status, children }: AppLayoutProps) {
+export function AppLayout({ current, status, children }: Readonly<AppLayoutProps>) {
     const { auth } = usePage<SharedAuthProps>().props;
     const user = auth?.user ?? null;
     const isAdmin = user?.role === 'admin';

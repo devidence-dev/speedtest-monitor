@@ -178,16 +178,27 @@ function buildDataset(line: ChartLine): ChartDataset<'line', XYPoint[]> {
     };
 }
 
-function buildOptions(
-    startMs: number,
-    endMs: number,
-    ticks: readonly number[],
-    rightPadding: number,
-    metaByIndex: readonly LineDatasetMeta[],
-    formatValue: (value: number) => string,
-    formatTick: (ms: number) => string,
-    formatTooltipTitle: (ms: number) => string,
-): ChartOptions<'line'> {
+interface ChartOptionsInput {
+    startMs: number;
+    endMs: number;
+    ticks: readonly number[];
+    rightPadding: number;
+    metaByIndex: readonly LineDatasetMeta[];
+    formatValue: (value: number) => string;
+    formatTick: (ms: number) => string;
+    formatTooltipTitle: (ms: number) => string;
+}
+
+function buildOptions({
+    startMs,
+    endMs,
+    ticks,
+    rightPadding,
+    metaByIndex,
+    formatValue,
+    formatTick,
+    formatTooltipTitle,
+}: Readonly<ChartOptionsInput>): ChartOptions<'line'> {
     const inkSoft = readToken('--ink-soft');
     const hairline = readToken('--hairline');
 
@@ -274,7 +285,7 @@ export function LineChart({
     formatTick,
     formatTooltipTitle,
     ariaLabel,
-}: LineChartProps) {
+}: Readonly<LineChartProps>) {
     const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
     useEffect(() => {
@@ -302,7 +313,7 @@ export function LineChart({
                 type: 'line',
                 plugins: [crosshairPlugin, createEndLabelsPlugin(metaByIndex)],
                 data: { datasets },
-                options: buildOptions(
+                options: buildOptions({
                     startMs,
                     endMs,
                     ticks,
@@ -311,7 +322,7 @@ export function LineChart({
                     formatValue,
                     formatTick,
                     formatTooltipTitle,
-                ),
+                }),
             });
         };
 

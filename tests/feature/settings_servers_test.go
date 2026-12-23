@@ -41,7 +41,6 @@ func TestSettingsPageShowsSelectedAndHistoryServers(t *testing.T) {
 		AssertProp("maxServers", 10).
 		AssertProp("search", "").
 		AssertProp("retentionDays", nil).
-		AssertProp("timezone", "UTC").
 		AssertInertiaMatches(func(props *webtest.JSON) {
 			props.Missing("listedServers").
 				Count("servers", 2).

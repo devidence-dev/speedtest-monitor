@@ -14,7 +14,7 @@ WORKDIR /src
 COPY go.mod go.sum ./
 RUN go mod download
 RUN mkdir -p /out /empty/data && \
-    curl -fsSL -o /tmp/speedtest.tgz "${OOKLA_CLI_URL}" && \
+    curl -fsSL --proto '=https' --proto-redir '=https' -o /tmp/speedtest.tgz "${OOKLA_CLI_URL}" && \
     echo "${OOKLA_CLI_SHA256}  /tmp/speedtest.tgz" | sha256sum -c - && \
     tar -xzf /tmp/speedtest.tgz -C /tmp speedtest && \
     install -o root -g root -m 0755 /tmp/speedtest /out/speedtest && \

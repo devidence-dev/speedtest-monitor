@@ -14,7 +14,7 @@ export interface SeriesLegendProps {
     onToggle: (key: string) => void;
 }
 
-export function SeriesLegend({ items, visible, onToggle }: SeriesLegendProps) {
+export function SeriesLegend({ items, visible, onToggle }: Readonly<SeriesLegendProps>) {
     return (
         <div className="flex flex-wrap gap-2">
             {items.map((item) => {

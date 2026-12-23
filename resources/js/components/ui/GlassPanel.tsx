@@ -6,7 +6,7 @@ export interface GlassPanelProps {
     tone?: 'default' | 'danger';
 }
 
-export function GlassPanel({ children, className, tone = 'default' }: GlassPanelProps) {
+export function GlassPanel({ children, className, tone = 'default' }: Readonly<GlassPanelProps>) {
     const classes = ['glass glass-panel', tone === 'danger' ? 'glass-panel-danger' : '', className ?? '']
         .filter(Boolean)
         .join(' ');

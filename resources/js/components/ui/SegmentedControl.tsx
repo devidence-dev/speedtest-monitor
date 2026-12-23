@@ -15,11 +15,11 @@ export interface SegmentedControlProps {
     className?: string;
 }
 
-export function SegmentedControl({ label, items, keepsPlace = false, className }: SegmentedControlProps) {
+export function SegmentedControl({ label, items, keepsPlace = false, className }: Readonly<SegmentedControlProps>) {
     const activeIndex = items.findIndex((item) => item.current);
     const style = {
         '--count': items.length,
-        '--index': activeIndex < 0 ? 0 : activeIndex,
+        '--index': Math.max(activeIndex, 0),
     } as CSSProperties;
     const classes = ['segmented glass-control', className ?? ''].filter(Boolean).join(' ');
 

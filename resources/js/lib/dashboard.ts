@@ -227,7 +227,8 @@ function buildAveragePoints(times: readonly number[], avg: number, startMs: numb
             points.push({ x: time, y: avg });
         }
     }
-    if (times.length === 0 || times[times.length - 1] < endMs) {
+    const last = times.at(-1);
+    if (last === undefined || last < endMs) {
         points.push({ x: endMs, y: avg });
     }
     return points;

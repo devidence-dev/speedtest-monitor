@@ -13,7 +13,7 @@ import (
 
 	"go.laravel.com/db"
 	"go.laravel.com/model"
-	_ "modernc.org/sqlite"
+	_ "modernc.org/sqlite" // registers the driver that opens the source database
 
 	"app/models"
 	"app/speedtest"

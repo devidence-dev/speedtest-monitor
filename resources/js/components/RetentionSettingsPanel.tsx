@@ -1,5 +1,5 @@
 import { router } from '@inertiajs/react';
-import { type FormEvent, useEffect, useRef, useState } from 'react';
+import { type SubmitEvent, useEffect, useRef, useState } from 'react';
 import { formatRetentionConfirmation } from '../lib/format';
 import { Button } from './ui/Button';
 import { GlassPanel } from './ui/GlassPanel';
@@ -21,7 +21,10 @@ const RETENTION_MODE_OPTIONS = [
     { value: 'days', label: 'Delete results after a number of days' },
 ] as const;
 
-export function RetentionSettingsPanel({ retentionDays, retentionConfirmation }: RetentionSettingsPanelProps) {
+export function RetentionSettingsPanel({
+    retentionDays,
+    retentionConfirmation,
+}: Readonly<RetentionSettingsPanelProps>) {
     const [mode, setMode] = useState<'keep' | 'days'>(() => (retentionDays === null ? 'keep' : 'days'));
     const [daysText, setDaysText] = useState(() => (retentionDays === null ? '90' : String(retentionDays)));
     const [confirmation, setConfirmation] = useState<RetentionConfirmation | null>(retentionConfirmation ?? null);
@@ -57,7 +60,7 @@ export function RetentionSettingsPanel({ retentionDays, retentionConfirmation }:
         });
     };
 
-    const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
         event.preventDefault();
         if (mode === 'keep') {
             submit({ days: null });
@@ -146,11 +149,7 @@ export function RetentionSettingsPanel({ retentionDays, retentionConfirmation }:
                         <Button type="submit" disabled={processing}>
                             {processing ? 'Saving…' : 'Save retention'}
                         </Button>
-                        {saved ? (
-                            <p role="status" className="text-label text-ink-soft">
-                                Retention saved.
-                            </p>
-                        ) : null}
+                        {saved ? <output className="block text-label text-ink-soft">Retention saved.</output> : null}
                     </div>
                 )}
             </form>

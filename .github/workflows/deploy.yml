@@ -1,10 +1,10 @@
-name: Build and Deploy
+name: 🚀 Build and Deploy
 
 on:
   workflow_dispatch:
     inputs:
       bump:
-        description: "How to increment the version (ignored if custom_tag is set). 'rebuild' rebuilds the current tag's image without incrementing the version."
+        description: "How to increment the version (ignored if custom_tag is set). 'rebuild' rebuilds the current tag's image without incrementing the version—use it when only the base image or language version changed, not the code."
         required: true
         default: patch
         type: choice
@@ -14,7 +14,7 @@ on:
           - major
           - rebuild
       custom_tag:
-        description: "Custom tag (e.g. v0.1.0). Overrides the automatic version bump if set."
+        description: "Custom tag (e.g. v1.2.3). Overrides the automatic version bump if set."
         required: false
         type: string
       prerelease:
@@ -25,7 +25,7 @@ on:
 
 jobs:
   deploy:
-    name: Build, Push & Deploy
+    name: 🚀 Build, Push & Deploy
     uses: devidence-dev/workflows/.github/workflows/cd-build-deploy-semver.yml@v2
     with:
       app_name: speedtest-monitor

@@ -1,5 +1,5 @@
 import { Deferred, router } from '@inertiajs/react';
-import { type FormEvent, type ReactNode, useState } from 'react';
+import { type ReactNode, type SubmitEvent, useState } from 'react';
 import { formatTestCount } from '../lib/format';
 import { Badge } from './ui/Badge';
 import { Button } from './ui/Button';
@@ -48,7 +48,7 @@ interface ServerRowProps {
     children: ReactNode;
 }
 
-function ServerRow({ name, detail, error, children }: ServerRowProps) {
+function ServerRow({ name, detail, error, children }: Readonly<ServerRowProps>) {
     return (
         <li className="flex flex-wrap items-center justify-between gap-2 py-2.5">
             <div className="flex flex-1 flex-col gap-0.5">
@@ -65,7 +65,62 @@ function ServerRow({ name, detail, error, children }: ServerRowProps) {
     );
 }
 
-export function ServersSettingsPanel({ servers, maxServers, search, listedServers }: ServersSettingsPanelProps) {
+interface ListedServerListProps {
+    listedServers: ListedServers | undefined;
+    selectedIds: ReadonlySet<number>;
+    atLimit: boolean;
+    busyId: number | null;
+    errorFor: (id: number) => string | null;
+    onAdd: (id: number) => void;
+}
+
+function ListedServerList({
+    listedServers,
+    selectedIds,
+    atLimit,
+    busyId,
+    errorFor,
+    onAdd,
+}: Readonly<ListedServerListProps>) {
+    if (!listedServers?.available) {
+        return <p className="text-label text-ink-soft">Ookla&rsquo;s server list is not available right now.</p>;
+    }
+    if (listedServers.servers.length === 0) {
+        return <p className="text-label text-ink-soft">No matching servers found.</p>;
+    }
+
+    return (
+        <ul className="flex flex-col divide-y divide-hairline">
+            {listedServers.servers.map((server) => (
+                <ServerRow
+                    key={server.id}
+                    name={server.name}
+                    detail={`${[server.location, server.country].filter(Boolean).join(', ')} · #${server.id} · ${server.distance_km} km`}
+                    error={errorFor(server.id)}
+                >
+                    {selectedIds.has(server.id) ? (
+                        <Badge>Selected</Badge>
+                    ) : (
+                        <Button
+                            aria-label={`Add ${serverText(server)}`}
+                            disabled={atLimit || busyId !== null}
+                            onClick={() => onAdd(server.id)}
+                        >
+                            {busyId === server.id ? 'Adding…' : 'Add'}
+                        </Button>
+                    )}
+                </ServerRow>
+            ))}
+        </ul>
+    );
+}
+
+export function ServersSettingsPanel({
+    servers,
+    maxServers,
+    search,
+    listedServers,
+}: Readonly<ServersSettingsPanelProps>) {
     const [searchText, setSearchText] = useState(search);
     const [searching, setSearching] = useState(false);
     const [busyId, setBusyId] = useState<number | null>(null);
@@ -80,7 +135,7 @@ export function ServersSettingsPanel({ servers, maxServers, search, listedServer
 
     const errorFor = (id: number) => (failure?.id === id ? failure.message : null);
 
-    const handleSearch = (event: FormEvent<HTMLFormElement>) => {
+    const handleSearch = (event: SubmitEvent<HTMLFormElement>) => {
         event.preventDefault();
         const trimmed = searchText.trim();
         setSavedMessage(null);
@@ -135,11 +190,7 @@ export function ServersSettingsPanel({ servers, maxServers, search, listedServer
                 </p>
             </div>
 
-            {savedMessage ? (
-                <p role="status" className="text-label text-ink-soft">
-                    {savedMessage}
-                </p>
-            ) : null}
+            {savedMessage ? <output className="block text-label text-ink-soft">{savedMessage}</output> : null}
 
             <section aria-labelledby="selected-servers-heading" className="flex flex-col gap-2.5">
                 <h3 id="selected-servers-heading" className="text-label font-semibold text-ink">
@@ -226,36 +277,14 @@ export function ServersSettingsPanel({ servers, maxServers, search, listedServer
                     data="listedServers"
                     fallback={<p className="text-label text-ink-soft">Loading servers from Ookla…</p>}
                 >
-                    {!listedServers?.available ? (
-                        <p className="text-label text-ink-soft">
-                            Ookla&rsquo;s server list is not available right now.
-                        </p>
-                    ) : listedServers.servers.length === 0 ? (
-                        <p className="text-label text-ink-soft">No matching servers found.</p>
-                    ) : (
-                        <ul className="flex flex-col divide-y divide-hairline">
-                            {listedServers.servers.map((server) => (
-                                <ServerRow
-                                    key={server.id}
-                                    name={server.name}
-                                    detail={`${[server.location, server.country].filter(Boolean).join(', ')} · #${server.id} · ${server.distance_km} km`}
-                                    error={errorFor(server.id)}
-                                >
-                                    {selectedIds.has(server.id) ? (
-                                        <Badge>Selected</Badge>
-                                    ) : (
-                                        <Button
-                                            aria-label={`Add ${serverText(server)}`}
-                                            disabled={atLimit || busyId !== null}
-                                            onClick={() => handleAdd(server.id)}
-                                        >
-                                            {busyId === server.id ? 'Adding…' : 'Add'}
-                                        </Button>
-                                    )}
-                                </ServerRow>
-                            ))}
-                        </ul>
-                    )}
+                    <ListedServerList
+                        listedServers={listedServers}
+                        selectedIds={selectedIds}
+                        atLimit={atLimit}
+                        busyId={busyId}
+                        errorFor={errorFor}
+                        onAdd={handleAdd}
+                    />
                 </Deferred>
             </section>
         </GlassPanel>

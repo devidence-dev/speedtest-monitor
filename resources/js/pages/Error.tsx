@@ -5,7 +5,7 @@ interface Props {
     };
 }
 
-export default function ErrorPage({ error }: Props) {
+export default function ErrorPage({ error }: Readonly<Props>) {
     return (
         <div className="flex min-h-screen items-center justify-center bg-ground px-6 text-ink">
             <main className="glass glass-panel flex items-center gap-4 px-6 py-5 text-ink-soft">

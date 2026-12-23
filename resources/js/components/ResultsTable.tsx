@@ -16,7 +16,7 @@ function formatWithUnit(formatted: string, unit: string): string {
     return formatted === UNKNOWN ? formatted : `${formatted} ${unit}`;
 }
 
-function StatusBadge({ status }: { status: Result['status'] }) {
+function StatusBadge({ status }: Readonly<{ status: Result['status'] }>) {
     if (status === 'failed') {
         return <Badge tone="danger">! Failed</Badge>;
     }
@@ -26,7 +26,7 @@ function StatusBadge({ status }: { status: Result['status'] }) {
     return <Badge>✓ Completed</Badge>;
 }
 
-function ResultRow({ result, timeZone }: { result: Result; timeZone: string }) {
+function ResultRow({ result, timeZone }: Readonly<{ result: Result; timeZone: string }>) {
     return (
         <tr>
             <td className="border-b border-hairline py-2.5 pr-3">{formatDateTime(result.started_at, timeZone)}</td>
@@ -62,7 +62,7 @@ function ResultRow({ result, timeZone }: { result: Result; timeZone: string }) {
     );
 }
 
-export function ResultsTable({ results, timeZone }: ResultsTableProps) {
+export function ResultsTable({ results, timeZone }: Readonly<ResultsTableProps>) {
     return (
         <div className="-mx-4 overflow-x-auto px-4 md:-mx-5 md:px-5">
             <table className="w-full border-collapse whitespace-nowrap text-label tabular-nums">

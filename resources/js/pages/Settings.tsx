@@ -11,7 +11,6 @@ export interface SettingsProps {
     listedServers?: ListedServers;
     schedule: ScheduleSummary;
     retentionDays: number | null;
-    timezone: string;
     retentionConfirmation?: RetentionConfirmation | null;
 }
 
@@ -23,7 +22,7 @@ export default function Settings({
     schedule,
     retentionDays,
     retentionConfirmation,
-}: SettingsProps) {
+}: Readonly<SettingsProps>) {
     return (
         <AppLayout current="settings">
             <Head title="Settings — Speedtest Monitor" />

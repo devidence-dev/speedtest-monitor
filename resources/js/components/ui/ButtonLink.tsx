@@ -7,7 +7,7 @@ export interface ButtonLinkProps {
     className?: string;
 }
 
-export function ButtonLink({ href, children, className }: ButtonLinkProps) {
+export function ButtonLink({ href, children, className }: Readonly<ButtonLinkProps>) {
     const base = 'glass-control inline-grid min-h-9 place-items-center rounded-round px-4.5 text-label font-semibold';
     if (href) {
         const classes = [base, 'hover:bg-glass-control-hover', className ?? ''].filter(Boolean).join(' ');

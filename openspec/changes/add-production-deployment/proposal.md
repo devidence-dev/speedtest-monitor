@@ -8,7 +8,7 @@ The application runs only from its source on a developer's machine. To replace S
 
 - Add a production image: the binary, the compiled frontend, and the official Ookla CLI 1.2.0. It runs without root and with a read-only filesystem, and writes only to its data volume and a temporary folder.
 - Trust the proxy networks named in a setting, so links, redirects, and cookies use `https`. Without the setting no proxy is trusted, as today.
-- Add checks on GitHub that run `scripts/validate.sh`, build the image, and test it without a network.
+- Add checks on GitHub with the owner's shared Go workflow, for the frontend, and for the image, which is tested without a network.
 - Add a manual workflow that publishes a version and updates the homelab, with the owner's shared workflows.
 - Add the manifests to the homelab repository: application, secrets, network policy, and an address reachable only from the local network.
 - Sign in through the real Authelia as an administrator and as a viewer. This closes task 4.3 of `add-authelia-login`.

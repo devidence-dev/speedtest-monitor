@@ -6,7 +6,7 @@ export interface LoginProps {
     status?: string | null;
 }
 
-export default function Login({ configured, status }: LoginProps) {
+export default function Login({ configured, status }: Readonly<LoginProps>) {
     const message = status || (configured ? null : 'Login is not configured.');
 
     return (

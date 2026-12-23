@@ -9,7 +9,7 @@ export interface StatTileProps {
     colorToken?: SeriesColorToken;
 }
 
-export function StatTile({ label, value, unit, colorToken }: StatTileProps) {
+export function StatTile({ label, value, unit, colorToken }: Readonly<StatTileProps>) {
     return (
         <GlassPanel className="px-4 py-3.5 md:px-5 md:py-4">
             <dt className="flex items-center gap-2 text-label text-ink-soft">

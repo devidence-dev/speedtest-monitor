@@ -1,4 +1,4 @@
-name: CI
+name: 🧪 CI
 
 on:
   push:
@@ -6,50 +6,59 @@ on:
   pull_request:
     branches: [main]
 
-permissions:
-  contents: read
-
 jobs:
-  check:
-    name: Validate and SonarCloud
-    runs-on: ubuntu-26.04
+  ci:
+    name: 🧪 CI
+    uses: devidence-dev/workflows/.github/workflows/ci-go.yml@v2
+    with:
+      go_version_file: "go.mod"
+      # Most tests are in tests/feature and cover the other packages.
+      coverpkg: "./..."
     permissions:
       contents: read
       id-token: write
+
+  web:
+    name: 🎨 Web (Biome, TypeScript & Vite)
+    runs-on: ubuntu-26.04
+    container:
+      image: node:24-trixie
+    # Keep this pin aligned with `gate version` (dev-gate).
+    env:
+      BIOME_VERSION: "2.5.15"
+    permissions:
+      contents: read
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Checkout dev-gate
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          repository: devidence-dev/dev-gate
-          ref: 04e0f35feaaab75e484968ae896ed88e2acfc7d5
-          path: .dev-gate
-
-      - name: Move dev-gate outside checked tree and add to PATH
+      - name: Install dependencies
         run: |
-          mv .dev-gate "$RUNNER_TEMP/dev-gate"
-          echo "$RUNNER_TEMP/dev-gate" >> "$GITHUB_PATH"
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm install --ignore-scripts --prefer-offline --no-audit --no-fund \
+            --prefix /tmp/web-tools "@biomejs/biome@${BIOME_VERSION}" >/dev/null
 
-      - name: Run validation gate
-        env:
-          COVERAGE_OUT: coverage.out
-        run: sh scripts/validate.sh
+      - name: Biome CI
+        run: /tmp/web-tools/node_modules/.bin/biome ci .
 
-      - name: SonarCloud scan
-        uses: devidence-dev/workflows/ci/steps/sonar-scan@v2
+      - name: Design tokens
+        run: sh scripts/check-tokens.sh
+
+      - name: Types
+        run: npm run types:check
+
+      - name: Tests
+        run: npm test
+
+      - name: Build
+        run: npm run build
 
   image:
-    name: Image check
+    name: 🐳 Image
     runs-on: ubuntu-26.04
     permissions:
       contents: read
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Build image
         run: docker build -t speedtest-monitor:check .

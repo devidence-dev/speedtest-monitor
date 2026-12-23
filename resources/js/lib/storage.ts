@@ -5,7 +5,7 @@ export interface StorageLike {
 
 export function browserStorage(): StorageLike | null {
     try {
-        return typeof globalThis.localStorage === 'undefined' ? null : globalThis.localStorage;
+        return globalThis.localStorage ?? null;
     } catch {
         return null;
     }

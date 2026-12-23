@@ -19,6 +19,8 @@ import (
 
 const maxSearchRunes = 50
 
+const serverID = "servers.id"
+
 type ServerRow struct {
 	ID       int64  `json:"id"`
 	Name     string `json:"name"`
@@ -81,7 +83,6 @@ func Show(r *web.Request) *web.Response {
 		"listedServers":         inertia.Defer(func(ctx context.Context) (ListedServers, error) { return loadListedServers(ctx, search), nil }),
 		"schedule":              scheduleSummary,
 		"retentionDays":         current.RetentionDays,
-		"timezone":              current.Timezone,
 		"retentionConfirmation": retentionConfirmation,
 	})
 }
@@ -98,15 +99,15 @@ func truncateSearch(raw string) string {
 
 func knownServers(ctx context.Context) ([]ServerRow, error) {
 	rows, err := db.Table("servers").
-		LeftJoin("results", "results.server_id", "=", "servers.id").
-		Select("servers.id", "servers.name", "servers.location", "servers.country", "servers.selected").
+		LeftJoin("results", "results.server_id", "=", serverID).
+		Select(serverID, "servers.name", "servers.location", "servers.country", "servers.selected").
 		SelectRaw("count(results.id) as tests").
-		GroupBy("servers.id", "servers.name", "servers.location", "servers.country", "servers.selected").
+		GroupBy(serverID).
 		HavingRaw("servers.selected = 1 or count(results.id) > 0").
 		OrderByDesc("servers.selected").
 		OrderBy("servers.name").
 		OrderBy("servers.location").
-		OrderBy("servers.id").
+		OrderBy(serverID).
 		Get[ServerRow](ctx)
 	if err != nil {
 		return nil, err

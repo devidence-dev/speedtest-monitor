@@ -6,7 +6,7 @@ export interface BadgeProps {
     className?: string;
 }
 
-export function Badge({ tone = 'default', children, className }: BadgeProps) {
+export function Badge({ tone = 'default', children, className }: Readonly<BadgeProps>) {
     const surface = tone === 'danger' ? 'bg-glass-danger text-danger' : 'bg-glass-control text-ink';
     const classes = [
         'inline-flex items-center gap-1 rounded-round px-2.5 py-0.5 text-caption font-semibold',

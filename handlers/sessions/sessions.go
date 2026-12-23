@@ -29,6 +29,7 @@ const (
 	msgTryAgain      = "The login could not be verified or has expired. Please try again."
 	msgUnavailable   = "Authelia is not available right now. Please try again later."
 	msgNotConfigured = "Login is not configured."
+	loginPath        = "/login"
 )
 
 func Create(r *web.Request) *web.Response {
@@ -46,7 +47,7 @@ func Redirect(r *web.Request) *web.Response {
 	if res.Status == http.StatusNotFound {
 		r.Session().Flash(statusKey, msgNotConfigured)
 
-		return web.Redirect("/login")
+		return web.Redirect(loginPath)
 	}
 
 	return res
@@ -87,7 +88,7 @@ func Destroy(r *web.Request) *web.Response {
 	}
 	inertia.ClearHistory(r)
 
-	return web.Redirect("/login")
+	return web.Redirect(loginPath)
 }
 
 func failLogin(r *web.Request, err error) *web.Response {
@@ -95,7 +96,7 @@ func failLogin(r *web.Request, err error) *web.Response {
 	slog.WarnContext(r, "authelia login failed", "reason", reason)
 	r.Session().Flash(statusKey, msg)
 
-	return web.Redirect("/login")
+	return web.Redirect(loginPath)
 }
 
 // classifyLoginError maps framework social errors to a fixed log reason and

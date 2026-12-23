@@ -34,9 +34,9 @@ A real test with the official CLI passed the same day. The CLI wrote one file, `
 
 ### GitHub
 
-- **One check job runs `scripts/validate.sh`,** with dev-gate at a fixed commit. The shared Go workflow was rejected: its tests run without the compiled frontend, which these tests need, and a second list of checks would drift from the local one.
-- **A second job** builds the image and runs `scripts/check-image.sh`.
-- **SonarCloud** runs with the shared step after the checks and uses their coverage.
+- **`ci.yml` follows Kodama,** the owner's standard: the shared `ci-go.yml` for Go, secrets, and SonarCloud, and a job for the frontend. A single job with `scripts/validate.sh` was tried first and replaced: it hid which check failed, did not follow improvements of the shared workflow, and had no `CI OK` result.
+- **Coverage over all packages:** most tests are in `tests/feature`, so counting each package alone gives 14 % and not 90 %. The shared workflow gets an optional `coverpkg` input for this, which changes nothing for other repositories.
+- **A job of its own** builds the image and runs `scripts/check-image.sh`.
 - **`deploy.yml`** calls the shared `cd-build-deploy-semver.yml`, started by hand. The first version is `v0.1.0`, given as a custom tag, because the automatic one would be `v0.0.1`.
 - **Tests set `DATABASE_URL` themselves.** Today they take it from the local `.env`, which does not exist on GitHub.
 

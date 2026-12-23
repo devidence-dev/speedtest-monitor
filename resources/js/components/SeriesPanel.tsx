@@ -29,7 +29,7 @@ export function SeriesPanel({
     startMs,
     endMs,
     ...chart
-}: SeriesPanelProps) {
+}: Readonly<SeriesPanelProps>) {
     const [visibleKeys, setVisibleKeys] = useState(() =>
         loadVisibleSeries(
             storageKey,

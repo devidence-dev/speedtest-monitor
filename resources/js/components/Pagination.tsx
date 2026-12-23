@@ -7,7 +7,7 @@ export interface PaginationProps {
     nextUrl: string | null;
 }
 
-export function Pagination({ currentPage, lastPage, prevUrl, nextUrl }: PaginationProps) {
+export function Pagination({ currentPage, lastPage, prevUrl, nextUrl }: Readonly<PaginationProps>) {
     return (
         <nav aria-label="Pagination" className="flex flex-wrap items-center justify-between gap-3">
             <ButtonLink href={prevUrl}>Previous</ButtonLink>

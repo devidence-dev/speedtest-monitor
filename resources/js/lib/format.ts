@@ -1,5 +1,7 @@
 export const UNKNOWN = '—';
 
+type DateInput = string | number | Date | null;
+
 const integerFormatter = new Intl.NumberFormat('en-US', {
     maximumFractionDigits: 0,
 });
@@ -30,7 +32,7 @@ function getFormatter(
     return formatter;
 }
 
-function toDate(value: string | number | Date | null): Date | null {
+function toDate(value: DateInput): Date | null {
     if (value === null) {
         return null;
     }
@@ -59,7 +61,7 @@ export function formatPercent(value: number | null): string {
     return percentFormatter.format(value);
 }
 
-export function formatDate(value: string | number | Date | null, timeZone: string): string {
+export function formatDate(value: DateInput, timeZone: string): string {
     const date = toDate(value);
     if (date === null) {
         return UNKNOWN;
@@ -70,7 +72,7 @@ export function formatDate(value: string | number | Date | null, timeZone: strin
     }).format(date);
 }
 
-export function formatTime(value: string | number | Date | null, timeZone: string): string {
+export function formatTime(value: DateInput, timeZone: string): string {
     const date = toDate(value);
     if (date === null) {
         return UNKNOWN;
@@ -82,7 +84,7 @@ export function formatTime(value: string | number | Date | null, timeZone: strin
     }).format(date);
 }
 
-export function formatDateTime(value: string | number | Date | null, timeZone: string): string {
+export function formatDateTime(value: DateInput, timeZone: string): string {
     const date = toDate(value);
     if (date === null) {
         return UNKNOWN;

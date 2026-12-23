@@ -5,7 +5,7 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
     children: ReactNode;
 }
 
-export function Button({ type = 'button', tone = 'default', className, children, ...props }: ButtonProps) {
+export function Button({ type = 'button', tone = 'default', className, children, ...props }: Readonly<ButtonProps>) {
     const surface =
         tone === 'danger'
             ? 'border-danger bg-glass-danger text-danger hover:opacity-90'
