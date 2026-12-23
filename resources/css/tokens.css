@@ -4,20 +4,50 @@
  */
 
 /* Registered as colors, so scripts read a resolved value instead of the light-dark() text. */
-@property --series-download {
+@property --series-download-1 {
     syntax: "<color>";
     inherits: true;
-    initial-value: #257de0;
+    initial-value: #2079dc;
 }
-@property --series-upload {
+@property --series-download-2 {
     syntax: "<color>";
     inherits: true;
-    initial-value: #f47230;
+    initial-value: #004b96;
 }
-@property --series-ping {
+@property --series-download-3 {
     syntax: "<color>";
     inherits: true;
-    initial-value: #00b894;
+    initial-value: #73b1fe;
+}
+@property --series-upload-1 {
+    syntax: "<color>";
+    inherits: true;
+    initial-value: #c75000;
+}
+@property --series-upload-2 {
+    syntax: "<color>";
+    inherits: true;
+    initial-value: #813000;
+}
+@property --series-upload-3 {
+    syntax: "<color>";
+    inherits: true;
+    initial-value: #ff8952;
+}
+@property --series-ping-1 {
+    syntax: "<color>";
+    inherits: true;
+    initial-value: #078f73;
+}
+@property --series-ping-2 {
+    syntax: "<color>";
+    inherits: true;
+    initial-value: #015b48;
+}
+@property --series-ping-3 {
+    syntax: "<color>";
+    inherits: true;
+    initial-value: #2fc9a4;
 }
 @property --ink-soft {
     syntax: "<color>";
@@ -46,10 +76,19 @@
     --danger: light-dark(#b80012, #ff8a8a);
     --hairline: light-dark(rgb(11 27 37 / 0.1), rgb(255 255 255 / 0.1));
 
-    /* Chart series: hue is the direction, a dashed line is a derived value */
-    --series-download: light-dark(#257de0, #338ced);
-    --series-upload: light-dark(#f47230, #e76624);
-    --series-ping: light-dark(#00b894, #00a888);
+    /*
+     * Chart series: hue is the direction, a dashed line is a derived value, and tone 1 to 3 is the
+     * server. The tones of a hue stay apart with color blindness. Validate a change before making it.
+     */
+    --series-download-1: light-dark(#2079dc, #3d93f8);
+    --series-download-2: light-dark(#004b96, #a8cefd);
+    --series-download-3: light-dark(#73b1fe, #0061be);
+    --series-upload-1: light-dark(#c75000, #e76620);
+    --series-upload-2: light-dark(#813000, #ffb799);
+    --series-upload-3: light-dark(#ff8952, #a34001);
+    --series-ping-1: light-dark(#078f73, #0cab89);
+    --series-ping-2: light-dark(#015b48, #57e7c1);
+    --series-ping-3: light-dark(#2fc9a4, #03755d);
 
     /* Glass */
     --glass-panel: light-dark(rgb(255 255 255 / 0.66), rgb(16 28 40 / 0.62));

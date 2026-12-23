@@ -22,10 +22,6 @@
     --color-danger: var(--danger);
     --color-hairline: var(--hairline);
 
-    --color-series-download: var(--series-download);
-    --color-series-upload: var(--series-upload);
-    --color-series-ping: var(--series-ping);
-
     --color-glass-panel: var(--glass-panel);
     --color-glass-bar: var(--glass-bar);
     --color-glass-control: var(--glass-control);

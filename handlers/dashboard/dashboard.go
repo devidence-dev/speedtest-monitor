@@ -1,7 +1,6 @@
 package dashboard
 
 import (
-	"strconv"
 	"time"
 
 	"go.laravel.com/date"
@@ -18,10 +17,12 @@ type ServerOption struct {
 	ID       int64  `json:"id"`
 	Name     string `json:"name"`
 	Location string `json:"location"`
+	Tests    int64  `json:"tests"`
 }
 
 type Point struct {
 	StartedAt         time.Time `json:"started_at"`
+	ServerID          *int64    `json:"server_id"`
 	DownloadBPS       *int64    `json:"download_bps"`
 	UploadBPS         *int64    `json:"upload_bps"`
 	PingMS            *float64  `json:"ping_ms"`
@@ -62,9 +63,8 @@ func Show(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	selectedServer := parseServer(r.URL.Query().Get("server"), servers)
 
-	points, err := chartPoints(r, since, selectedServer)
+	points, err := chartPoints(r, since)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -82,7 +82,6 @@ func Show(r *web.Request) *web.Response {
 		"timezone":   settings.Timezone,
 		"range":      selectedRange,
 		"servers":    servers,
-		"server":     selectedServer,
 		"points":     points,
 	})
 }
@@ -98,31 +97,15 @@ func parseRange(raw string, now time.Time) (string, time.Time) {
 	}
 }
 
-func parseServer(raw string, offered []ServerOption) *int64 {
-	if raw == "" {
-		return nil
-	}
-	id, err := strconv.ParseInt(raw, 10, 64)
-	if err != nil || id <= 0 || strconv.FormatInt(id, 10) != raw {
-		return nil
-	}
-	for _, s := range offered {
-		if s.ID == id {
-			return &id
-		}
-	}
-	return nil
-}
-
 func offeredServers(r *web.Request) ([]ServerOption, error) {
-	results := db.Table("results").WhereColumn("results.server_id", "=", "servers.id")
-
 	servers, err := db.Table("servers").
-		Select("id", "name", "location").
-		WhereExists(results).
-		OrderBy("name").
-		OrderBy("location").
-		OrderBy("id").
+		Join("results", "results.server_id", "=", "servers.id").
+		Select("servers.id", "servers.name", "servers.location").
+		SelectRaw("count(results.id) as tests").
+		GroupBy("servers.id", "servers.name", "servers.location").
+		OrderBy("servers.name").
+		OrderBy("servers.location").
+		OrderBy("servers.id").
 		Get[ServerOption](r)
 	if err != nil {
 		return nil, err
@@ -170,10 +153,11 @@ func newerFailure(r *web.Request, latest *models.Result) (*models.Result, error)
 	return &result, nil
 }
 
-func chartPoints(r *web.Request, since time.Time, serverID *int64) ([]Point, error) {
-	query := db.Table("results").
+func chartPoints(r *web.Request, since time.Time) ([]Point, error) {
+	return db.Table("results").
 		Select(
 			"started_at",
+			"server_id",
 			"download_bps",
 			"upload_bps",
 			"ping_ms",
@@ -184,11 +168,8 @@ func chartPoints(r *web.Request, since time.Time, serverID *int64) ([]Point, err
 			"upload_jitter_ms",
 		).
 		WhereIn("status", []models.Status{models.Completed, models.Failed}).
-		WhereGe("started_at", since)
-	if serverID != nil {
-		query = query.WhereEq("server_id", *serverID)
-	}
-	return query.OrderBy("started_at").
+		WhereGe("started_at", since).
+		OrderBy("started_at").
 		OrderBy("id").
 		Get[Point](r)
 }

@@ -59,17 +59,17 @@ The dashboard SHALL offer the last 24 hours, the last 7 days, and the last 30 da
 
 ### Requirement: Chart speed and latency
 
-The dashboard SHALL show one chart of speeds in Mbps and one of latencies in milliseconds, each with a single vertical axis that starts at zero and a horizontal axis proportional to time. Averages SHALL cover the completed tests of the range. A failed test or unknown value SHALL leave a gap in its line.
+The dashboard SHALL show one chart of speeds in Mbps and one of latencies in milliseconds, each with a single vertical axis that starts at zero and a horizontal axis proportional to time. Each line and each average SHALL cover the tests of one server only. A failed test or unknown value SHALL leave a gap in the lines of its server.
 
 #### Scenario: Failed test inside the range
 
-- **WHEN** a test failed between two completed ones
-- **THEN** the lines are interrupted there, and the averages do not count it
+- **WHEN** a test of a server failed between two completed ones of the same server
+- **THEN** the lines of that server are interrupted there, its averages do not count it, and the lines of other servers are not interrupted
 
 #### Scenario: Reading a point
 
 - **WHEN** the reader points at or touches a moment in a chart
-- **THEN** the date and the value of every visible series at that moment are shown
+- **THEN** the date, the server, and the value of every visible series of the nearest test are shown
 
 ### Requirement: Series can be turned off
 
@@ -126,36 +126,45 @@ Opening any page of the application MUST NOT make the browser contact another si
 - **WHEN** the dashboard is opened
 - **THEN** every request goes to the application's own address
 
-### Requirement: Filter the charts by server
+### Requirement: Compare servers
 
-The dashboard SHALL let the reader limit both charts and their averages to the tests of one server, and start with all servers. It SHALL offer every server that has at least one recorded test, by name and location, whatever the time range. The server SHALL be part of the page address. The filter SHALL NOT change the latest result or the failure notice.
+When two or more servers have recorded tests, the dashboard SHALL offer each of them as a button that turns its lines off and on in both charts, with a pointer or the keyboard. Up to three servers SHALL be visible at once. The browser SHALL remember the choice. On the first visit the servers with the most recorded tests are visible, up to three. The latest result and the failure notice SHALL NOT depend on the choice.
 
-#### Scenario: One server selected
+#### Scenario: Two servers
 
-- **WHEN** the history has tests of two servers and the reader selects one
-- **THEN** both charts and their averages use only the tests of that server, and the latest result stays the same
+- **WHEN** the history alternates between a server with a ping of 2 ms and one with 18 ms
+- **THEN** the latency chart shows two separate lines, each with the name of its server
 
-#### Scenario: Failed tests
+#### Scenario: Server turned off
 
-- **WHEN** a server is selected
-- **THEN** its failed tests leave a gap, and failed tests of other servers or without a server do not
+- **WHEN** the reader turns one of two servers off
+- **THEN** its lines and averages disappear from both charts, the other server keeps its tone, and the choice is still there on the next visit
 
-#### Scenario: Server and range together
+#### Scenario: Limit reached
 
-- **WHEN** a server is selected and the reader changes the time range, or the other way around
-- **THEN** the other choice is kept, and reloading the page keeps both
-
-#### Scenario: Unknown server in the address
-
-- **WHEN** the address asks for a server that is not offered, or for a value that is not a server
-- **THEN** the charts show all servers
-
-#### Scenario: Server without tests in the range
-
-- **WHEN** the selected server has no test in the selected time range
-- **THEN** the charts are empty, and the filter still shows that server
+- **WHEN** three servers are visible and a fourth one exists
+- **THEN** the fourth cannot be turned on until another is turned off, and the page says so
 
 #### Scenario: Single server
 
 - **WHEN** fewer than two servers have recorded tests
-- **THEN** the filter is not shown
+- **THEN** no server buttons and no server names are shown in the charts
+
+#### Scenario: Remembered server no longer exists
+
+- **WHEN** the browser remembers a server that has no recorded tests any more
+- **THEN** it is ignored, and the other remembered servers stay visible
+
+### Requirement: Tell servers apart without relying on tone
+
+The server of a line SHALL be readable from its tone, from its button, and from the tooltip. Where the chart is wide enough, its name SHALL also stand at the end of the line, without overlapping other names.
+
+#### Scenario: Almost equal values
+
+- **WHEN** two servers end at 1437 and 1438 Mbps
+- **THEN** both names are readable at the end of their lines
+
+#### Scenario: Narrow screen
+
+- **WHEN** the chart is shown on a phone
+- **THEN** the names at the end of the lines are left out, and the buttons and the tooltip still name the servers

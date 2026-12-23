@@ -1,9 +1,6 @@
-export type TimeRange = '24h' | 'week' | 'month';
+import { browserStorage, readJSON, type StorageLike, writeJSON } from './storage.ts';
 
-export interface StorageLike {
-    getItem(key: string): string | null;
-    setItem(key: string, value: string): void;
-}
+export type TimeRange = '24h' | 'week' | 'month';
 
 const HALF_HOUR_MS = 30 * 60 * 1000;
 
@@ -79,69 +76,23 @@ export function average<T>(points: readonly T[], pick: (point: T) => number | nu
     return count === 0 ? null : sum / count;
 }
 
-function defaultStorage(): StorageLike | null {
-    try {
-        return typeof globalThis.localStorage === 'undefined' ? null : globalThis.localStorage;
-    } catch {
-        return null;
-    }
-}
-
 export function loadVisibleSeries(
     key: string,
     known: readonly string[],
     defaults: readonly string[],
-    storage: StorageLike | null = defaultStorage(),
+    storage: StorageLike | null = browserStorage(),
 ): string[] {
-    if (storage === null) {
+    const stored = readJSON(storage, key);
+    if (!Array.isArray(stored)) {
         return [...defaults];
     }
-
-    let raw: string | null;
-    try {
-        raw = storage.getItem(key);
-    } catch {
-        return [...defaults];
-    }
-
-    if (raw === null) {
-        return [...defaults];
-    }
-
-    let parsed: unknown;
-    try {
-        parsed = JSON.parse(raw);
-    } catch {
-        return [...defaults];
-    }
-
-    if (!Array.isArray(parsed)) {
-        return [...defaults];
-    }
-
-    const allowed = new Set(known);
-    const seen = new Set<string>();
-    const result: string[] = [];
-    for (const entry of parsed) {
-        if (typeof entry === 'string' && allowed.has(entry) && !seen.has(entry)) {
-            seen.add(entry);
-            result.push(entry);
-        }
-    }
-    return result;
+    return known.filter((name) => stored.includes(name));
 }
 
 export function saveVisibleSeries(
     key: string,
     visible: readonly string[],
-    storage: StorageLike | null = defaultStorage(),
+    storage: StorageLike | null = browserStorage(),
 ): void {
-    if (storage === null) {
-        return;
-    }
-    try {
-        storage.setItem(key, JSON.stringify(visible));
-    } catch {
-        // Storage may be unavailable or full.
-    }
+    writeJSON(storage, key, visible);
 }

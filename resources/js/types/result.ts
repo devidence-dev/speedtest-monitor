@@ -15,6 +15,7 @@ export interface ServerOption {
     id: number;
     name: string;
     location: string;
+    tests: number;
 }
 
 export interface Result {
@@ -40,6 +41,7 @@ export interface Result {
 
 export interface ChartPoint {
     started_at: string;
+    server_id: number | null;
     download_bps: number | null;
     upload_bps: number | null;
     ping_ms: number | null;

@@ -2,18 +2,19 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import type { ChartPoint } from '../types/result.ts';
 import {
-    buildSeries,
+    buildServerLines,
     dashboardHref,
     describeStatus,
-    extractTimes,
     formatServer,
     LATENCY_SERIES_DEFS,
     rangeWindow,
     SPEED_SERIES_DEFS,
+    seriesColorToken,
 } from './dashboard.ts';
 
 function point(overrides: Partial<ChartPoint> & { started_at: string }): ChartPoint {
     return {
+        server_id: 10,
         download_bps: null,
         upload_bps: null,
         ping_ms: null,
@@ -57,7 +58,6 @@ describe('describeStatus', () => {
 
     it('includes the date when next test is on another day in the configured time zone', () => {
         const now = Date.parse('2026-01-15T23:30:00Z'); // 18:30 on 15 Jan in America/Guayaquil
-        // 2026-01-16T05:00:00Z is 00:00 on 16 Jan in America/Guayaquil
         assert.deepEqual(describeStatus(false, '2026-01-16T05:00:00Z', 'America/Guayaquil', now), {
             label: 'Next test',
             value: '16 Jan, 00:00',
@@ -66,13 +66,10 @@ describe('describeStatus', () => {
 });
 
 describe('dashboardHref', () => {
-    it('leaves out default range and server', () => {
-        assert.equal(dashboardHref('24h', null), '/');
-        assert.equal(dashboardHref('week', null), '/?range=week');
-        assert.equal(dashboardHref('month', null), '/?range=month');
-        assert.equal(dashboardHref('24h', 1234), '/?server=1234');
-        assert.equal(dashboardHref('week', 1234), '/?range=week&server=1234');
-        assert.equal(dashboardHref('month', 1234), '/?range=month&server=1234');
+    it('leaves out the default range', () => {
+        assert.equal(dashboardHref('24h'), '/');
+        assert.equal(dashboardHref('week'), '/?range=week');
+        assert.equal(dashboardHref('month'), '/?range=month');
     });
 });
 
@@ -94,67 +91,121 @@ describe('rangeWindow', () => {
     });
 });
 
-describe('buildSeries for speed', () => {
-    it('converts bps to Mbps, keeps null gaps, and adds averages ignoring nulls', () => {
-        const points = [
-            point({ started_at: '2026-01-15T01:00:00Z', download_bps: 1_000_000_000, upload_bps: 500_000_000 }),
-            point({ started_at: '2026-01-15T02:00:00Z' }),
-            point({ started_at: '2026-01-15T03:00:00Z', download_bps: 1_400_000_000, upload_bps: 700_000_000 }),
-        ];
-
-        assert.deepEqual(extractTimes(points), [
-            Date.parse('2026-01-15T01:00:00Z'),
-            Date.parse('2026-01-15T02:00:00Z'),
-            Date.parse('2026-01-15T03:00:00Z'),
-        ]);
-
-        const series = buildSeries(SPEED_SERIES_DEFS, points);
-        assert.equal(series.length, 4);
-        assert.deepEqual(series[0].values, [1000, null, 1400]);
-        assert.deepEqual(series[1].values, [500, null, 700]);
-        assert.equal(series[2].key, 'downloadAvg');
-        assert.equal(series[2].isAverage, true);
-        assert.deepEqual(series[2].values, [1200, 1200, 1200]);
-        assert.equal(series[3].key, 'uploadAvg');
-        assert.equal(series[3].isAverage, true);
-        assert.deepEqual(series[3].values, [600, 600, 600]);
-    });
-
-    it('omits average series when all values are null', () => {
-        const points = [point({ started_at: '2026-01-15T01:00:00Z', download_bps: 1_000_000_000 })];
-        const series = buildSeries(SPEED_SERIES_DEFS, points);
-        assert.deepEqual(
-            series.map((s) => s.key),
-            ['download', 'upload', 'downloadAvg'],
-        );
+describe('seriesColorToken', () => {
+    it('combines hue and tone into a CSS custom property name', () => {
+        assert.equal(seriesColorToken('download', 1), '--series-download-1');
+        assert.equal(seriesColorToken('upload', 2), '--series-upload-2');
+        assert.equal(seriesColorToken('ping', 3), '--series-ping-3');
     });
 });
 
-describe('buildSeries for latency', () => {
-    it('builds all six latency series with null gaps preserved', () => {
+describe('buildServerLines', () => {
+    const startMs = Date.parse('2026-01-15T00:00:00Z');
+    const endMs = Date.parse('2026-01-15T06:00:00Z');
+    const labels = new Map([
+        [10, 'Alpha Net'],
+        [20, 'Beta Net'],
+    ]);
+
+    it('separates two servers with interleaved times and keeps each failed test as its own gap', () => {
         const points = [
-            point({
-                started_at: '2026-01-15T01:00:00Z',
-                ping_ms: 1.5,
-                ping_jitter_ms: 0.2,
-                download_latency_ms: 3.4,
-                download_jitter_ms: 0.5,
-                upload_latency_ms: 20.1,
-                upload_jitter_ms: 1.8,
-            }),
-            point({ started_at: '2026-01-15T02:00:00Z' }),
+            point({ started_at: '2026-01-15T01:00:00Z', server_id: 10, ping_ms: 2 }),
+            point({ started_at: '2026-01-15T02:00:00Z', server_id: 20, ping_ms: 18 }),
+            point({ started_at: '2026-01-15T03:00:00Z', server_id: 10 }), // failed for server 10
+            point({ started_at: '2026-01-15T04:00:00Z', server_id: 20 }), // failed for server 20
+            point({ started_at: '2026-01-15T05:00:00Z', server_id: 10, ping_ms: 4 }),
+            point({ started_at: '2026-01-15T05:30:00Z', server_id: 20, ping_ms: 20 }),
+            point({ started_at: '2026-01-15T05:45:00Z', server_id: null, ping_ms: null }), // no server
         ];
 
-        const series = buildSeries(LATENCY_SERIES_DEFS, points);
+        const lines = buildServerLines({
+            definitions: LATENCY_SERIES_DEFS,
+            visibleKeys: ['ping'],
+            points,
+            slots: [10, 20, null],
+            names: labels,
+            startMs,
+            endMs,
+        });
+
+        assert.equal(lines.length, 2);
+        assert.equal(lines[0].colorToken, '--series-ping-1');
+        assert.equal(lines[0].endLabel, 'Alpha Net');
+        assert.equal(lines[0].tooltipTitle, 'Alpha Net');
+        assert.deepEqual(lines[0].points, [
+            { x: Date.parse('2026-01-15T01:00:00Z'), y: 2 },
+            { x: Date.parse('2026-01-15T03:00:00Z'), y: null },
+            { x: Date.parse('2026-01-15T05:00:00Z'), y: 4 },
+        ]);
+
+        assert.equal(lines[1].colorToken, '--series-ping-2');
+        assert.equal(lines[1].endLabel, 'Beta Net');
+        assert.equal(lines[1].tooltipTitle, 'Beta Net');
+        assert.deepEqual(lines[1].points, [
+            { x: Date.parse('2026-01-15T02:00:00Z'), y: 18 },
+            { x: Date.parse('2026-01-15T04:00:00Z'), y: null },
+            { x: Date.parse('2026-01-15T05:30:00Z'), y: 20 },
+        ]);
+    });
+
+    it('builds averages with start and end points and omits averages without values', () => {
+        const points = [
+            point({ started_at: '2026-01-15T01:00:00Z', server_id: 10, download_bps: 1_000_000_000 }),
+            point({ started_at: '2026-01-15T03:00:00Z', server_id: 10 }),
+            point({ started_at: '2026-01-15T05:00:00Z', server_id: 10, download_bps: 1_400_000_000 }),
+        ];
+
+        const lines = buildServerLines({
+            definitions: SPEED_SERIES_DEFS,
+            visibleKeys: ['download', 'downloadAvg', 'uploadAvg'],
+            points,
+            slots: [10, null, null],
+            names: new Map(),
+            startMs,
+            endMs,
+        });
+
         assert.deepEqual(
-            series.map((s) => s.key),
-            ['ping', 'pingJitter', 'downloadLatency', 'downloadJitter', 'uploadLatency', 'uploadJitter'],
+            lines.map((line) => line.key),
+            ['10:download', '10:downloadAvg'],
         );
-        assert.deepEqual(series[0].values, [1.5, null]);
-        assert.deepEqual(series[1].values, [0.2, null]);
-        assert.deepEqual(series[2].values, [3.4, null]);
-        assert.deepEqual(series[3].values, [0.5, null]);
-        assert.deepEqual(series[4].values, [20.1, null]);
-        assert.deepEqual(series[5].values, [1.8, null]);
+        assert.equal(lines[0].endLabel, undefined);
+        assert.equal(lines[0].tooltipTitle, undefined);
+        assert.equal(lines[0].showPoints, true);
+        assert.equal(lines[0].showHoverPoint, true);
+
+        assert.equal(lines[1].showPoints, false);
+        assert.equal(lines[1].showHoverPoint, false);
+        assert.equal(lines[1].endLabel, undefined);
+        assert.deepEqual(lines[1].points, [
+            { x: startMs, y: 1200 },
+            { x: Date.parse('2026-01-15T01:00:00Z'), y: 1200 },
+            { x: Date.parse('2026-01-15T03:00:00Z'), y: 1200 },
+            { x: Date.parse('2026-01-15T05:00:00Z'), y: 1200 },
+            { x: endMs, y: 1200 },
+        ]);
+    });
+
+    it('hides point dots when a server has more than 24 points', () => {
+        const points = Array.from({ length: 25 }, (_, i) =>
+            point({
+                started_at: new Date(startMs + i * 60_000).toISOString(),
+                server_id: 10,
+                ping_ms: 5,
+            }),
+        );
+
+        const lines = buildServerLines({
+            definitions: LATENCY_SERIES_DEFS,
+            visibleKeys: ['ping'],
+            points,
+            slots: [10, null, null],
+            names: new Map(),
+            startMs,
+            endMs,
+        });
+
+        assert.equal(lines[0].showPoints, false);
+        assert.equal(lines[0].showHoverPoint, true);
     });
 });

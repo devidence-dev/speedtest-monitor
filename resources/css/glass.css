@@ -80,14 +80,6 @@
     color: var(--ink);
 }
 
-.select-control {
-    min-height: 46px;
-}
-.select-control option {
-    background: var(--ground);
-    color: var(--ink);
-}
-
 .toggle-chip {
     display: inline-flex;
     align-items: center;
@@ -98,8 +90,12 @@
     font-size: var(--size-label);
     font-weight: 600;
 }
-.toggle-chip:hover {
+.toggle-chip:not(:disabled):hover {
     background: var(--glass-control-hover);
+}
+.toggle-chip:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
 }
 .toggle-chip[aria-pressed="false"] {
     background: transparent;

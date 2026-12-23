@@ -333,6 +333,7 @@ func TestDashboardIncludesFailedTestAsNullPoint(t *testing.T) {
 			props.Count("points", 3).
 				Scope("points.0", func(p *webtest.JSON) {
 					p.Has("started_at").
+						Equals("server_id", nil).
 						Equals("download_bps", 100_000_000).
 						Equals("upload_bps", 50_000_000).
 						Equals("ping_ms", 10.0).
@@ -344,6 +345,7 @@ func TestDashboardIncludesFailedTestAsNullPoint(t *testing.T) {
 				}).
 				Scope("points.1", func(p *webtest.JSON) {
 					p.Has("started_at").
+						Equals("server_id", nil).
 						Equals("download_bps", nil).
 						Equals("upload_bps", nil).
 						Equals("ping_ms", nil).
@@ -355,6 +357,7 @@ func TestDashboardIncludesFailedTestAsNullPoint(t *testing.T) {
 				}).
 				Scope("points.2", func(p *webtest.JSON) {
 					p.Has("started_at").
+						Equals("server_id", nil).
 						Equals("download_bps", 200_000_000).
 						Equals("upload_bps", nil).
 						Equals("ping_ms", nil).
@@ -405,11 +408,11 @@ func TestDashboardWithNoResultsHasEmptyServers(t *testing.T) {
 	client.Get("/").
 		AssertOK().
 		AssertInertia("Dashboard").
-		AssertProp("server", nil).
+		AssertPropMissing("server").
 		AssertPropCount("servers", 0)
 }
 
-func TestDashboardOffersServersWithAnyResultOrdered(t *testing.T) {
+func TestDashboardOffersServersWithAnyResultOrderedAndCounted(t *testing.T) {
 	client := tests.New(t)
 	ctx := client.Context()
 	now := time.Date(2026, 2, 1, 12, 0, 0, 0, time.UTC)
@@ -431,9 +434,12 @@ func TestDashboardOffersServersWithAnyResultOrdered(t *testing.T) {
 	old := now.Add(-60 * 24 * time.Hour)
 	results := []models.Result{
 		{StartedAt: old, Status: models.Completed, Trigger: models.Scheduled, ServerID: &servers[0].ID, DownloadBPS: int64Ptr(100_000_000)},
+		{StartedAt: old.Add(time.Hour), Status: models.Completed, Trigger: models.Scheduled, ServerID: &servers[0].ID, DownloadBPS: int64Ptr(150_000_000)},
 		{StartedAt: now.Add(-1 * time.Hour), Status: models.Failed, Trigger: models.Scheduled, ServerID: &servers[1].ID, Error: stringPtr("timeout")},
 		{StartedAt: now.Add(-2 * time.Hour), Status: models.Running, Trigger: models.Manual, ServerID: &servers[2].ID},
 		{StartedAt: now.Add(-3 * time.Hour), Status: models.Completed, Trigger: models.Scheduled, ServerID: &servers[3].ID, DownloadBPS: int64Ptr(200_000_000)},
+		{StartedAt: now.Add(-4 * time.Hour), Status: models.Failed, Trigger: models.Scheduled, ServerID: &servers[3].ID, Error: stringPtr("reset")},
+		{StartedAt: now.Add(-5 * time.Hour), Status: models.Running, Trigger: models.Manual, ServerID: &servers[3].ID},
 	}
 	for i := range results {
 		if err := model.Create(ctx, &results[i]); err != nil {
@@ -444,25 +450,25 @@ func TestDashboardOffersServersWithAnyResultOrdered(t *testing.T) {
 	client.Get("/").
 		AssertOK().
 		AssertInertia("Dashboard").
-		AssertProp("server", nil).
+		AssertPropMissing("server").
 		AssertInertiaMatches(func(props *webtest.JSON) {
 			props.Count("servers", 4).
 				Scope("servers.0", func(s *webtest.JSON) {
-					s.Equals("id", 100).Equals("name", "Alpha Net").Equals("location", "Guayaquil")
+					s.Equals("id", 100).Equals("name", "Alpha Net").Equals("location", "Guayaquil").Equals("tests", 3)
 				}).
 				Scope("servers.1", func(s *webtest.JSON) {
-					s.Equals("id", 150).Equals("name", "Bravo Net").Equals("location", "Cuenca")
+					s.Equals("id", 150).Equals("name", "Bravo Net").Equals("location", "Cuenca").Equals("tests", 1)
 				}).
 				Scope("servers.2", func(s *webtest.JSON) {
-					s.Equals("id", 200).Equals("name", "Bravo Net").Equals("location", "Cuenca")
+					s.Equals("id", 200).Equals("name", "Bravo Net").Equals("location", "Cuenca").Equals("tests", 1)
 				}).
 				Scope("servers.3", func(s *webtest.JSON) {
-					s.Equals("id", 300).Equals("name", "Bravo Net").Equals("location", "Quito")
+					s.Equals("id", 300).Equals("name", "Bravo Net").Equals("location", "Quito").Equals("tests", 2)
 				})
 		})
 }
 
-func TestDashboardFiltersPointsByServerWithoutChangingLatestOrFailure(t *testing.T) {
+func TestDashboardIncludesServerIDInPoints(t *testing.T) {
 	client := tests.New(t)
 	ctx := client.Context()
 	now := time.Date(2026, 2, 1, 12, 0, 0, 0, time.UTC)
@@ -479,85 +485,48 @@ func TestDashboardFiltersPointsByServerWithoutChangingLatestOrFailure(t *testing
 	r1 := models.Result{StartedAt: now.Add(-5 * time.Hour), Status: models.Completed, Trigger: models.Scheduled, ServerID: &first.ID, DownloadBPS: int64Ptr(100_000_000)}
 	r1Fail := models.Result{StartedAt: now.Add(-4 * time.Hour), Status: models.Failed, Trigger: models.Scheduled, ServerID: &first.ID, Error: stringPtr("timeout")}
 	r2 := models.Result{StartedAt: now.Add(-3 * time.Hour), Status: models.Completed, Trigger: models.Scheduled, ServerID: &second.ID, DownloadBPS: int64Ptr(900_000_000)}
-	r2Fail := models.Result{StartedAt: now.Add(-2 * time.Hour), Status: models.Failed, Trigger: models.Scheduled, ServerID: &second.ID, Error: stringPtr("reset")}
 	noServerFail := models.Result{StartedAt: now.Add(-1 * time.Hour), Status: models.Failed, Trigger: models.Scheduled, ServerID: nil, Error: stringPtr("no server")}
-	for _, r := range []*models.Result{&r1, &r1Fail, &r2, &r2Fail, &noServerFail} {
+	for _, r := range []*models.Result{&r1, &r1Fail, &r2, &noServerFail} {
 		if err := model.Create(ctx, r); err != nil {
 			t.Fatal(err)
 		}
 	}
 
-	client.Get("/?server=101").
+	client.Get("/").
 		AssertOK().
 		AssertInertia("Dashboard").
-		AssertProp("server", 101).
+		AssertPropMissing("server").
 		AssertProp("latest.id", r2.ID).
 		AssertProp("failure.id", noServerFail.ID).
 		AssertInertiaMatches(func(props *webtest.JSON) {
-			props.Count("points", 2).
+			props.Count("points", 4).
 				Scope("points.0", func(p *webtest.JSON) {
-					p.Has("started_at").Equals("download_bps", 100_000_000).Etc()
+					p.Has("started_at").Equals("server_id", 101).Equals("download_bps", 100_000_000).Etc()
 				}).
 				Scope("points.1", func(p *webtest.JSON) {
-					p.Has("started_at").Equals("download_bps", nil).Etc()
+					p.Has("started_at").Equals("server_id", 101).Equals("download_bps", nil).Etc()
+				}).
+				Scope("points.2", func(p *webtest.JSON) {
+					p.Has("started_at").Equals("server_id", 202).Equals("download_bps", 900_000_000).Etc()
+				}).
+				Scope("points.3", func(p *webtest.JSON) {
+					p.Has("started_at").Equals("server_id", nil).Equals("download_bps", nil).Etc()
 				})
 		})
 }
 
-func TestDashboardCombinesServerAndRange(t *testing.T) {
-	client := tests.New(t)
-	ctx := client.Context()
-	now := time.Date(2026, 2, 1, 12, 0, 0, 0, time.UTC)
-	client.TravelTo(now)
-
-	first := models.Server{ID: 101, Name: "Alpha Net", Location: "Quito", Country: "Ecuador", Host: "alpha.example.test:8080"}
-	second := models.Server{ID: 202, Name: "Beta Net", Location: "Guayaquil", Country: "Ecuador", Host: "beta.example.test:8080"}
-	for _, s := range []*models.Server{&first, &second} {
-		if err := model.Create(ctx, s); err != nil {
-			t.Fatal(err)
-		}
-	}
-
-	inWeek := models.Result{StartedAt: now.Add(-3 * 24 * time.Hour), Status: models.Completed, Trigger: models.Scheduled, ServerID: &first.ID, DownloadBPS: int64Ptr(300_000_000)}
-	outsideWeek := models.Result{StartedAt: now.Add(-10 * 24 * time.Hour), Status: models.Completed, Trigger: models.Scheduled, ServerID: &first.ID, DownloadBPS: int64Ptr(200_000_000)}
-	otherInWeek := models.Result{StartedAt: now.Add(-2 * 24 * time.Hour), Status: models.Completed, Trigger: models.Scheduled, ServerID: &second.ID, DownloadBPS: int64Ptr(800_000_000)}
-	for _, r := range []*models.Result{&inWeek, &outsideWeek, &otherInWeek} {
-		if err := model.Create(ctx, r); err != nil {
-			t.Fatal(err)
-		}
-	}
-
-	client.Get("/?range=week&server=101").
-		AssertOK().
-		AssertInertia("Dashboard").
-		AssertProp("range", "week").
-		AssertProp("server", 101).
-		AssertPropCount("points", 1).
-		AssertProp("points.0.download_bps", 300_000_000)
-
-	client.Get("/?range=24h&server=101").
-		AssertOK().
-		AssertInertia("Dashboard").
-		AssertProp("range", "24h").
-		AssertProp("server", 101).
-		AssertPropCount("points", 0).
-		AssertPropCount("servers", 2)
-}
-
-func TestDashboardIgnoresUnknownOrInvalidServer(t *testing.T) {
+func TestDashboardIgnoresServerQueryParameter(t *testing.T) {
 	now := time.Date(2026, 2, 1, 12, 0, 0, 0, time.UTC)
 
 	cases := []struct {
-		name  string
-		query string
+		name      string
+		query     string
+		wantRange string
 	}{
-		{"unknown server id", "/?server=9999"},
-		{"server without results", "/?server=303"},
-		{"non-numeric", "/?server=abc"},
-		{"negative", "/?server=-1"},
-		{"zero", "/?server=0"},
-		{"overflow beyond int64", "/?server=9223372036854775808"},
-		{"leading plus", "/?server=+101"},
+		{"valid server id", "/?server=101", "24h"},
+		{"server with week range", "/?range=week&server=101", "week"},
+		{"unknown server id", "/?server=9999", "24h"},
+		{"non-numeric", "/?server=abc", "24h"},
 	}
 
 	for _, c := range cases {
@@ -568,8 +537,7 @@ func TestDashboardIgnoresUnknownOrInvalidServer(t *testing.T) {
 
 			first := models.Server{ID: 101, Name: "Alpha Net", Location: "Quito", Country: "Ecuador", Host: "alpha.example.test:8080"}
 			second := models.Server{ID: 202, Name: "Beta Net", Location: "Guayaquil", Country: "Ecuador", Host: "beta.example.test:8080"}
-			unused := models.Server{ID: 303, Name: "Gamma Net", Location: "Cuenca", Country: "Ecuador", Host: "gamma.example.test:8080"}
-			for _, s := range []*models.Server{&first, &second, &unused} {
+			for _, s := range []*models.Server{&first, &second} {
 				if err := model.Create(ctx, s); err != nil {
 					t.Fatal(err)
 				}
@@ -586,7 +554,8 @@ func TestDashboardIgnoresUnknownOrInvalidServer(t *testing.T) {
 			client.Get(c.query).
 				AssertOK().
 				AssertInertia("Dashboard").
-				AssertProp("server", nil).
+				AssertProp("range", c.wantRange).
+				AssertPropMissing("server").
 				AssertPropCount("points", 2)
 		})
 	}

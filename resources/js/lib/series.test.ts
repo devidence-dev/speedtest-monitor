@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { formatTime } from './format.ts';
-import { average, buildAxisTicks, loadVisibleSeries, type StorageLike, saveVisibleSeries } from './series.ts';
+import { average, buildAxisTicks, loadVisibleSeries, saveVisibleSeries } from './series.ts';
+import type { StorageLike } from './storage.ts';
 
 function memoryStorage(initial: Record<string, string> = {}): StorageLike {
     const map = new Map<string, string>(Object.entries(initial));

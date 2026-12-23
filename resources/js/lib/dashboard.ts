@@ -1,19 +1,36 @@
 import type { ChartPoint, Server } from '../types/result.ts';
 import { formatDateTime, formatTime } from './format.ts';
 import { average, type TimeRange } from './series.ts';
+import type { ServerSlots, Tone } from './servers.ts';
 
-export type SeriesColorToken = '--series-download' | '--series-upload' | '--series-ping';
+export type SeriesHue = 'download' | 'upload' | 'ping';
 
-export interface ChartSeries {
+export type SeriesColorToken = `--series-${SeriesHue}-${Tone}`;
+
+export interface XYPoint {
+    x: number;
+    y: number | null;
+}
+
+export interface ChartLine {
     key: string;
     label: string;
     colorToken: SeriesColorToken;
     dashed: boolean;
-    isAverage?: boolean;
-    values: (number | null)[];
+    points: XYPoint[];
+    showPoints: boolean;
+    showHoverPoint: boolean;
+    endLabel?: string;
+    tooltipTitle?: string;
 }
 
-export interface SeriesDefinition extends Omit<ChartSeries, 'values'> {
+export interface SeriesDefinition {
+    key: string;
+    label: string;
+    hue: SeriesHue;
+    colorToken: SeriesColorToken;
+    dashed: boolean;
+    isAverage?: boolean;
     defaultVisible: boolean;
     value: (point: ChartPoint) => number | null;
 }
@@ -26,11 +43,18 @@ export interface StatusDisplay {
 export const SPEED_SERIES_KEY = 'speedtest.visibleSeries.speed';
 export const LATENCY_SERIES_KEY = 'speedtest.visibleSeries.latency';
 
+const MAX_VISIBLE_POINTS = 24;
+
+export function seriesColorToken(hue: SeriesHue, tone: Tone): SeriesColorToken {
+    return `--series-${hue}-${tone}`;
+}
+
 export const SPEED_SERIES_DEFS: readonly SeriesDefinition[] = [
     {
         key: 'download',
         label: 'Download',
-        colorToken: '--series-download',
+        hue: 'download',
+        colorToken: '--series-download-1',
         dashed: false,
         defaultVisible: true,
         value: (point) => toMbps(point.download_bps),
@@ -38,7 +62,8 @@ export const SPEED_SERIES_DEFS: readonly SeriesDefinition[] = [
     {
         key: 'upload',
         label: 'Upload',
-        colorToken: '--series-upload',
+        hue: 'upload',
+        colorToken: '--series-upload-1',
         dashed: false,
         defaultVisible: true,
         value: (point) => toMbps(point.upload_bps),
@@ -46,7 +71,8 @@ export const SPEED_SERIES_DEFS: readonly SeriesDefinition[] = [
     {
         key: 'downloadAvg',
         label: 'Avg. download',
-        colorToken: '--series-download',
+        hue: 'download',
+        colorToken: '--series-download-1',
         dashed: true,
         isAverage: true,
         defaultVisible: true,
@@ -55,7 +81,8 @@ export const SPEED_SERIES_DEFS: readonly SeriesDefinition[] = [
     {
         key: 'uploadAvg',
         label: 'Avg. upload',
-        colorToken: '--series-upload',
+        hue: 'upload',
+        colorToken: '--series-upload-1',
         dashed: true,
         isAverage: true,
         defaultVisible: true,
@@ -67,7 +94,8 @@ export const LATENCY_SERIES_DEFS: readonly SeriesDefinition[] = [
     {
         key: 'ping',
         label: 'Ping',
-        colorToken: '--series-ping',
+        hue: 'ping',
+        colorToken: '--series-ping-1',
         dashed: false,
         defaultVisible: true,
         value: (point) => point.ping_ms,
@@ -75,7 +103,8 @@ export const LATENCY_SERIES_DEFS: readonly SeriesDefinition[] = [
     {
         key: 'pingJitter',
         label: 'Ping jitter',
-        colorToken: '--series-ping',
+        hue: 'ping',
+        colorToken: '--series-ping-1',
         dashed: true,
         defaultVisible: false,
         value: (point) => point.ping_jitter_ms,
@@ -83,7 +112,8 @@ export const LATENCY_SERIES_DEFS: readonly SeriesDefinition[] = [
     {
         key: 'downloadLatency',
         label: 'Download latency',
-        colorToken: '--series-download',
+        hue: 'download',
+        colorToken: '--series-download-1',
         dashed: false,
         defaultVisible: false,
         value: (point) => point.download_latency_ms,
@@ -91,7 +121,8 @@ export const LATENCY_SERIES_DEFS: readonly SeriesDefinition[] = [
     {
         key: 'downloadJitter',
         label: 'Download jitter',
-        colorToken: '--series-download',
+        hue: 'download',
+        colorToken: '--series-download-1',
         dashed: true,
         defaultVisible: false,
         value: (point) => point.download_jitter_ms,
@@ -99,7 +130,8 @@ export const LATENCY_SERIES_DEFS: readonly SeriesDefinition[] = [
     {
         key: 'uploadLatency',
         label: 'Upload latency',
-        colorToken: '--series-upload',
+        hue: 'upload',
+        colorToken: '--series-upload-1',
         dashed: false,
         defaultVisible: false,
         value: (point) => point.upload_latency_ms,
@@ -107,7 +139,8 @@ export const LATENCY_SERIES_DEFS: readonly SeriesDefinition[] = [
     {
         key: 'uploadJitter',
         label: 'Upload jitter',
-        colorToken: '--series-upload',
+        hue: 'upload',
+        colorToken: '--series-upload-1',
         dashed: true,
         defaultVisible: false,
         value: (point) => point.upload_jitter_ms,
@@ -162,16 +195,8 @@ export function describeStatus(
     };
 }
 
-export function dashboardHref(range: TimeRange, server: number | null): string {
-    const params = new URLSearchParams();
-    if (range !== '24h') {
-        params.set('range', range);
-    }
-    if (server !== null) {
-        params.set('server', String(server));
-    }
-    const query = params.toString();
-    return query === '' ? '/' : `/?${query}`;
+export function dashboardHref(range: TimeRange): string {
+    return range === '24h' ? '/' : `/?range=${range}`;
 }
 
 export function formatServer(server: Pick<Server, 'name' | 'location'> | null): string {
@@ -188,23 +213,88 @@ export function rangeWindow(range: TimeRange, nowMs: number): { startMs: number;
     };
 }
 
-export function extractTimes(points: readonly ChartPoint[]): number[] {
-    return points.map((point) => Date.parse(point.started_at));
-}
-
 function toMbps(bps: number | null): number | null {
     return bps === null ? null : bps / 1_000_000;
 }
 
-/** An average repeats one value for every point, and is left out when nothing was measured. */
-export function buildSeries(definitions: readonly SeriesDefinition[], points: readonly ChartPoint[]): ChartSeries[] {
-    return definitions.flatMap(({ key, label, colorToken, dashed, isAverage, value }) => {
-        const series = { key, label, colorToken, dashed, isAverage };
-        const values = points.map(value);
-        if (!isAverage) {
-            return [{ ...series, values }];
+function buildAveragePoints(times: readonly number[], avg: number, startMs: number, endMs: number): XYPoint[] {
+    const points: XYPoint[] = [];
+    if (times.length === 0 || times[0] > startMs) {
+        points.push({ x: startMs, y: avg });
+    }
+    for (const time of times) {
+        if (time >= startMs && time <= endMs) {
+            points.push({ x: time, y: avg });
         }
-        const mean = average(values, (measured) => measured);
-        return mean === null ? [] : [{ ...series, values: values.map(() => mean) }];
+    }
+    if (times.length === 0 || times[times.length - 1] < endMs) {
+        points.push({ x: endMs, y: avg });
+    }
+    return points;
+}
+
+export interface BuildServerLinesOptions {
+    definitions: readonly SeriesDefinition[];
+    visibleKeys: readonly string[];
+    points: readonly ChartPoint[];
+    slots: ServerSlots;
+    /** Names by server ID. Lines of a server without a name show none. */
+    names: ReadonlyMap<number, string>;
+    startMs: number;
+    endMs: number;
+}
+
+/** Builds the lines of each visible server. Points without a server belong to no line. */
+export function buildServerLines({
+    definitions,
+    visibleKeys,
+    points,
+    slots,
+    names,
+    startMs,
+    endMs,
+}: BuildServerLinesOptions): ChartLine[] {
+    const visible = definitions.filter((definition) => visibleKeys.includes(definition.key));
+
+    return slots.flatMap((serverId, slot) => {
+        const tests = points.filter((point) => serverId !== null && point.server_id === serverId);
+        if (serverId === null || tests.length === 0) {
+            return [];
+        }
+        const name = names.get(serverId);
+        const times = tests.map((test) => Date.parse(test.started_at));
+
+        return visible.flatMap((definition): ChartLine[] => {
+            const values = tests.map(definition.value);
+            const line = {
+                key: `${serverId}:${definition.key}`,
+                label: definition.label,
+                colorToken: seriesColorToken(definition.hue, (slot + 1) as Tone),
+                dashed: definition.dashed,
+                tooltipTitle: name,
+            };
+            if (definition.isAverage) {
+                const mean = average(values, (value) => value);
+                return mean === null
+                    ? []
+                    : [
+                          {
+                              ...line,
+                              points: buildAveragePoints(times, mean, startMs, endMs),
+                              showPoints: false,
+                              showHoverPoint: false,
+                          },
+                      ];
+            }
+            return [
+                {
+                    ...line,
+                    points: times.map((x, index) => ({ x, y: values[index] })),
+                    showPoints: tests.length <= MAX_VISIBLE_POINTS,
+                    showHoverPoint: true,
+                    endLabel: definition.dashed ? undefined : name,
+                },
+            ];
+        });
     });
 }
