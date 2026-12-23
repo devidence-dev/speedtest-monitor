@@ -4,6 +4,14 @@
 
 The source `results` table holds `id`, `status`, `scheduled`, `created_at`, and a `data` column. For completed tests, `data` is the Ookla CLI's own JSON, the format `speedtest/ookla.go` already parses. For failed tests it is `{"type":"log","level":"error","message":"...","server":{"id":1}}`. `created_at` is text (`2006-01-02 15:04:05`) without a zone. The source may be in use while it is read.
 
+The relevant part of the real source table, which test fixtures must copy exactly:
+
+```sql
+CREATE TABLE "results" ("id" integer primary key autoincrement not null, "service" varchar not null default ('ookla'), "ping" float, "download" integer, "upload" integer, "comments" text, "data" text, "status" varchar not null, "scheduled" tinyint(1) not null default ('0'), "created_at" datetime, "updated_at" datetime, "benchmarks" text, "healthy" tinyint(1), "download_bytes" integer, "upload_bytes" integer, "dispatched_by" integer)
+```
+
+Two consequences: the Go driver converts a `datetime` column to a time in UTC, which would lose the fact that it is local time, so the query reads it as `cast(created_at as text)`. And `data` can be NULL, for example in a test that never started.
+
 The target already has `results.imported_id`, nullable and unique.
 
 ## Goals / Non-Goals

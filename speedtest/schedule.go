@@ -92,5 +92,5 @@ func randomSelectedServer(ctx context.Context) (*int64, error) {
 		return nil, err
 	}
 
-	return &ids[rand.IntN(len(ids))], nil
+	return &ids[rand.IntN(len(ids))], nil //nolint:gosec // choosing a server needs no secure randomness
 }

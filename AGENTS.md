@@ -9,6 +9,7 @@ This is a full-stack Laravel for Go application with an Inertia + React + TypeSc
 - Changes in behavior follow OpenSpec (ADR 0008): `openspec/specs/` holds the current behavior and `openspec/changes/` the approved work.
 - Keep `go.laravel.com` pinned. Upgrade it only on request (ADR 0002).
 - Run Go and Node in Docker when they are not installed locally.
+- Every change passes `scripts/validate.sh` before it is reported as done: Go linters, race tests, coverage, vulnerabilities, secrets, Biome, and TypeScript. Fix the cause of a finding. Suppress a rule only for a false positive, with the reason beside it.
 - `speedtest-tracker/` is an ignored checkout of the upstream project, for reference only.
 
 ## Project Layout
@@ -30,7 +31,8 @@ This is a full-stack Laravel for Go application with an Inertia + React + TypeSc
 - Vet Go: `go vet ./...`
 - Format Go: `gofmt -w .`
 - Typecheck frontend: `npm run types:check`
-- Lint/format frontend: `npm run check` / `npm run check:fix`
+- Lint and format JavaScript, TypeScript, CSS, and JSON: `gate biome check .` / `gate biome check --write .`
+- Validate everything: `scripts/validate.sh` (`--fix` formats first)
 - Build frontend assets: `npm run build` (or `npm run build:ssr` for SSR)
 
 ## Conventions

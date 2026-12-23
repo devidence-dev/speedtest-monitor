@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, type RefObject } from 'react';
+import { type RefObject, useEffect, useId, useRef } from 'react';
 
 /** One tile of the trace, which the strip repeats so it can scroll without a seam. */
 const WIDTH = 400;

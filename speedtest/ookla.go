@@ -39,35 +39,36 @@ func (Ookla) Measure(ctx context.Context, serverID *int64) (Measurement, error) 
 	var timeout *process.TimeoutError
 	switch {
 	case errors.As(err, &timeout):
-		return Measurement{}, fmt.Errorf("The test took longer than %s.", testTimeout)
+		return Measurement{}, Failure(fmt.Sprintf("The test took longer than %s.", testTimeout))
 	case errors.Is(err, exec.ErrNotFound):
-		return Measurement{}, errors.New("The Ookla CLI is not installed.")
+		return Measurement{}, Failure("The Ookla CLI is not installed.")
 	case ctx.Err() != nil:
-		return Measurement{}, errors.New(interrupted)
+		return Measurement{}, interrupted
 	case err != nil:
 		return Measurement{}, err
 	case res.Failed():
-		return Measurement{}, errors.New(errorMessage(res.Output + "\n" + res.ErrorOutput))
+		return Measurement{}, Failure(errorMessage(res.Output + "\n" + res.ErrorOutput))
 	}
 
-	return parseResult(res.Output)
+	return ParseResult(res.Output)
 }
 
 type transfer struct {
 	Bandwidth int64 `json:"bandwidth"` // bytes per second
 	Bytes     int64 `json:"bytes"`
 	Latency   struct {
-		IQM    float64 `json:"iqm"`
-		Jitter float64 `json:"jitter"`
+		IQM    *float64 `json:"iqm"`
+		Jitter *float64 `json:"jitter"`
 	} `json:"latency"`
 }
 
-func parseResult(output string) (Measurement, error) {
+// ParseResult parses the JSON output of a completed Ookla CLI test.
+func ParseResult(output string) (Measurement, error) {
 	var result struct {
 		Type string `json:"type"`
 		Ping struct {
-			Latency float64 `json:"latency"`
-			Jitter  float64 `json:"jitter"`
+			Latency *float64 `json:"latency"`
+			Jitter  *float64 `json:"jitter"`
 		} `json:"ping"`
 		Download   transfer `json:"download"`
 		Upload     transfer `json:"upload"`
@@ -81,10 +82,10 @@ func parseResult(output string) (Measurement, error) {
 		} `json:"server"`
 	}
 	if err := json.Unmarshal([]byte(output), &result); err != nil {
-		return Measurement{}, fmt.Errorf("The Ookla CLI returned invalid JSON: %w", err)
+		return Measurement{}, Failure("The Ookla CLI returned invalid JSON.")
 	}
 	if result.Type != "result" {
-		return Measurement{}, errors.New(errorMessage(output))
+		return Measurement{}, Failure(errorMessage(output))
 	}
 
 	// The CLI sometimes reports negative values...
@@ -100,15 +101,24 @@ func parseResult(output string) (Measurement, error) {
 		UploadBPS:         max(0, result.Upload.Bandwidth) * 8,
 		DownloadBytes:     max(0, result.Download.Bytes),
 		UploadBytes:       max(0, result.Upload.Bytes),
-		PingMS:            max(0, result.Ping.Latency),
-		PingJitterMS:      result.Ping.Jitter,
-		DownloadLatencyMS: result.Download.Latency.IQM,
-		DownloadJitterMS:  result.Download.Latency.Jitter,
-		UploadLatencyMS:   result.Upload.Latency.IQM,
-		UploadJitterMS:    result.Upload.Latency.Jitter,
+		PingMS:            plausible(result.Ping.Latency),
+		PingJitterMS:      plausible(result.Ping.Jitter),
+		DownloadLatencyMS: plausible(result.Download.Latency.IQM),
+		DownloadJitterMS:  plausible(result.Download.Latency.Jitter),
+		UploadLatencyMS:   plausible(result.Upload.Latency.IQM),
+		UploadJitterMS:    plausible(result.Upload.Latency.Jitter),
 		PacketLoss:        result.PacketLoss,
 		Raw:               output,
 	}, nil
+}
+
+// plausible drops a latency that no test could have measured, because it is longer than a whole test.
+func plausible(milliseconds *float64) *float64 {
+	if milliseconds == nil || *milliseconds < 0 || *milliseconds > float64(testTimeout.Milliseconds()) {
+		return nil
+	}
+
+	return milliseconds
 }
 
 var firstSentence = regexp.MustCompile(`^.*?\.(?:\s|$)`)

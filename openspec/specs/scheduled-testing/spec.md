@@ -50,12 +50,17 @@ The system SHALL run each scheduled test against one of the selected servers, ch
 
 ### Requirement: Every test leaves a result
 
-The system SHALL record the start time in UTC, the trigger, and the status of every test. A completed test SHALL also record its server, speeds in bits per second, latencies, jitter, packet loss when reported, and the original CLI output. A failed test SHALL record an error message instead of measurements.
+The system SHALL record the start time in UTC, the trigger, and the status of every test. A completed test SHALL also record its server, speeds in bits per second, latencies, jitter, packet loss when reported, and the original CLI output. A latency or jitter that the CLI leaves out, or that is negative or longer than two minutes, SHALL be recorded as unknown. A failed test SHALL record an error message instead of measurements.
 
 #### Scenario: Completed test
 
 - **WHEN** a test ends successfully
 - **THEN** its result is `completed` and holds the measurements and the server
+
+#### Scenario: Impossible latency
+
+- **WHEN** the CLI reports a download latency of 4933393315 ms in a successful test
+- **THEN** the result is `completed`, its download latency is unknown, and its other measurements and original output are kept
 
 #### Scenario: Failed test
 

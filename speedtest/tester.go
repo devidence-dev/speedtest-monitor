@@ -15,7 +15,7 @@ import (
 // ErrBusy means another test is running. Tests at the same time would share the bandwidth.
 var ErrBusy = errors.New("speedtest: another test is running")
 
-const interrupted = "The test was interrupted."
+const interrupted Failure = "The test was interrupted."
 
 // Tester runs tests one at a time and saves their results.
 type Tester struct {
@@ -59,22 +59,9 @@ func complete(ctx context.Context, result *models.Result, m Measurement) error {
 			return err
 		}
 
-		return model.Update(ctx, result, db.Values{
-			"status":              models.Completed,
-			"server_id":           m.Server.ID,
-			"download_bps":        m.DownloadBPS,
-			"upload_bps":          m.UploadBPS,
-			"download_bytes":      m.DownloadBytes,
-			"upload_bytes":        m.UploadBytes,
-			"ping_ms":             m.PingMS,
-			"ping_jitter_ms":      m.PingJitterMS,
-			"download_latency_ms": m.DownloadLatencyMS,
-			"download_jitter_ms":  m.DownloadJitterMS,
-			"upload_latency_ms":   m.UploadLatencyMS,
-			"upload_jitter_ms":    m.UploadJitterMS,
-			"packet_loss":         m.PacketLoss,
-			"raw":                 m.Raw,
-		})
+		m.ApplyTo(result)
+
+		return model.Save(ctx, result)
 	})
 }
 
@@ -87,7 +74,7 @@ func (t *Tester) FailInterrupted(ctx context.Context) error {
 
 	_, err := model.Query[models.Result]().
 		WhereEq("status", models.Running).
-		Update(ctx, db.Values{"status": models.Failed, "error": interrupted})
+		Update(ctx, db.Values{"status": models.Failed, "error": interrupted.Error()})
 
 	return err
 }

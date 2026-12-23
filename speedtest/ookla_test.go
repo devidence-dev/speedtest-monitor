@@ -10,7 +10,7 @@ import (
 var sampleResult string
 
 func TestParseResultConvertsBandwidthToBits(t *testing.T) {
-	m, err := parseResult(sampleResult)
+	m, err := ParseResult(sampleResult)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -18,7 +18,7 @@ func TestParseResultConvertsBandwidthToBits(t *testing.T) {
 	if m.DownloadBPS != 179661006*8 || m.UploadBPS != 89465495*8 {
 		t.Errorf("speeds = %d down, %d up", m.DownloadBPS, m.UploadBPS)
 	}
-	if m.PingMS != 1.75 || m.DownloadLatencyMS != 3.984 || m.UploadJitterMS != 2.28 {
+	if *m.PingMS != 1.75 || *m.DownloadLatencyMS != 3.984 || *m.UploadJitterMS != 2.28 {
 		t.Errorf("latencies = %+v", m)
 	}
 	if m.PacketLoss == nil || *m.PacketLoss != 0 {
@@ -33,7 +33,7 @@ func TestParseResultConvertsBandwidthToBits(t *testing.T) {
 }
 
 func TestParseResultKeepsMissingPacketLossUnknown(t *testing.T) {
-	m, err := parseResult(strings.Replace(sampleResult, `"packetLoss": 0,`, "", 1))
+	m, err := ParseResult(strings.Replace(sampleResult, `"packetLoss": 0,`, "", 1))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -42,8 +42,24 @@ func TestParseResultKeepsMissingPacketLossUnknown(t *testing.T) {
 	}
 }
 
+func TestParseResultLeavesMissingAndImpossibleLatenciesUnknown(t *testing.T) {
+	// The CLI produced both cases on a real line: no upload latency, and one of 57 days...
+	output := strings.Replace(sampleResult, `"iqm": 3.984`, `"iqm": 4933393315.937`, 1)
+	output = strings.Replace(output, `"iqm": 34.857,`, "", 1)
+	m, err := ParseResult(output)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if m.DownloadLatencyMS != nil || m.UploadLatencyMS != nil {
+		t.Errorf("latencies = %v down, %v up, want both nil", m.DownloadLatencyMS, m.UploadLatencyMS)
+	}
+	if m.DownloadBPS != 179661006*8 || *m.DownloadJitterMS != 0.577 {
+		t.Errorf("the other measurements were lost: %+v", m)
+	}
+}
+
 func TestParseResultClampsNegativeValues(t *testing.T) {
-	m, err := parseResult(strings.Replace(sampleResult, `"bandwidth": 179661006`, `"bandwidth": -5`, 1))
+	m, err := ParseResult(strings.Replace(sampleResult, `"bandwidth": 179661006`, `"bandwidth": -5`, 1))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -54,8 +70,8 @@ func TestParseResultClampsNegativeValues(t *testing.T) {
 
 func TestParseResultRejectsOtherOutput(t *testing.T) {
 	for _, output := range []string{"", "not json", `{"type":"log","level":"error","message":"boom"}`} {
-		if _, err := parseResult(output); err == nil {
-			t.Errorf("parseResult(%q) returned no error", output)
+		if _, err := ParseResult(output); err == nil {
+			t.Errorf("ParseResult(%q) returned no error", output)
 		}
 	}
 }

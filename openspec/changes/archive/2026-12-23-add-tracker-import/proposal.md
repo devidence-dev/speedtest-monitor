@@ -22,7 +22,7 @@ Out of scope: an import page, scheduled or continuous import, users, settings, n
 
 ### Modified Capabilities
 
-None.
+- `scheduled-testing`: latencies that the CLI leaves out or reports with an impossible value are recorded as unknown. The real history holds both cases.
 
 ## Impact
 

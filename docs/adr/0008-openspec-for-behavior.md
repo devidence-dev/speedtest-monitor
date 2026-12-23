@@ -1,6 +1,6 @@
 # 0008. OpenSpec describes behavior, ADRs record decisions
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-23
 
 ## Context

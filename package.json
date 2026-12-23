@@ -9,9 +9,7 @@
         "build": "vp build",
         "build:ssr": "vp build && vp build --ssr",
         "ssr": "node bootstrap/ssr/app.js",
-        "types:check": "tsc --noEmit",
-        "check": "vp check",
-        "check:fix": "vp check --fix"
+        "types:check": "tsc --noEmit"
     },
     "dependencies": {
         "@inertiajs/react": "^3.8.0",

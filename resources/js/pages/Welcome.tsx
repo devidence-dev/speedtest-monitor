@@ -95,6 +95,7 @@ function TimelineDot() {
 function ArrowIcon() {
     return (
         <svg
+            aria-hidden="true"
             width="10"
             height="11"
             viewBox="0 0 10 11"

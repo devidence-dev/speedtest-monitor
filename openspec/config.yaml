@@ -22,7 +22,7 @@ rules:
   tasks:
     - Keep each task small enough to implement and verify in one sitting.
     - Write the test before the logic it covers.
-    - End with go vet, go test -race, and openspec validate --strict.
+    - End with scripts/validate.sh (Go linters, race tests, coverage, Biome, TypeScript, secrets) and openspec validate --strict.
 
 operations:
   apply:

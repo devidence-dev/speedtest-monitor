@@ -12,6 +12,7 @@ import (
 	"go.laravel.com/inertia"
 	"go.laravel.com/web"
 
+	"app/commands"
 	"app/database/migrations"
 	"app/database/schema"
 	"app/database/seeders"
@@ -43,6 +44,7 @@ func Options() laravel.Options {
 		Seeders:    seeders.All,
 
 		Services: laravel.BuildServices(services.New),
+		Commands: commands.All,
 
 		Ticks: []laravel.Tick{{
 			Name:        "speedtest-schedule",
