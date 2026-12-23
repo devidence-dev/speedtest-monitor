@@ -14,3 +14,4 @@ Statuses: **Accepted** (confirmed), **Proposed** (needs confirmation or testing)
 | [0006](0006-authelia-oidc-login.md) | OIDC login with Authelia and group-based roles | Accepted |
 | [0007](0007-test-execution-and-scheduling.md) | Execution and scheduling of tests | Accepted |
 | [0008](0008-openspec-for-behavior.md) | OpenSpec describes behavior, ADRs record decisions | Accepted |
+| [0009](0009-liquid-glass-design-system.md) | Liquid glass design system in four layers | Proposed |

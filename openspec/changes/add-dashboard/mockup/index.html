@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Speedtest Monitor mock-up</title>
+<meta name="claude:search" content="Design mock-up of an internet speed monitoring dashboard in a translucent liquid glass style. It shows the latest test, speed and latency line charts with series that can be turned off, a history table, and the reusable tokens, primitives and components. All data is invented. Light and dark themes.">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="glass.css">
+<style>
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;color:var(--ink);font:var(--size-body)/1.5 var(--font-ui);-webkit-font-smoothing:antialiased;
+ background:radial-gradient(620px 460px at 0 0,var(--glow-cyan),transparent 70%),radial-gradient(680px 520px at 100% 8%,var(--glow-blue),transparent 70%),radial-gradient(760px 520px at 38% 82%,var(--glow-deep),transparent 72%),var(--ground);background-attachment:fixed}
+button,a{font:inherit;color:inherit;text-decoration:none;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+h1,h2,h3,p,dl,dd{margin:0}[hidden]{display:none!important}
+.page{max-width:1160px;margin:0 auto;padding:16px 16px 48px;display:grid;gap:16px}
+.bar{position:sticky;top:12px;z-index:var(--layer-bar);display:flex;align-items:center;gap:12px;padding:6px 6px 6px 20px}
+.bar strong{letter-spacing:-.02em;margin-right:auto;white-space:nowrap}
+.next{font-size:var(--size-label);color:var(--ink-soft);white-space:nowrap}.next b{color:var(--ink);font-weight:600}
+.segmented{position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(var(--count),minmax(0,1fr));padding:3px;border-radius:var(--radius-round)}
+.segmented::before{content:"";position:absolute;z-index:-1;inset:3px auto 3px 3px;width:calc((100% - 6px)/var(--count));border:1px solid var(--rim);border-radius:inherit;background:var(--glass-thumb);box-shadow:inset 0 1px 0 var(--rim-top),var(--shadow-thumb);transform:translateX(calc(100%*var(--index)));transition:transform var(--motion-slide)}
+.segmented a{display:grid;place-items:center;min-height:38px;padding:0 16px;border-radius:inherit;font-size:var(--size-label);font-weight:600;color:var(--ink-soft);white-space:nowrap}
+.segmented a[aria-current],.segmented a:hover{color:var(--ink)}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.tile{padding:16px 20px}.tile dt,.soft{font-size:var(--size-label);color:var(--ink-soft)}
+.tile dt{display:flex;align-items:center;gap:8px}.dot{width:10px;height:10px;border-radius:var(--radius-round);background:var(--c)}
+.tile dd{font-size:var(--size-figure);font-weight:700;letter-spacing:-.03em;line-height:1.25;font-variant-numeric:tabular-nums}
+.tile dd small{font-size:var(--size-body);font-weight:500;letter-spacing:0;color:var(--ink-soft);margin-left:4px}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:12px;justify-content:space-between}
+.notice{display:flex;gap:12px;align-items:center;padding:12px 20px;--glass-fill:var(--glass-danger)}.notice svg{color:var(--danger);flex:none}
+.panel{padding:20px}.panel h2{font-size:var(--size-heading);font-weight:700;letter-spacing:-.02em}
+.legend{display:flex;flex-wrap:wrap;gap:8px}
+.toggle{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 14px;border-radius:var(--radius-round);font-size:var(--size-label);font-weight:600}
+.toggle svg{flex:none}.toggle:hover{background:var(--glass-control-hover)}
+.toggle[aria-pressed=false]{background:transparent;color:var(--ink-soft);font-weight:500;box-shadow:none}.toggle[aria-pressed=false] svg{opacity:.4}
+.plot{position:relative;height:270px;margin-top:16px}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:2px 10px;border-radius:var(--radius-round);font-size:var(--size-caption);font-weight:600;background:var(--glass-control)}
+.badge.bad{background:var(--glass-danger);color:var(--danger)}
+.button{display:inline-grid;place-items:center;min-height:38px;padding:0 18px;border-radius:var(--radius-round);font-size:var(--size-label);font-weight:600}
+.button:hover{background:var(--glass-control-hover)}.button[aria-disabled=true]{opacity:.45;pointer-events:none}
+.scroll{overflow-x:auto;margin:0 -20px;padding:0 20px}
+table{width:100%;border-collapse:collapse;font-size:var(--size-label);font-variant-numeric:tabular-nums;white-space:nowrap}
+th{font-weight:500;color:var(--ink-soft);text-align:left}th,td{padding:10px 12px 10px 0;border-bottom:1px solid var(--hairline)}.n{text-align:right}
+td.err{color:var(--ink-soft);white-space:normal}
+.sheet{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.sheet .panel{display:grid;gap:16px;align-content:start}
+.sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:12px;font-size:var(--size-caption)}.sw i{display:block;height:44px;border-radius:var(--radius-control);border:1px solid var(--hairline);margin-bottom:4px}
+.type p{line-height:1.3}
+@media(max-width:760px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.tile{padding:14px 16px}.sheet{grid-template-columns:minmax(0,1fr)}.next{display:none}.bar{padding-left:16px}.bar strong span{display:none}.segmented a{padding:0 12px}.panel{padding:16px}.scroll{margin:0 -16px;padding:0 16px}}
+</style>
+</head>
+<body>
+<div class="page">
+<header class="bar glass glass-bar"><strong>Speedtest<span> Monitor</span></strong><span class="next">Next test <b>11:00</b></span><nav class="segmented glass-control" id="nav" aria-label="Pages"></nav></header>
+
+<main id="v-dashboard" class="page" style="padding:0;margin:0;max-width:none">
+<div class="notice glass glass-panel"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 8v5M12 16.5v.01"/><circle cx="12" cy="12" r="9"/></svg><p><b>The last test failed</b> <span class="soft">Today, 10:00. The test took longer than 2m0s.</span></p></div>
+<dl class="tiles" id="tiles"></dl>
+<div class="row"><p class="soft">Latest completed test: today, 09:00, Example Net, Springfield</p><nav class="segmented glass-control" id="range" aria-label="Time range"></nav></div>
+<section class="panel glass glass-panel"><div class="row"><h2>Speed <span class="soft">Mbps</span></h2><div class="legend" id="l-speed"></div></div><div class="plot"><canvas id="c-speed" role="img" aria-label="Speed over the selected range"></canvas></div></section>
+<section class="panel glass glass-panel"><div class="row"><h2>Latency <span class="soft">ms</span></h2><div class="legend" id="l-latency"></div></div><div class="plot"><canvas id="c-latency" role="img" aria-label="Latency over the selected range"></canvas></div></section>
+<p class="soft">Mock-up with invented data.</p>
+</main>
+
+<main id="v-history" class="panel glass glass-panel" hidden><h2>History</h2><div class="scroll"><table><thead><tr><th>Date<th>Status<th>Trigger<th>Server<th class="n">Download<th class="n">Upload<th class="n">Ping<th class="n">Jitter<th class="n">Loss</tr></thead><tbody id="rows"></tbody></table></div><div class="row" style="margin-top:16px"><a class="button glass-control" aria-disabled="true">Previous</a><span class="soft">Page 1 of 30</span><a class="button glass-control" href="#history">Next</a></div></main>
+
+<main id="v-system" class="sheet" hidden>
+<section class="panel glass glass-panel"><h2>Tokens: color</h2><div class="sw" id="sw"></div></section>
+<section class="panel glass glass-panel type"><h2>Tokens: type and shape</h2><p style="font-size:var(--size-figure);font-weight:700">Figure 1,437</p><p style="font-size:var(--size-heading);font-weight:700">Heading</p><p>Body text</p><p style="font-size:var(--size-label)">Label</p><p style="font-size:var(--size-caption)">Caption</p><div class="sw"><div><i style="border-radius:var(--radius-control);background:var(--glass-control)"></i>control</div><div><i style="border-radius:var(--radius-panel);background:var(--glass-control)"></i>panel</div><div><i style="border-radius:var(--radius-round);background:var(--glass-control)"></i>round</div></div></section>
+<section class="panel glass glass-panel"><h2>Primitives</h2><div class="legend"><a class="button glass-control" href="#system">Button</a><a class="button glass-control" aria-disabled="true">Disabled</a></div><div class="legend" id="l-demo"></div><div class="legend"><span class="badge">✓ Completed</span><span class="badge bad">! Failed</span></div><p class="soft">GlassPanel, GlassBar, SegmentedControl, ToggleChip, Badge, ButtonLink</p></section>
+<section class="panel glass glass-panel"><h2>Components</h2><p class="soft">Built only from primitives and tokens.</p><p><b>StatTile</b> label, value, unit<br><b>LineChart</b> series, points, ticks<br><b>SeriesLegend</b> series, visible, onToggle<br><b>FailureNotice</b> date, message<br><b>ResultsTable</b> results<br><b>Pagination</b> page, previous, next</p></section>
+</main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.min.js"></script>
+<script>{
+const $=id=>document.getElementById(id),css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim(),nf=new Intl.NumberFormat('en');
+const H=36e5,END=Date.UTC(2026,0,15,10);let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const data=Array.from({length:721},(_,i)=>{const t=END-(720-i)*H,h=new Date(t).getUTCHours(),busy=h>18&&h<23;if(i===720||i===703||i%191===7)return{t,fail:1};
+ return{t,down:1438-rnd()*28-(busy?rnd()*190:0),up:718-rnd()*16-(busy?rnd()*60:0),ping:1.7+rnd()*.7+(rnd()>.93?9:0),pj:.2+rnd()*.5,dl:3.6+rnd()*3+(busy?rnd()*9:0),dj:.5+rnd(),ul:26+rnd()*14,uj:1.8+rnd()*2}});
+const S={speed:[['down','Download','download',0,1],['up','Upload','upload',0,1],['downAvg','Avg. download','download',1,1],['upAvg','Avg. upload','upload',1,1]],
+latency:[['ping','Ping','ping',0,1],['pj','Ping jitter','ping',1,0],['dl','Download latency','download',0,0],['dj','Download jitter','download',1,0],['ul','Upload latency','upload',0,0],['uj','Upload jitter','upload',1,0]]};
+const on={};for(const k in S)for(const s of S[k])on[s[0]]=!!s[4];
+let range=0,view='dashboard';const spans=[24,168,720],charts={};
+const seg=(el,items,i,href)=>{el.style.setProperty('--count',items.length);el.style.setProperty('--index',i);if(!el.children.length)el.innerHTML=items.map((x,j)=>`<a href="${href(j)}">${x}</a>`).join('');[...el.children].forEach((a,j)=>j===i?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'))};
+const line=s=>`<svg width="18" height="4" aria-hidden="true"><line x1="1" x2="17" y1="2" y2="2" stroke="var(--series-${s[2]})" stroke-width="3" stroke-linecap="round" ${s[3]?'stroke-dasharray="4 5"':''}/></svg>`;
+const cross={id:'cross',afterDraw(c){const a=c.tooltip?.getActiveElements?.()[0];if(!a)return;const{ctx,chartArea:r}=c;ctx.save();ctx.strokeStyle=css('--ink-soft');ctx.globalAlpha=.5;ctx.beginPath();ctx.moveTo(a.element.x,r.top);ctx.lineTo(a.element.x,r.bottom);ctx.stroke();ctx.restore()}};
+const draw=k=>{const pts=data.slice(-spans[range]-1),mean=f=>{const v=pts.filter(p=>!p.fail).map(p=>p[f]);return v.reduce((a,b)=>a+b,0)/v.length},avg={downAvg:mean('down'),upAvg:mean('up')};
+ charts[k]?.destroy();const step=[3,24,120][range],soft=css('--ink-soft');
+ charts[k]=new Chart($('c-'+k),{type:'line',plugins:[cross],data:{datasets:S[k].filter(s=>on[s[0]]).map(s=>({label:s[1],data:pts.map(p=>({x:p.t,y:avg[s[0]]??(p.fail?null:p[s[0]])})),borderColor:css('--series-'+s[2]),backgroundColor:css('--series-'+s[2]),borderWidth:2,borderDash:s[3]?[5,5]:[],pointRadius:range||s[3]?0:3,pointHoverRadius:avg[s[0]]?0:5,cubicInterpolationMode:'monotone',clip:8,spanGaps:false}))},
+ options:{animation:false,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{display:false},tooltip:{callbacks:{title:i=>new Date(i[0].parsed.x).toLocaleString('en',{timeZone:'UTC',weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hour12:false}),label:i=>` ${nf.format(+i.parsed.y.toFixed(k==='speed'?0:1))} ${k==='speed'?'Mbps':'ms'}  ${i.dataset.label}`}}},
+ scales:{x:{type:'linear',min:pts[0].t,max:pts.at(-1).t,border:{display:false},grid:{display:false},afterBuildTicks:a=>{a.ticks=pts.filter(p=>(p.t/H)%step===0).map(p=>({value:p.t}))},ticks:{color:soft,maxRotation:0,callback:v=>new Date(v).toLocaleString('en',range?{timeZone:'UTC',day:'numeric',month:'short'}:{timeZone:'UTC',hour:'2-digit',minute:'2-digit',hour12:false})}},y:{beginAtZero:true,border:{display:false},grid:{color:css('--hairline')},ticks:{color:soft,maxTicksLimit:6}}}}})};
+const legend=(el,k)=>{el.innerHTML=S[k].map(s=>`<button type="button" class="toggle glass-control" aria-pressed="${on[s[0]]}" data-s="${s[0]}">${line(s)}${s[1]}</button>`).join('');el.onclick=e=>{const b=e.target.closest('button');if(!b)return;on[b.dataset.s]=!on[b.dataset.s];b.setAttribute('aria-pressed',on[b.dataset.s]);draw(k)}};
+const views=['dashboard','history','system'];
+const show=()=>{const h=location.hash.slice(1);view=views.includes(h)?h:'dashboard';views.forEach(v=>$('v-'+v).hidden=v!==view);seg($('nav'),['Dashboard','History','System'],views.indexOf(view),j=>'#'+views[j]);if(view==='dashboard')for(const k in S)draw(k)};
+$('tiles').innerHTML=[['Download','1,437','Mbps','download'],['Upload','716','Mbps','upload'],['Ping','1.8','ms','ping'],['Packet loss','0','%']].map(([l,v,u,c])=>`<div class="tile glass glass-panel"><dt>${c?`<span class="dot" style="--c:var(--series-${c})"></span>`:''}${l}</dt><dd>${v}<small>${u}</small></dd></div>`).join('');
+$('rows').innerHTML=data.slice(-14).reverse().map((p,i)=>{const d=new Date(p.t).toLocaleString('en',{timeZone:'UTC',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hour12:false});return p.fail?`<tr><td>${d}<td><span class="badge bad">! Failed</span><td>Scheduled<td>Example Net<td class="err" colspan="5">The test took longer than 2m0s.</tr>`:`<tr><td>${d}<td><span class="badge">✓ Completed</span><td>${i===4?'Manual':'Scheduled'}<td>${i%2?'Example Net':'Sample Fiber'}<td class="n">${nf.format(Math.round(p.down))} Mbps<td class="n">${Math.round(p.up)} Mbps<td class="n">${p.ping.toFixed(1)} ms<td class="n">${p.pj.toFixed(1)} ms<td class="n">${i===6?'—':'0 %'}</tr>`}).join('');
+$('sw').innerHTML=['ground','ink','ink-soft','accent','danger','hairline','series-download','series-upload','series-ping','glass-panel','glass-bar','glass-control','glass-thumb','glass-danger'].map(n=>`<div><i style="background:var(--${n})"></i>${n}</div>`).join('');
+legend($('l-speed'),'speed');legend($('l-latency'),'latency');$('l-demo').innerHTML=`<button type="button" class="toggle glass-control" aria-pressed="true">${line(S.speed[0])}On</button><button type="button" class="toggle glass-control" aria-pressed="false">${line(S.speed[2])}Off</button>`;
+const ranges=()=>seg($('range'),['24 hours','Week','Month'],range,()=>'#dashboard');ranges();$('range').onclick=e=>{const i=[...$('range').children].indexOf(e.target);if(i<0)return;e.preventDefault();range=i;ranges();for(const k in S)draw(k)};
+const redraw=()=>{if(view==='dashboard')for(const k in S)draw(k)};matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redraw);const themeWatch=new MutationObserver(redraw);themeWatch.observe(document.documentElement,{attributeFilter:['data-theme']});
+addEventListener('hashchange',show);show();
+}</script>
+</body></html>
