@@ -14,13 +14,14 @@ This is a full-stack Laravel for Go application with an Inertia + React + TypeSc
 
 ## Project Layout
 
-- `bootstrap/app.go` — Application options (`bootstrap.Options()`), routes, middleware, database drivers, migrations, seeders, services, and ticks.
+- `bootstrap/app.go` — Application options (`bootstrap.Options()`), routes, middleware, database drivers, migrations, services, and ticks.
 - `routes/` — Route definitions (`web.go`).
 - `handlers/` — Request handler packages organized by resource.
 - `models/` — Database models (and `CurrentUser`).
 - `services/` — Application services built in `services.New` and accessed via `services.From(ctx)`.
 - `speedtest/` — Running tests with the Ookla CLI and deciding when they are due.
-- `database/` — Migrations, seeders, and factories.
+- `database/` — Migrations and test factories.
+- `authelia/`, `sessionlimit/` — The login provider with its roles, and the 12-hour limit of a session.
 - `resources/js/pages/` — Inertia React page components.
 - `tests/feature/` — Feature and direct component tests using `tests.New(t)`.
 

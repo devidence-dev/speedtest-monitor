@@ -6,15 +6,55 @@ Decisions and their reasons are in [docs/adr](docs/adr/README.md).
 
 ## Status
 
-Working: scheduled tests, one at a time, saved with their measurements or their error, importing history from a Speedtest Tracker SQLite database, the dashboard (`/`), and the paginated results history (`/results`).
+Working: Authelia OIDC login with group-based roles (`admin` / `user`), scheduled tests, one at a time, saved with their measurements or their error, importing history from a Speedtest Tracker SQLite database, the dashboard (`/`), and the paginated results history (`/results`).
 
-Not built yet: login, server selection and settings pages, retention, and production image. Until the settings page exists, the schedule is only stored in the `settings` table, and it is empty by default, so no test runs.
+Not built yet: server selection and settings pages, retention, and production image. Until the settings page exists, the schedule is only stored in the `settings` table, and it is empty by default, so no test runs.
+
+## Authentication
+
+Every page requires a login through Authelia. There are no local passwords. Configure these variables in `.env`:
+
+```ini
+AUTHELIA_URL=https://auth.example.com
+AUTHELIA_CLIENT_ID=speedtest-monitor
+AUTHELIA_CLIENT_SECRET=
+AUTHELIA_ADMIN_GROUP=speedtest-admins
+```
+
+Members of `AUTHELIA_ADMIN_GROUP` (default `speedtest-admins`) receive the `admin` role at login; everyone else receives `user`. In production, `AUTHELIA_URL` must use `https://`, and set `SESSION_SECURE_COOKIE=true` and `APP_URL`. Sessions end after 2 hours idle and 12 hours after login regardless of activity.
+
+Register the client in Authelia:
+
+```yaml
+- client_id: speedtest-monitor
+  client_name: Speedtest Monitor
+  client_secret: '<hashed secret>'
+  public: false
+  authorization_policy: two_factor
+  require_pkce: true
+  pkce_challenge_method: S256
+  redirect_uris:
+    - https://speedtest.example.com/auth/authelia/callback
+  scopes:
+    - openid
+    - profile
+    - groups
+  grant_types:
+    - authorization_code
+  response_types:
+    - code
+  token_endpoint_auth_method: client_secret_post
+  userinfo_signed_response_alg: none
+  consent_mode: implicit
+```
+
+For local development, add `http://localhost:8000/auth/authelia/callback` to `redirect_uris` and set `AUTHELIA_URL`, `AUTHELIA_CLIENT_ID`, and `AUTHELIA_CLIENT_SECRET` in `.env` (`http://` is allowed when `APP_ENV` is not `production`).
 
 ## Development
 
-Go 1.27 and Node.js 24 run in Docker, so nothing has to be installed. Copy `.env.example` to `.env` and set `APP_KEY` to `base64:` followed by 32 random bytes in Base64.
+Go 1.27 and Node.js 24 run in Docker, so nothing has to be installed. Copy `.env.example` to `.env`, set `APP_KEY` to `base64:` followed by 32 random bytes in Base64, and configure the Authelia settings above.
 
-Build the frontend, then create the database and start the server at http://127.0.0.1:8000:
+Build the frontend, then create the database and start the server at http://localhost:8000. Use that address and not `127.0.0.1`, because the login returns to `APP_URL`:
 
 ```shell
 docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD":/app -w /app node:24-trixie \
@@ -24,8 +64,6 @@ docker run --rm -it -u "$(id -u):$(id -g)" -e HOME=/tmp -e GOCACHE=/cache/go-bui
   -e SERVER_HOST=0.0.0.0 -p 127.0.0.1:8000:8000 -v "$HOME/.cache":/cache -v "$PWD":/app -w /app golang:1.27.5-trixie \
   sh -c 'go run -buildvcs=false . migrate && go run -buildvcs=false .'
 ```
-
-There is no login yet: keep the server on `127.0.0.1`.
 
 `scripts/validate.sh` runs every check. It needs [dev-gate](https://github.com/devidence-dev/dev-gate).
 

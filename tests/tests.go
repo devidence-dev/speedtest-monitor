@@ -2,10 +2,15 @@ package tests
 
 import (
 	"testing"
+	"time"
 
+	"go.laravel.com/date"
 	"go.laravel.com/laraveltest"
 
 	"app/bootstrap"
+	"app/database/factories"
+	"app/models"
+	"app/sessionlimit"
 )
 
 func New(t testing.TB, with ...laraveltest.Option) *laraveltest.Client {
@@ -30,4 +35,17 @@ func New(t testing.TB, with ...laraveltest.Option) *laraveltest.Client {
 	}, with...)
 
 	return laraveltest.New(t, bootstrap.Options(), with...)
+}
+
+func SignedIn(t testing.TB, role models.Role, with ...laraveltest.Option) *laraveltest.Client {
+	t.Helper()
+	client := New(t, with...)
+	created := client.Create(factories.User, func(u *models.User) {
+		u.Role = role
+	})
+	loginAt := date.Now(client.Context()).UTC().Format(time.RFC3339Nano)
+
+	return client.
+		WithSession(map[string]any{sessionlimit.LoginAtKey: loginAt}).
+		ActingAs(&created)
 }

@@ -12,7 +12,7 @@ import (
 )
 
 func TestResultsPaginatesNewestFirst(t *testing.T) {
-	client := tests.New(t)
+	client := tests.SignedIn(t, models.RoleUser)
 	ctx := client.Context()
 	base := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
 
@@ -60,7 +60,7 @@ func TestResultsPaginatesNewestFirst(t *testing.T) {
 }
 
 func TestResultsPageBeyondLastPage(t *testing.T) {
-	client := tests.New(t)
+	client := tests.SignedIn(t, models.RoleUser)
 	ctx := client.Context()
 	base := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
 
@@ -85,7 +85,7 @@ func TestResultsPageBeyondLastPage(t *testing.T) {
 }
 
 func TestResultsIncludesTestWithoutServer(t *testing.T) {
-	client := tests.New(t)
+	client := tests.SignedIn(t, models.RoleUser)
 	ctx := client.Context()
 
 	r := models.Result{
@@ -117,7 +117,7 @@ func TestResultsIncludesTestWithoutServer(t *testing.T) {
 }
 
 func TestResultsWithNoResults(t *testing.T) {
-	client := tests.New(t)
+	client := tests.SignedIn(t, models.RoleUser)
 
 	client.Get("/results").
 		AssertOK().
@@ -127,7 +127,7 @@ func TestResultsWithNoResults(t *testing.T) {
 }
 
 func TestResultsIncludesFailedTestError(t *testing.T) {
-	client := tests.New(t)
+	client := tests.SignedIn(t, models.RoleUser)
 	ctx := client.Context()
 
 	failed := models.Result{
@@ -148,7 +148,7 @@ func TestResultsIncludesFailedTestError(t *testing.T) {
 }
 
 func TestResultsDoNotExposeRawOutput(t *testing.T) {
-	client := tests.New(t)
+	client := tests.SignedIn(t, models.RoleUser)
 	ctx := client.Context()
 
 	r := models.Result{

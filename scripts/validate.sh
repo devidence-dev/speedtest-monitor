@@ -23,6 +23,15 @@ case "$*" in
 	;;
 esac
 
+# The Go tests render pages, which needs an up-to-date build of the frontend, so this comes first...
+echo "==> tokens"
+sh scripts/check-tokens.sh
+
+echo "==> tsc, js tests, and build ($NODE_IMAGE)"
+mkdir -p "$CACHE/npm"
+docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -e npm_config_cache=/cache -v "$CACHE/npm:/cache" -v "$PWD:/app" -w /app "$NODE_IMAGE" \
+	sh -c 'npm ci --ignore-scripts --prefer-offline --no-audit --no-fund >/dev/null && npm run --silent types:check && npm test && npm run --silent build'
+
 # gate only counts coverage inside the tested package, and the tests in tests/feature cover the other
 # packages, so the minimum is checked below instead...
 # shellcheck disable=SC2086
@@ -32,17 +41,10 @@ echo "==> coverage over all packages (minimum ${MIN_COVERAGE}%)"
 docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -e GOFLAGS=-buildvcs=false \
 	-e GOCACHE=/cache/go-build -e GOMODCACHE=/cache/go-mod -v "$CACHE:/cache" -v "$PWD:/app" -w /app "$GO_IMAGE" \
 	sh -c 'go test -coverpkg=./... -coverprofile=/tmp/c ./... >/tmp/log || { cat /tmp/log; exit 1; }
-		grep -vE "^app/(main\.go|database/(seeders|factories)/)" /tmp/c >/tmp/kept
+		grep -vE "^app/(main\.go|database/factories/)" /tmp/c >/tmp/kept
 		go tool cover -func=/tmp/kept | awk -v min="$1" "/^total:/ { print \$3; exit (\$3 + 0 < min) }"' sh "$MIN_COVERAGE" || {
 	echo "FAIL: tests failed or coverage is below ${MIN_COVERAGE}%" >&2
 	exit 1
 }
 
-echo "==> tokens"
-sh scripts/check-tokens.sh
-
-echo "==> tsc and js tests ($NODE_IMAGE)"
-mkdir -p "$CACHE/npm"
-docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -e npm_config_cache=/cache -v "$CACHE/npm:/cache" -v "$PWD:/app" -w /app "$NODE_IMAGE" \
-	sh -c 'npm ci --ignore-scripts --prefer-offline --no-audit --no-fund >/dev/null && npm run --silent types:check && npm test'
 echo "==> validation passed"

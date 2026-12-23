@@ -19,7 +19,7 @@ func float64Ptr(v float64) *float64 { return &v }
 func stringPtr(v string) *string    { return &v }
 
 func TestDashboardShowsLatestCompletedTest(t *testing.T) {
-	client := tests.New(t)
+	client := tests.SignedIn(t, models.RoleUser)
 	ctx := client.Context()
 
 	server := models.Server{ID: 1234, Name: "Example Net", Location: "Quito", Country: "Ecuador", Host: "st.example.test:8080"}
@@ -64,7 +64,7 @@ func TestDashboardShowsLatestCompletedTest(t *testing.T) {
 }
 
 func TestDashboardKeepsUnknownValuesNull(t *testing.T) {
-	client := tests.New(t)
+	client := tests.SignedIn(t, models.RoleUser)
 	ctx := client.Context()
 
 	r := models.Result{
@@ -89,7 +89,7 @@ func TestDashboardKeepsUnknownValuesNull(t *testing.T) {
 }
 
 func TestDashboardShowsFailureNewerThanLatest(t *testing.T) {
-	client := tests.New(t)
+	client := tests.SignedIn(t, models.RoleUser)
 	ctx := client.Context()
 
 	completed := models.Result{
@@ -136,7 +136,7 @@ func TestDashboardShowsFailureNewerThanLatest(t *testing.T) {
 }
 
 func TestDashboardShowsFailureWhenNoCompletedResultExists(t *testing.T) {
-	client := tests.New(t)
+	client := tests.SignedIn(t, models.RoleUser)
 	ctx := client.Context()
 
 	failed := models.Result{
@@ -158,7 +158,7 @@ func TestDashboardShowsFailureWhenNoCompletedResultExists(t *testing.T) {
 }
 
 func TestDashboardWithNoResults(t *testing.T) {
-	client := tests.New(t)
+	client := tests.SignedIn(t, models.RoleUser)
 
 	client.Get("/").
 		AssertOK().
@@ -171,7 +171,7 @@ func TestDashboardWithNoResults(t *testing.T) {
 }
 
 func TestDashboardShowsNextScheduledTest(t *testing.T) {
-	client := tests.New(t)
+	client := tests.SignedIn(t, models.RoleUser)
 	configure(t, client, db.Values{"schedule": "0 * * * *", "timezone": "America/Guayaquil"})
 	client.TravelTo(time.Date(2026, 1, 1, 15, 20, 0, 0, time.UTC)) // 10:20 in America/Guayaquil
 
@@ -190,7 +190,7 @@ func TestDashboardShowsNextScheduledTest(t *testing.T) {
 }
 
 func TestDashboardWithEmptySchedule(t *testing.T) {
-	client := tests.New(t)
+	client := tests.SignedIn(t, models.RoleUser)
 	configure(t, client, db.Values{"schedule": ""})
 
 	client.Get("/").
@@ -200,7 +200,7 @@ func TestDashboardWithEmptySchedule(t *testing.T) {
 }
 
 func TestDashboardWithInvalidSchedule(t *testing.T) {
-	client := tests.New(t)
+	client := tests.SignedIn(t, models.RoleUser)
 	configure(t, client, db.Values{"schedule": "not a cron"})
 
 	client.Get("/").
@@ -210,7 +210,7 @@ func TestDashboardWithInvalidSchedule(t *testing.T) {
 }
 
 func TestDashboardShowsRunningTest(t *testing.T) {
-	client := tests.New(t)
+	client := tests.SignedIn(t, models.RoleUser)
 	ctx := client.Context()
 
 	now := time.Date(2026, 1, 1, 15, 0, 0, 0, time.UTC)
@@ -250,7 +250,7 @@ func TestDashboardRanges(t *testing.T) {
 
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
-			client := tests.New(t)
+			client := tests.SignedIn(t, models.RoleUser)
 			ctx := client.Context()
 			client.TravelTo(now)
 
@@ -290,7 +290,7 @@ func TestDashboardRanges(t *testing.T) {
 }
 
 func TestDashboardIncludesFailedTestAsNullPoint(t *testing.T) {
-	client := tests.New(t)
+	client := tests.SignedIn(t, models.RoleUser)
 	ctx := client.Context()
 	now := time.Date(2026, 2, 1, 12, 0, 0, 0, time.UTC)
 	client.TravelTo(now)
@@ -371,7 +371,7 @@ func TestDashboardIncludesFailedTestAsNullPoint(t *testing.T) {
 }
 
 func TestDashboardDoesNotExposeRawOutput(t *testing.T) {
-	client := tests.New(t)
+	client := tests.SignedIn(t, models.RoleUser)
 	ctx := client.Context()
 	now := time.Date(2026, 2, 1, 12, 0, 0, 0, time.UTC)
 	client.TravelTo(now)
@@ -397,7 +397,7 @@ func TestDashboardDoesNotExposeRawOutput(t *testing.T) {
 }
 
 func TestDashboardWithNoResultsHasEmptyServers(t *testing.T) {
-	client := tests.New(t)
+	client := tests.SignedIn(t, models.RoleUser)
 	ctx := client.Context()
 
 	unused := models.Server{ID: 5555, Name: "Unused Net", Location: "Loja", Country: "Ecuador", Host: "unused.example.test:8080"}
@@ -413,7 +413,7 @@ func TestDashboardWithNoResultsHasEmptyServers(t *testing.T) {
 }
 
 func TestDashboardOffersServersWithAnyResultOrderedAndCounted(t *testing.T) {
-	client := tests.New(t)
+	client := tests.SignedIn(t, models.RoleUser)
 	ctx := client.Context()
 	now := time.Date(2026, 2, 1, 12, 0, 0, 0, time.UTC)
 	client.TravelTo(now)
@@ -469,7 +469,7 @@ func TestDashboardOffersServersWithAnyResultOrderedAndCounted(t *testing.T) {
 }
 
 func TestDashboardIncludesServerIDInPoints(t *testing.T) {
-	client := tests.New(t)
+	client := tests.SignedIn(t, models.RoleUser)
 	ctx := client.Context()
 	now := time.Date(2026, 2, 1, 12, 0, 0, 0, time.UTC)
 	client.TravelTo(now)
@@ -531,7 +531,7 @@ func TestDashboardIgnoresServerQueryParameter(t *testing.T) {
 
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
-			client := tests.New(t)
+			client := tests.SignedIn(t, models.RoleUser)
 			ctx := client.Context()
 			client.TravelTo(now)
 

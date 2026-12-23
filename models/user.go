@@ -8,15 +8,20 @@ import (
 	"go.laravel.com/auth"
 )
 
+type Role string
+
+const (
+	RoleAdmin Role = "admin"
+	RoleUser  Role = "user"
+)
+
 type User struct {
-	ID              int64      `json:"id"`
-	Name            string     `json:"name"`
-	Email           string     `json:"email"`
-	EmailVerifiedAt *time.Time `json:"email_verified_at"`
-	Password        string     `json:"-"`
-	RememberToken   *string    `json:"-"`
-	CreatedAt       time.Time  `json:"created_at"`
-	UpdatedAt       time.Time  `json:"updated_at"`
+	ID        int64     `json:"id"`
+	Subject   string    `json:"-"` // Authelia's permanent identifier
+	Username  string    `json:"username"`
+	Role      Role      `json:"role"`
+	CreatedAt time.Time `json:"created_at"`
+	UpdatedAt time.Time `json:"updated_at"`
 }
 
 var _ auth.Authenticatable = User{}
@@ -26,15 +31,11 @@ func (u User) AuthIdentifier() string {
 }
 
 func (u User) AuthPassword() string {
-	return u.Password
+	return ""
 }
 
 func (u User) AuthRememberToken() string {
-	if u.RememberToken == nil {
-		return ""
-	}
-
-	return *u.RememberToken
+	return ""
 }
 
 func CurrentUser(ctx context.Context) *User {

@@ -10,8 +10,10 @@ Authelia is already the identity provider. There are two ways to integrate it: f
 ## Decision
 
 - The application is an Authelia OIDC client and uses `laravel/go`'s Social Login, which allows registering custom providers and includes `state` and PKCE.
+- The client requests only the scopes `openid profile groups`. The email address is not requested because nothing uses it.
 - There are no local passwords.
 - The user is identified by Authelia's `sub`, not by name or email.
+- Sessions end after 2 hours idle (`SESSION_LIFETIME`) and after 12 hours from login regardless of activity, so a group change takes effect the same day even when the dashboard keeps refreshing.
 - The role is computed on each login from Authelia's groups:
 
 | Role | Permissions |
@@ -19,6 +21,7 @@ Authelia is already the identity provider. There are two ways to integrate it: f
 | `admin` | View, run tests, select servers, change schedule and retention, and delete results |
 | `user` | View |
 
+- Requests from other sites that could change something are refused before a session starts. The framework refuses them too, but its answer replaces the session cookie.
 - Permissions are enforced on the server with policies. Hiding a button is not enough.
 
 ## Alternatives
