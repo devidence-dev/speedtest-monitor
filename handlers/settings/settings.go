@@ -13,6 +13,7 @@ import (
 
 	"app/handlers/selectedservers"
 	"app/models"
+	"app/ookla"
 	"app/services"
 	"app/speedtest"
 )
@@ -31,12 +32,8 @@ type ServerRow struct {
 }
 
 type ListedServerRow struct {
-	ID         int64  `json:"id"`
-	Name       string `json:"name"`
-	Location   string `json:"location"`
-	Country    string `json:"country"`
-	DistanceKM int    `json:"distance_km"`
-	Selected   bool   `json:"selected"`
+	ookla.ListedServer
+	Selected bool `json:"selected"`
 }
 
 type ListedServers struct {
@@ -136,14 +133,7 @@ func loadListedServers(ctx context.Context, search string) ListedServers {
 
 	rows := make([]ListedServerRow, len(listed))
 	for i, s := range listed {
-		rows[i] = ListedServerRow{
-			ID:         s.ID,
-			Name:       s.Name,
-			Location:   s.Location,
-			Country:    s.Country,
-			DistanceKM: s.DistanceKM,
-			Selected:   selectedSet[s.ID],
-		}
+		rows[i] = ListedServerRow{ListedServer: s, Selected: selectedSet[s.ID]}
 	}
 
 	return ListedServers{Available: true, Servers: rows}

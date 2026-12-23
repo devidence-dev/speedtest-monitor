@@ -11,6 +11,7 @@ import (
 	"go.laravel.com/db"
 	"go.laravel.com/laraveltest"
 	"go.laravel.com/model"
+	"go.laravel.com/process"
 	"go.laravel.com/processtest"
 
 	"app/models"
@@ -189,4 +190,89 @@ func TestInterruptedTestsFailWhenTheServerStarts(t *testing.T) {
 	check(t, client)
 
 	client.AssertDatabaseHas("results", db.Values{"id": interrupted.ID, "status": "failed", "error": "The test was interrupted."})
+}
+
+func TestResultsLeftRunningFailAtALaterCheck(t *testing.T) {
+	client := tests.New(t)
+	check(t, client)
+
+	interrupted := models.Result{Status: models.Running, Trigger: models.Scheduled, StartedAt: client.Now()}
+	if err := model.Create(client.Context(), &interrupted); err != nil {
+		t.Fatal(err)
+	}
+
+	check(t, client)
+
+	client.AssertDatabaseHas("results", db.Values{"id": interrupted.ID, "status": "failed", "error": "The test was interrupted."})
+}
+
+func TestACheckDuringALiveTestLeavesItRunning(t *testing.T) {
+	client := tests.New(t)
+	meter := blockedMeter{make(chan struct{}), make(chan struct{})}
+	tester := speedtest.NewTester(meter)
+	scheduler := speedtest.NewScheduler(tester)
+
+	done := make(chan error)
+	go func() {
+		_, err := tester.Run(client.Context(), models.Manual, nil)
+		done <- err
+	}()
+	<-meter.started
+
+	if err := scheduler.Check(client.Context()); err != nil {
+		t.Error(err)
+	}
+	if got := results(t, client); len(got) != 1 || got[0].Status != models.Running {
+		t.Errorf("results during a live test = %+v, want one running result", got)
+	}
+
+	close(meter.release)
+	<-done
+}
+
+func TestAScheduledTestThatCouldNotStartIsTriedAgain(t *testing.T) {
+	client := tests.New(t)
+	processes := processtest.New(client).Respond(ooklaCommand, sample(t))
+	configure(t, client, db.Values{"schedule": "0 * * * *", "timezone": "America/Guayaquil"})
+
+	client.TravelTo(time.Date(2026, 1, 1, 9, 59, 55, 0, time.UTC))
+	check(t, client)
+
+	if _, err := db.Exec(client.Context(), "create trigger refuse_results before insert on results begin select raise(abort, 'refused'); end"); err != nil {
+		t.Fatal(err)
+	}
+	client.Travel(10 * time.Second)
+	if err := client.Tick("speedtest-schedule"); err == nil {
+		t.Fatal("check succeeded while inserts into results were refused")
+	}
+	if _, err := db.Exec(client.Context(), "drop trigger refuse_results"); err != nil {
+		t.Fatal(err)
+	}
+
+	client.Travel(10 * time.Second)
+	check(t, client)
+	client.Travel(10 * time.Second)
+	check(t, client)
+
+	got := results(t, client)
+	if len(got) != 1 || got[0].Status != models.Completed {
+		t.Fatalf("results = %+v, want one completed result", got)
+	}
+	processes.AssertRan("speedtest --accept-license --accept-gdpr --format=json")
+}
+
+func TestTheCLIDoesNotInheritTheApplicationEnvironment(t *testing.T) {
+	client := tests.New(t)
+	processes := processtest.New(client).Respond(ooklaCommand, sample(t))
+
+	if _, err := services.From(client.Context()).Tester.Run(client.Context(), models.Manual, nil); err != nil {
+		t.Fatal(err)
+	}
+
+	processes.AssertRanWhere(func(cmd *process.Command) bool {
+		_, hasPath := cmd.Env["PATH"]
+		_, hasHome := cmd.Env["HOME"]
+
+		return !cmd.InheritEnv && len(cmd.Env) == 2 && hasPath && hasHome
+	})
 }

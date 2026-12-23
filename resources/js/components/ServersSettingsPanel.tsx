@@ -1,5 +1,6 @@
 import { Deferred, router } from '@inertiajs/react';
 import { type ReactNode, type SubmitEvent, useState } from 'react';
+import { formatServer } from '../lib/dashboard';
 import { formatTestCount } from '../lib/format';
 import { Badge } from './ui/Badge';
 import { Button } from './ui/Button';
@@ -37,8 +38,7 @@ export interface ServersSettingsPanelProps {
 }
 
 function serverText(server: { id: number; name: string; location: string }): string {
-    const place = server.location ? `${server.name}, ${server.location}` : server.name;
-    return `${place} (#${server.id})`;
+    return `${formatServer(server)} (#${server.id})`;
 }
 
 interface ServerRowProps {

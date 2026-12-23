@@ -59,18 +59,19 @@ func NewScheduler(tester *Tester) *Scheduler {
 }
 
 // Check runs a test if the schedule had one since the previous check, and deletes expired results
-// at most once an hour. The first check only cleans up after the previous process, so tests missed
-// while the application was down stay missed.
+// at most once an hour. Every check fails results left running by a previous process or by a failed
+// save. The first check only does that, so tests missed while the application was down stay missed.
 func (s *Scheduler) Check(ctx context.Context) error {
 	now := date.Now(ctx)
-	var scheduleErr error
-	if s.lastCheck.IsZero() {
-		if err := s.tester.FailInterrupted(ctx); err != nil && !errors.Is(err, ErrBusy) {
-			scheduleErr = err
-		} else {
-			s.lastCheck = now
-		}
-	} else {
+	scheduleErr := s.tester.FailInterrupted(ctx)
+	if errors.Is(scheduleErr, ErrBusy) {
+		scheduleErr = nil // the running result belongs to a live test
+	}
+	switch {
+	case scheduleErr != nil: // lastCheck stays, so the next check tries again
+	case s.lastCheck.IsZero():
+		s.lastCheck = now
+	default:
 		scheduleErr = s.checkSchedule(ctx, now)
 	}
 
@@ -98,11 +99,13 @@ func (s *Scheduler) checkSchedule(ctx context.Context, now time.Time) error {
 	if err != nil {
 		return err
 	}
-	_, err = s.tester.Run(ctx, models.Scheduled, serverID)
+	result, err := s.tester.Run(ctx, models.Scheduled, serverID)
 	if errors.Is(err, ErrBusy) {
 		return nil // lastCheck stays, so the test runs once the current one ends
 	}
-	s.lastCheck = now
+	if result.ID != 0 { // otherwise it never started, and the next check tries again
+		s.lastCheck = now
+	}
 
 	return err
 }

@@ -34,7 +34,7 @@ This is a full-stack Laravel for Go application with an Inertia + React + TypeSc
 - Typecheck frontend: `npm run types:check`
 - Lint and format JavaScript, TypeScript, CSS, and JSON: `gate biome check .` / `gate biome check --write .`
 - Validate everything: `scripts/validate.sh` (`--fix` formats first)
-- Build frontend assets: `npm run build` (or `npm run build:ssr` for SSR)
+- Build frontend assets: `npm run build`
 
 ## Conventions
 

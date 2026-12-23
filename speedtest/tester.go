@@ -104,7 +104,7 @@ func complete(ctx context.Context, result *models.Result, m Measurement) error {
 	})
 }
 
-// FailInterrupted marks the tests that a previous process left running as failed.
+// FailInterrupted marks the tests that a previous process or a failed save left running as failed.
 func (t *Tester) FailInterrupted(ctx context.Context) error {
 	if !t.running.TryLock() {
 		return ErrBusy
