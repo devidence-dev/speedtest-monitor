@@ -22,9 +22,9 @@ func createSpeedtestTables(ctx context.Context) error {
 	if err := schema.Create(ctx, "results", func(table *schema.Blueprint) {
 		table.ID()
 		table.Timestamp("started_at").Index()
-		table.String("status")
+		table.String("status").Index()
 		table.String("trigger")
-		table.ForeignID("server_id").Nullable().Constrained().NullOnDelete()
+		table.ForeignID("server_id").Nullable().Index().Constrained().NullOnDelete()
 		table.Text("error").Nullable()
 		table.BigInteger("download_bps").Nullable()
 		table.BigInteger("upload_bps").Nullable()

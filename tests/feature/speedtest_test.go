@@ -227,7 +227,9 @@ func TestACheckDuringALiveTestLeavesItRunning(t *testing.T) {
 	}
 
 	close(meter.release)
-	<-done
+	if err := <-done; err != nil {
+		t.Fatal(err)
+	}
 }
 
 func TestAScheduledTestThatCouldNotStartIsTriedAgain(t *testing.T) {
