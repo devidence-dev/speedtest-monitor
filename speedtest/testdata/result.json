@@ -1,0 +1,55 @@
+{
+    "type": "result",
+    "timestamp": "2026-12-23T18:00:15Z",
+    "ping": {
+        "jitter": 0.56,
+        "latency": 1.75,
+        "low": 1.459,
+        "high": 2.371
+    },
+    "download": {
+        "bandwidth": 179661006,
+        "bytes": 1356529922,
+        "elapsed": 7601,
+        "latency": {
+            "iqm": 3.984,
+            "low": 1.434,
+            "high": 8.412,
+            "jitter": 0.577
+        }
+    },
+    "upload": {
+        "bandwidth": 89465495,
+        "bytes": 331898242,
+        "elapsed": 3712,
+        "latency": {
+            "iqm": 34.857,
+            "low": 1.388,
+            "high": 38.661,
+            "jitter": 2.28
+        }
+    },
+    "packetLoss": 0,
+    "isp": "Example ISP",
+    "interface": {
+        "internalIp": "192.0.2.10",
+        "name": "eth0",
+        "macAddr": "00:00:5E:00:53:01",
+        "isVpn": false,
+        "externalIp": "203.0.113.10"
+    },
+    "server": {
+        "id": 1234,
+        "host": "speedtest.example.net",
+        "port": 8080,
+        "name": "Example Net",
+        "location": "Springfield",
+        "country": "Exampleland",
+        "ip": "198.51.100.7"
+    },
+    "result": {
+        "id": "00000000-0000-0000-0000-000000000000",
+        "url": "https://www.speedtest.net/result/c/00000000-0000-0000-0000-000000000000",
+        "persisted": true
+    }
+}

@@ -1,0 +1,15 @@
+# Architecture Decision Records (ADRs)
+
+Each ADR records a decision, its rationale, and its consequences. A decision that changes is not deleted: it is marked as superseded and linked to the new ADR.
+
+Statuses: **Accepted** (confirmed), **Proposed** (needs confirmation or testing), **Superseded**.
+
+| ADR | Decision | Status |
+|---|---|---|
+| [0001](0001-scope.md) | Scope of the first version | Accepted |
+| [0002](0002-pinned-laravel-go.md) | Use `laravel/go` with a pinned version | Accepted |
+| [0003](0003-inertia-react-frontend.md) | Frontend with Inertia and React, in a single container | Accepted |
+| [0004](0004-solid-on-framework-structure.md) | SOLID on top of the framework structure | Accepted |
+| [0005](0005-sqlite-schema-and-importer.md) | New SQLite schema and importer | Accepted |
+| [0006](0006-authelia-oidc-login.md) | OIDC login with Authelia and group-based roles | Accepted |
+| [0007](0007-test-execution-and-scheduling.md) | Execution and scheduling of tests | Accepted |
