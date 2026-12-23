@@ -2,7 +2,10 @@ package bootstrap
 
 import (
 	"context"
+	"errors"
+	"fmt"
 	"net/http"
+	"strings"
 	"time"
 
 	laravel "go.laravel.com"
@@ -25,13 +28,18 @@ import (
 )
 
 func Options() laravel.Options {
+	var trustedProxies []string
+
 	return laravel.Options{
 		Routes: laravel.Routes{
 			Web:    routes.Web,
 			Health: "/up",
 		},
-		Register: register,
+		Register: func(app *laravel.Registrar) error {
+			return register(app, &trustedProxies)
+		},
 		Middleware: func(m *laravel.Middleware, cfg *config.Config) {
+			m.Proxies = trustedProxies
 			m.Web = beforeSession(m.Web, newSessionQueue())
 			m.Web.Prepend(refuseCrossOrigin{http.NewCrossOriginProtection()})
 			m.Web.Append(auth.Session[models.User]{})
@@ -64,14 +72,54 @@ func Options() laravel.Options {
 	}
 }
 
-func register(app *laravel.Registrar) error {
-	client, err := authelia.FromEnv(app.Env())
+func register(app *laravel.Registrar, trustedProxies *[]string) error {
+	env := app.Env()
+	if err := checkAppKey(env); err != nil {
+		return err
+	}
+	proxies, err := parseTrustedProxies(env.String("TRUSTED_PROXIES", ""))
+	if err != nil {
+		return err
+	}
+	*trustedProxies = proxies
+
+	client, err := authelia.FromEnv(env)
 	if err != nil {
 		return err
 	}
 	app.SocialProvider(authelia.Provider, client.SocialProvider())
 
 	return nil
+}
+
+func checkAppKey(env *config.Env) error {
+	if env.String("APP_ENV", "production") == "production" && strings.TrimSpace(env.String("APP_KEY", "")) == "" {
+		return errors.New("APP_KEY must be set in production")
+	}
+
+	return nil
+}
+
+func parseTrustedProxies(raw string) ([]string, error) {
+	if strings.TrimSpace(raw) == "" {
+		return nil, nil
+	}
+	var proxies []string
+	for part := range strings.SplitSeq(raw, ",") {
+		entry := strings.TrimSpace(part)
+		if entry == "" {
+			continue
+		}
+		if entry == "*" {
+			return nil, errors.New(`TRUSTED_PROXIES must not be "*": list IP addresses or CIDR networks`)
+		}
+		if _, err := web.ParseProxies(entry); err != nil {
+			return nil, fmt.Errorf("TRUSTED_PROXIES contains invalid entry %q: %w", entry, err)
+		}
+		proxies = append(proxies, entry)
+	}
+
+	return proxies, nil
 }
 
 type sharedUser struct {

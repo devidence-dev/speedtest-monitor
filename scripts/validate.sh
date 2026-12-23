@@ -2,6 +2,7 @@
 # Validation gate for every change: Go and secret checks, Biome, TypeScript, and test coverage.
 # The shared checks and their pinned versions live in https://github.com/devidence-dev/dev-gate.
 # Usage: scripts/validate.sh [--fix]
+# COVERAGE_OUT=FILE keeps the Go coverage profile, for SonarCloud.
 set -eu
 cd "$(dirname "$0")/.."
 
@@ -39,9 +40,11 @@ GATE_GO_IMAGE=$GO_IMAGE GATE_MIN_COVERAGE=0 GATE_COGNIT_IGNORE='^node_modules/' 
 
 echo "==> coverage over all packages (minimum ${MIN_COVERAGE}%)"
 docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -e GOFLAGS=-buildvcs=false \
+	-e COVERAGE_OUT="${COVERAGE_OUT:-}" \
 	-e GOCACHE=/cache/go-build -e GOMODCACHE=/cache/go-mod -v "$CACHE:/cache" -v "$PWD:/app" -w /app "$GO_IMAGE" \
 	sh -c 'go test -coverpkg=./... -coverprofile=/tmp/c ./... >/tmp/log || { cat /tmp/log; exit 1; }
 		grep -vE "^app/(main\.go|database/factories/)" /tmp/c >/tmp/kept
+		if [ -n "${COVERAGE_OUT:-}" ]; then cp /tmp/kept "$COVERAGE_OUT"; fi
 		go tool cover -func=/tmp/kept | awk -v min="$1" "/^total:/ { print \$3; exit (\$3 + 0 < min) }"' sh "$MIN_COVERAGE" || {
 	echo "FAIL: tests failed or coverage is below ${MIN_COVERAGE}%" >&2
 	exit 1

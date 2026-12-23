@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Validate and SonarCloud
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Checkout dev-gate
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: devidence-dev/dev-gate
+          ref: 04e0f35feaaab75e484968ae896ed88e2acfc7d5
+          path: .dev-gate
+
+      - name: Move dev-gate outside checked tree and add to PATH
+        run: |
+          mv .dev-gate "$RUNNER_TEMP/dev-gate"
+          echo "$RUNNER_TEMP/dev-gate" >> "$GITHUB_PATH"
+
+      - name: Run validation gate
+        env:
+          COVERAGE_OUT: coverage.out
+        run: sh scripts/validate.sh
+
+      - name: SonarCloud scan
+        uses: devidence-dev/workflows/ci/steps/sonar-scan@v2
+
+  image:
+    name: Image check
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Build image
+        run: docker build -t speedtest-monitor:check .
+
+      - name: Check image
+        run: sh scripts/check-image.sh speedtest-monitor:check

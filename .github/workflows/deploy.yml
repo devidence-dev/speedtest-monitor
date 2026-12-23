@@ -1,0 +1,41 @@
+name: Build and Deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: "How to increment the version (ignored if custom_tag is set). 'rebuild' rebuilds the current tag's image without incrementing the version."
+        required: true
+        default: patch
+        type: choice
+        options:
+          - patch
+          - minor
+          - major
+          - rebuild
+      custom_tag:
+        description: "Custom tag (e.g. v0.1.0). Overrides the automatic version bump if set."
+        required: false
+        type: string
+      prerelease:
+        description: "Mark as pre-release?"
+        required: false
+        default: false
+        type: boolean
+
+jobs:
+  deploy:
+    name: Build, Push & Deploy
+    uses: devidence-dev/workflows/.github/workflows/cd-build-deploy-semver.yml@v2
+    with:
+      app_name: speedtest-monitor
+      values_path: kubernetes/internal-apps/speedtest-monitor/values.yaml
+      sed_anchor_repository: 'ghcr\.io\/devidence-dev\/speedtest-monitor'
+      use_production_environment: false
+      inject_version_and_date_build_args: true
+      bump: ${{ inputs.bump }}
+      custom_tag: ${{ inputs.custom_tag }}
+      prerelease: ${{ inputs.prerelease }}
+    permissions:
+      contents: write
+      id-token: write

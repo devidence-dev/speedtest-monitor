@@ -16,3 +16,4 @@ Statuses: **Accepted** (confirmed), **Proposed** (needs confirmation or testing)
 | [0008](0008-openspec-for-behavior.md) | OpenSpec describes behavior, ADRs record decisions | Accepted |
 | [0009](0009-liquid-glass-design-system.md) | Liquid glass design system in four layers | Accepted |
 | [0010](0010-ookla-server-list.md) | Find servers through Ookla's public list | Accepted |
+| [0011](0011-production-image.md) | Private distroless image with the official Ookla CLI | Accepted |
