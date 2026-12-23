@@ -48,7 +48,7 @@ A real test with the official CLI passed the same day. The CLI wrote one file, `
 - **60 seconds to stop,** and `SERVER_SHUTDOWN_TIMEOUT=45`. A test takes about 27 seconds, so an update waits for it in place of recording a failure.
 - **Data** in `/data/speedtest-monitor`, owned by 65532 with mode 750, which Kopia reads through its group. The original output of each test holds IP and MAC addresses.
 - **Network policy:** unrestricted outgoing traffic, as Speedtest Tracker has. Test servers use other ports than 443, and Authelia is reached through Traefik's port 8443. Incoming traffic comes only from Traefik, by the existing rule.
-- **Address:** its own, with Traefik's `lan-only` middleware and no forward-auth, because the application does the login. Speedtest Tracker keeps its address until the next change.
+- **Address:** its own, with Traefik's `lan-only` middleware and no forward-auth, because the application does the login. Speedtest Tracker keeps its address until the next change. The owner decided on 2026-12-23 to retire it on the same day: the application takes over its address, which is also published through the Cloudflare tunnel, so `lan-only` goes away with the move.
 - **Resources:** 32 Mi requested and a limit of 256 Mi, with one CPU, as Speedtest Tracker has. The first real tests show if the CPU limit slows the measurement.
 
 ### Authelia

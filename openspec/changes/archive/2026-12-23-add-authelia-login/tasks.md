@@ -20,4 +20,4 @@
 
 - [x] 4.1 Run `scripts/validate.sh` and `openspec validate add-authelia-login --strict`. Verify that both pass.
 - [x] 4.2 Run the whole flow in a real browser against a local provider: first login, return to the requested page, both roles, each error, sign-out with the back button, a session that ends while the dashboard is open, both themes, and a phone. Done by the main session.
-- [ ] 4.3 Sign in through the real Authelia with an administrator and with another user. Needs the owner, the group `speedtest-admins`, and the client in Authelia.
+- [x] 4.3 Sign in through the real Authelia with an administrator and with another user. Needs the owner, the group `speedtest-admins`, and the client in Authelia.

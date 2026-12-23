@@ -38,4 +38,6 @@ Authelia is already the identity provider. There are two ways to integrate it: f
 
 ## Verified
 
-Test from 2026-12-23 against a fake OIDC provider: login creates the session, the group assigns the role, removing the group removes the role on the next login, and a replayed callback is rejected with 403. Still needs to be tested against Authelia.
+Test from 2026-12-23 against a fake OIDC provider: login creates the session, the group assigns the role, removing the group removes the role on the next login, and a replayed callback is rejected with 403.
+
+In the homelab, on the same day, with the real Authelia: a member of `speedtest-admins` gets the role `admin`, and another account gets `user` and is refused the settings.

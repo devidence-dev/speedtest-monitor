@@ -152,7 +152,8 @@ export function ScheduleSettingsPanel({ schedule }: Readonly<ScheduleSettingsPan
                                     and about{' '}
                                     <span className="font-semibold text-ink">
                                         {formatBytes(schedule.bytes_per_month)}
-                                    </span>
+                                    </span>{' '}
+                                    of internet traffic
                                 </>
                             ) : null}
                             .

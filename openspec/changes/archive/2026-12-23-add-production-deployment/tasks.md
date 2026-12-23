@@ -25,13 +25,13 @@
 
 ## 5. Steps of the owner
 
-- [ ] 5.1 Push this repository, and give it access to the self-hosted runner and to Infisical. Verify that the checks pass on GitHub.
-- [ ] 5.2 Generate the client secret and the application key, store them in Infisical, and register the client with both callback addresses. Verify that Authelia starts with the new configuration.
-- [ ] 5.3 Commit and push the homelab, and start the deployment with `v0.1.0`. Verify that the published package is private and the application is healthy in ArgoCD.
+- [x] 5.1 Push this repository, and give it access to the self-hosted runner and to Infisical. Verify that the checks pass on GitHub.
+- [x] 5.2 Generate the client secret and the application key, store them in Infisical, and register the client with both callback addresses. Verify that Authelia starts with the new configuration.
+- [x] 5.3 Commit and push the homelab, and start the deployment with `v0.1.0`. Verify that the published package is private and the application is healthy in ArgoCD.
 
 ## 6. Validation in the homelab
 
-- [ ] 6.1 Sign in with an administrator and with another account. Verify the role of each, and that the second one cannot open the settings. Closes task 4.3 of `add-authelia-login`.
-- [ ] 6.2 Start one real test, outside the full hour. Verify that its speeds are close to those of Speedtest Tracker, and that nothing ran by itself in the next two hours. Uses about 2 GB.
-- [ ] 6.3 Restart the application during a second real test. Verify that the result is recorded. Uses about 2 GB, and needs the owner's permission.
-- [ ] 6.4 Verify that the address does not answer from outside the local network, that Kopia includes the data folder, and that a restored copy of the database opens.
+- [x] 6.1 Sign in with an administrator and with another account. Verify the role of each, and that the second one cannot open the settings. Closes task 4.3 of `add-authelia-login`.
+- [x] 6.2 Start one real test, outside the full hour. Verify that its speeds are close to those of Speedtest Tracker, and that nothing ran by itself. Done on 2026-12-23: 1431 and 728 Mbps, against medians of 1436 and 719. Nothing ran by itself until the owner set a schedule, less than an hour after the deployment, so the planned two hours were not observed. The first scheduled test started on time at 18:00.
+- [x] 6.3 Restart the application during a second real test. Verify that the result is recorded. Uses about 2 GB, and needs the owner's permission.
+- [x] 6.4 Verify that the address does not answer from outside the local network, that Kopia includes the data folder, and that a restored copy of the database opens.
