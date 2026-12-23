@@ -9,7 +9,7 @@ if [ "$#" -ne 1 ]; then
 fi
 
 IMAGE="$1"
-PROBE_IMAGE=node:24-trixie
+PROBE_IMAGE=node:26.15.1-trixie
 RUN_ID="stm-check-$$-$(date +%s)"
 VOLUME="${RUN_ID}-data"
 SERVER="${RUN_ID}-server"

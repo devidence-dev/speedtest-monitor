@@ -1,4 +1,4 @@
-FROM node:24-trixie AS frontend
+FROM node:26.15.1-trixie AS frontend
 WORKDIR /src
 COPY package.json package-lock.json ./
 RUN npm ci --ignore-scripts --prefer-offline --no-audit --no-fund >/dev/null

@@ -22,7 +22,7 @@ jobs:
     name: 🎨 Web (Biome, TypeScript & Vite)
     runs-on: ubuntu-26.04
     container:
-      image: node:24-trixie
+      image: node:26.15.1-trixie
     # Keep this pin aligned with `gate version` (dev-gate).
     env:
       BIOME_VERSION: "2.5.15"

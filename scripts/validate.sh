@@ -6,7 +6,7 @@ set -eu
 cd "$(dirname "$0")/.."
 
 GO_IMAGE=golang:1.27.5-trixie
-NODE_IMAGE=node:24-trixie
+NODE_IMAGE=node:26.15.1-trixie
 MIN_COVERAGE=80
 CACHE="${XDG_CACHE_HOME:-$HOME/.cache}"
 

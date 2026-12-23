@@ -111,12 +111,12 @@ docker run --rm -v /path/to/data:/data -e APP_KEY="base64:..." ghcr.io/devidence
 
 ## Development
 
-Go 1.27 and Node.js 24 run in Docker, so nothing has to be installed. Copy `.env.example` to `.env`, set `APP_KEY` to `base64:` followed by 32 random bytes in Base64, and configure the Authelia settings above.
+Go 1.27 and Node.js 26 run in Docker, so nothing has to be installed. Copy `.env.example` to `.env`, set `APP_KEY` to `base64:` followed by 32 random bytes in Base64, and configure the Authelia settings above.
 
 Build the frontend, then create the database and start the server at http://localhost:8000. Use that address and not `127.0.0.1`, because the login returns to `APP_URL`:
 
 ```shell
-docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD":/app -w /app node:24-trixie \
+docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD":/app -w /app node:26.15.1-trixie \
   sh -c 'npm ci --ignore-scripts && npm run build'
 
 docker run --rm -it -u "$(id -u):$(id -g)" -e HOME=/tmp -e GOCACHE=/cache/go-build -e GOMODCACHE=/cache/go-mod \
