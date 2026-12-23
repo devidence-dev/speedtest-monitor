@@ -83,6 +83,11 @@ func (c Client) SocialProvider() social.OAuth2 {
 	}
 }
 
+// LogoutURL returns Authelia's sign-out page with returnTo as the rd parameter.
+func (c Client) LogoutURL(returnTo string) string {
+	return c.url + "/logout?rd=" + url.QueryEscape(returnTo)
+}
+
 // Role returns admin for a member of the admin group. Groups in any form other than a list of
 // strings mean user.
 func (c Client) Role(claims map[string]any) models.Role {

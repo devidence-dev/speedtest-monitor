@@ -3,6 +3,8 @@ package authelia
 import (
 	"testing"
 
+	"go.laravel.com/config"
+
 	"app/models"
 )
 
@@ -34,6 +36,43 @@ func TestParseURL(t *testing.T) {
 			}
 			if got != tc.want {
 				t.Errorf("parseURL(%q, %v) = %q, want %q", tc.raw, tc.production, got, tc.want)
+			}
+		})
+	}
+}
+
+func TestLogoutURL(t *testing.T) {
+	cases := []struct {
+		name     string
+		baseURL  string
+		returnTo string
+		want     string
+	}{
+		{
+			name:     "escapes return address",
+			baseURL:  "https://auth.example.com",
+			returnTo: "https://speedtest.example.com/login?a=1&b=2",
+			want:     "https://auth.example.com/logout?rd=https%3A%2F%2Fspeedtest.example.com%2Flogin%3Fa%3D1%26b%3D2",
+		},
+		{
+			name:     "trailing slash changes nothing",
+			baseURL:  "https://auth.example.com/",
+			returnTo: "https://speedtest.example.com/login",
+			want:     "https://auth.example.com/logout?rd=https%3A%2F%2Fspeedtest.example.com%2Flogin",
+		},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			client, err := FromEnv(config.NewEnv(map[string]string{
+				"APP_ENV":      "production",
+				"AUTHELIA_URL": tc.baseURL,
+			}))
+			if err != nil {
+				t.Fatalf("FromEnv() error = %v", err)
+			}
+			if got := client.LogoutURL(tc.returnTo); got != tc.want {
+				t.Errorf("LogoutURL(%q) = %q, want %q", tc.returnTo, got, tc.want)
 			}
 		})
 	}

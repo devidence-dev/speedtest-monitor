@@ -10,6 +10,7 @@ import (
 
 	"go.laravel.com/auth"
 	"go.laravel.com/auth/social"
+	"go.laravel.com/config"
 	"go.laravel.com/db"
 	"go.laravel.com/inertia"
 	"go.laravel.com/model"
@@ -22,8 +23,9 @@ import (
 )
 
 const (
-	intendedKey = "url.intended"
-	statusKey   = "status"
+	intendedKey  = "url.intended"
+	statusKey    = "status"
+	signedOutKey = "signed_out"
 
 	msgNotCompleted  = "The login was not completed. Please try again."
 	msgTryAgain      = "The login could not be verified or has expired. Please try again."
@@ -36,9 +38,17 @@ func Create(r *web.Request) *web.Response {
 	if auth.Check(r) {
 		return web.Redirect("/")
 	}
+	client := services.From(r).Authelia
+	var logoutURL *string
+	signedOut, _ := r.Session().Value[bool](signedOutKey)
+	if signedOut && client.Configured() {
+		target := client.LogoutURL(config.From(r).App.URL + loginPath)
+		logoutURL = &target
+	}
 
 	return inertia.Render("Login", inertia.Props{
-		"configured": services.From(r).Authelia.Configured(),
+		"configured":        client.Configured(),
+		"autheliaLogoutURL": logoutURL,
 	})
 }
 
@@ -86,6 +96,8 @@ func Destroy(r *web.Request) *web.Response {
 	if err := auth.LogoutCurrentDevice(r); err != nil {
 		return web.Fail(err)
 	}
+	// Flash after logout so the mark survives session invalidation.
+	r.Session().Flash(signedOutKey, true)
 	inertia.ClearHistory(r)
 
 	return web.Redirect(loginPath)

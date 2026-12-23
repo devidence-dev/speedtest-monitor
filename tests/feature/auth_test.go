@@ -8,6 +8,7 @@ import (
 	"net/http/httptest"
 	"net/url"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -389,16 +390,7 @@ func TestLogoutEndsSessionAndRefusesCrossSitePost(t *testing.T) {
 		AssertStatus(http.StatusForbidden)
 	client.Get("/").AssertOK()
 
-	var oldSession *http.Cookie
-	for _, raw := range home.Header.Values("Set-Cookie") {
-		if c, err := http.ParseSetCookie(raw); err == nil && strings.Contains(c.Name, "session") {
-			copied := *c
-			oldSession = &copied
-		}
-	}
-	if oldSession == nil {
-		t.Fatal("expected session cookie before logout")
-	}
+	oldSession := findSessionCookie(t, home.Header.Values("Set-Cookie"))
 
 	// Same-origin logout succeeds.
 	client.WithHeader("Sec-Fetch-Site", "same-origin").
@@ -446,9 +438,132 @@ func TestSessionEndsAfterTwelveHoursEvenWithMinuteRefreshes(t *testing.T) {
 		client.Get("/").AssertOK()
 	}
 
-	// At 12h exactly: session expires and redirects to /login.
+	// At 12h exactly: session expires and redirects to /login without sign-out notice.
 	client.TravelTo(start.Add(12 * time.Hour))
 	client.WithoutRedirects().Get("/").AssertRedirect("/login")
+	client.Get("/login").AssertOK().
+		AssertProp("autheliaLogoutURL", nil)
+}
+
+func signInViaCallback(client *laraveltest.Client) {
+	client.FakeSocial(authelia.Provider, &social.Profile{
+		ID:       "sub-signout-test",
+		Nickname: "maya",
+	}).Get("/auth/authelia/callback")
+}
+
+func TestSignOutSetsAutheliaLogoutURLForOnePage(t *testing.T) {
+	var hits atomic.Int64
+	provider := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		hits.Add(1)
+		http.NotFound(w, nil)
+	}))
+	defer provider.Close()
+
+	client := tests.New(t, laraveltest.Env(map[string]string{
+		"APP_URL":                "https://speedtest.example.com/",
+		"AUTHELIA_URL":           provider.URL + "/",
+		"AUTHELIA_CLIENT_ID":     "test-client-id",
+		"AUTHELIA_CLIENT_SECRET": "test-client-secret",
+	}))
+
+	// First visit has no logout URL.
+	client.Get("/login").AssertOK().
+		AssertProp("autheliaLogoutURL", nil)
+
+	signInViaCallback(client)
+	home := client.Get("/").AssertOK()
+	oldSession := findSessionCookie(t, home.Header.Values("Set-Cookie"))
+
+	client.WithHeader("Sec-Fetch-Site", "same-origin").
+		WithoutRedirects().
+		Post("/logout", nil).
+		AssertRedirect("/login").
+		AssertSessionHas("signed_out", true)
+
+	if hits.Load() != 0 {
+		t.Fatalf("signing out contacted Authelia %d times, want 0", hits.Load())
+	}
+
+	want := provider.URL + "/logout?rd=" + url.QueryEscape("https://speedtest.example.com/login")
+	client.Get("/login").AssertOK().
+		AssertProp("autheliaLogoutURL", want)
+
+	// Reload clears the one-time notice.
+	client.Get("/login").AssertOK().
+		AssertProp("autheliaLogoutURL", nil)
+
+	// Old session cookie is really ended.
+	stale := client.NewBrowser().WithCookie(oldSession.Name, oldSession.Value)
+	stale.WithoutRedirects().Get("/").AssertRedirect("/login")
+}
+
+func TestSignOutWithoutAutheliaConfiguredHasNoLogoutURL(t *testing.T) {
+	client := tests.New(t, laraveltest.Env(map[string]string{
+		"AUTHELIA_URL":           "",
+		"AUTHELIA_CLIENT_ID":     "",
+		"AUTHELIA_CLIENT_SECRET": "",
+	}))
+	signInViaCallback(client)
+
+	client.WithHeader("Sec-Fetch-Site", "same-origin").
+		WithoutRedirects().
+		Post("/logout", nil).
+		AssertRedirect("/login")
+
+	client.Get("/login").AssertOK().
+		AssertProp("configured", false).
+		AssertProp("autheliaLogoutURL", nil)
+}
+
+func TestFailedLoginAfterSignOutShowsOnlyFailure(t *testing.T) {
+	for _, openLoginBetween := range []bool{false, true} {
+		name := "without opening login"
+		if openLoginBetween {
+			name = "after opening login"
+		}
+		t.Run(name, func(t *testing.T) {
+			client := tests.New(t, laraveltest.Env(map[string]string{
+				"APP_URL":                "https://speedtest.example.com",
+				"AUTHELIA_URL":           "https://auth.example.com",
+				"AUTHELIA_CLIENT_ID":     "test-client-id",
+				"AUTHELIA_CLIENT_SECRET": "test-client-secret",
+			}))
+			signInViaCallback(client)
+
+			client.WithHeader("Sec-Fetch-Site", "same-origin").
+				WithoutRedirects().
+				Post("/logout", nil).
+				AssertRedirect("/login")
+
+			if openLoginBetween {
+				want := "https://auth.example.com/logout?rd=" + url.QueryEscape("https://speedtest.example.com/login")
+				client.Get("/login").AssertOK().
+					AssertProp("autheliaLogoutURL", want)
+			}
+
+			client.FakeSocialDenied(authelia.Provider).
+				WithoutRedirects().
+				Get("/auth/authelia/callback").
+				AssertRedirect("/login")
+
+			client.Get("/login").AssertOK().
+				AssertProp("status", "The login was not completed. Please try again.").
+				AssertProp("autheliaLogoutURL", nil)
+		})
+	}
+}
+
+func findSessionCookie(t *testing.T, headers []string) *http.Cookie {
+	t.Helper()
+	for _, raw := range headers {
+		if c, err := http.ParseSetCookie(raw); err == nil && strings.Contains(c.Name, "session") {
+			return c
+		}
+	}
+	t.Fatal("expected session cookie")
+
+	return nil
 }
 
 func TestSessionLimitTreatsMissingOrUnreadableLoginTimeAsExpired(t *testing.T) {
