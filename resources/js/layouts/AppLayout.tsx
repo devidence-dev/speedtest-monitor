@@ -7,7 +7,7 @@ import { SegmentedControl } from '../components/ui/SegmentedControl';
 import type { AuthUser, SharedAuthProps } from '../types/auth';
 
 export interface AppLayoutProps {
-    current: 'dashboard' | 'history';
+    current: 'dashboard' | 'history' | 'settings';
     status?: ReactNode;
     children: ReactNode;
 }
@@ -33,23 +33,23 @@ function UserControls({ user, className }: { user: AuthUser; className?: string 
 export function AppLayout({ current, status, children }: AppLayoutProps) {
     const { auth } = usePage<SharedAuthProps>().props;
     const user = auth?.user ?? null;
+    const isAdmin = user?.role === 'admin';
+    const navItems = [
+        { href: '/', label: 'Dashboard', current: current === 'dashboard' },
+        { href: '/results', label: 'History', current: current === 'history' },
+        ...(isAdmin ? [{ href: '/settings', label: 'Settings', current: current === 'settings' }] : []),
+    ];
 
     return (
         <div className="page-shell flex flex-col gap-4 px-4 pt-4 pb-12">
-            <GlassBar className="py-1.5 pr-1.5 pl-4 md:pl-5">
-                <strong className="mr-auto whitespace-nowrap tracking-tight">
+            <GlassBar className="p-1.5 sm:pl-4 md:pl-5">
+                <strong className="mr-auto hidden whitespace-nowrap tracking-tight sm:inline">
                     Speedtest<span className="hidden md:inline"> Monitor</span>
                 </strong>
                 {status ? (
                     <span className="hidden whitespace-nowrap text-label text-ink-soft md:inline">{status}</span>
                 ) : null}
-                <SegmentedControl
-                    label="Pages"
-                    items={[
-                        { href: '/', label: 'Dashboard', current: current === 'dashboard' },
-                        { href: '/results', label: 'History', current: current === 'history' },
-                    ]}
-                />
+                <SegmentedControl label="Pages" items={navItems} className="w-full sm:w-auto" />
                 {user ? <UserControls user={user} className="hidden md:flex" /> : null}
             </GlassBar>
             {status || user ? (

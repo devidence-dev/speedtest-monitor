@@ -1,6 +1,16 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { formatDate, formatDateTime, formatLatency, formatPercent, formatSpeed, formatTime } from './format.ts';
+import {
+    formatBytes,
+    formatDate,
+    formatDateTime,
+    formatLatency,
+    formatPercent,
+    formatRetentionConfirmation,
+    formatSpeed,
+    formatTestCount,
+    formatTime,
+} from './format.ts';
 
 describe('formatSpeed', () => {
     it('converts bits per second to rounded Mbps with thousands separator', () => {
@@ -72,5 +82,38 @@ describe('date and time formatting', () => {
         assert.equal(formatTime(null, 'UTC'), '—');
         assert.equal(formatDateTime(null, 'UTC'), '—');
         assert.equal(formatDateTime('not-a-date', 'UTC'), '—');
+    });
+});
+
+describe('formatBytes', () => {
+    it('formats decimal byte units', () => {
+        assert.equal(formatBytes(0), '0 B');
+        assert.equal(formatBytes(999), '999 B');
+        assert.equal(formatBytes(1_000), '1 KB');
+        assert.equal(formatBytes(1_500_000), '1.5 MB');
+        assert.equal(formatBytes(2_090_000_000), '2.1 GB');
+        assert.equal(formatBytes(1_504_800_000_000), '1.5 TB');
+    });
+});
+
+describe('formatRetentionConfirmation', () => {
+    it('handles singular and plural forms', () => {
+        assert.equal(formatRetentionConfirmation(1, 1), '1 result older than 1 day will be deleted for good.');
+        assert.equal(formatRetentionConfirmation(1, 90), '1 result older than 90 days will be deleted for good.');
+        assert.equal(formatRetentionConfirmation(312, 1), '312 results older than 1 day will be deleted for good.');
+        assert.equal(formatRetentionConfirmation(312, 90), '312 results older than 90 days will be deleted for good.');
+        assert.equal(
+            formatRetentionConfirmation(1200, 30),
+            '1,200 results older than 30 days will be deleted for good.',
+        );
+    });
+});
+
+describe('formatTestCount', () => {
+    it('handles singular and plural test counts', () => {
+        assert.equal(formatTestCount(0), '0 tests');
+        assert.equal(formatTestCount(1), '1 test');
+        assert.equal(formatTestCount(720), '720 tests');
+        assert.equal(formatTestCount(1440), '1,440 tests');
     });
 });

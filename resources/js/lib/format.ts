@@ -95,3 +95,32 @@ export function formatDateTime(value: string | number | Date | null, timeZone: s
         hourCycle: 'h23',
     }).format(date);
 }
+
+const BYTE_UNITS = ['B', 'KB', 'MB', 'GB', 'TB', 'PB'] as const;
+
+const byteFormatter = new Intl.NumberFormat('en-US', {
+    maximumFractionDigits: 1,
+});
+
+export function formatBytes(bytes: number): string {
+    if (bytes <= 0 || !Number.isFinite(bytes)) {
+        return '0 B';
+    }
+    let value = bytes;
+    let unitIndex = 0;
+    while (value >= 1000 && unitIndex < BYTE_UNITS.length - 1) {
+        value /= 1000;
+        unitIndex++;
+    }
+    return `${byteFormatter.format(value)} ${BYTE_UNITS[unitIndex]}`;
+}
+
+export function formatRetentionConfirmation(count: number, days: number): string {
+    const resultWord = count === 1 ? 'result' : 'results';
+    const dayWord = days === 1 ? 'day' : 'days';
+    return `${new Intl.NumberFormat('en-US').format(count)} ${resultWord} older than ${days} ${dayWord} will be deleted for good.`;
+}
+
+export function formatTestCount(count: number): string {
+    return `${new Intl.NumberFormat('en-US').format(count)} ${count === 1 ? 'test' : 'tests'}`;
+}

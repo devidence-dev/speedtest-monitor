@@ -68,12 +68,17 @@
     display: grid;
     place-items: center;
     min-height: 38px;
-    padding: 0 16px;
+    padding: 0 10px;
     border-radius: inherit;
     font-size: var(--size-label);
     font-weight: 600;
     color: var(--ink-soft);
     white-space: nowrap;
+}
+@media (min-width: 48rem) {
+    .segmented a {
+        padding: 0 16px;
+    }
 }
 .segmented a[aria-current],
 .segmented a:hover {

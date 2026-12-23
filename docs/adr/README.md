@@ -15,3 +15,4 @@ Statuses: **Accepted** (confirmed), **Proposed** (needs confirmation or testing)
 | [0007](0007-test-execution-and-scheduling.md) | Execution and scheduling of tests | Accepted |
 | [0008](0008-openspec-for-behavior.md) | OpenSpec describes behavior, ADRs record decisions | Accepted |
 | [0009](0009-liquid-glass-design-system.md) | Liquid glass design system in four layers | Accepted |
+| [0010](0010-ookla-server-list.md) | Find servers through Ookla's public list | Accepted |

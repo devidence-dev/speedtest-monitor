@@ -6,6 +6,7 @@ import {
     loadVisibleServers,
     type ServerSlots,
     saveVisibleServers,
+    selectedServerOptions,
     serverLabels,
     slotTone,
     toggleServer,
@@ -169,5 +170,23 @@ describe('serverLabels', () => {
         assert.equal(labels.get(1), 'Alpha');
         assert.equal(labels.get(2), 'Bravo, Cuenca');
         assert.equal(labels.get(3), 'Bravo, Loja');
+    });
+});
+
+describe('selectedServerOptions', () => {
+    it('starts with Automatic and adds the ID when two entries look the same', () => {
+        const options = selectedServerOptions([
+            { id: 10, name: 'Alpha', location: 'Quito' },
+            { id: 20, name: 'Beta', location: 'Cuenca' },
+            { id: 30, name: 'Beta', location: 'Cuenca' },
+            { id: 40, name: 'Gamma', location: '' },
+        ]);
+        assert.deepEqual(options, [
+            { value: '', label: 'Automatic' },
+            { value: '10', label: 'Alpha, Quito' },
+            { value: '20', label: 'Beta, Cuenca (#20)' },
+            { value: '30', label: 'Beta, Cuenca (#30)' },
+            { value: '40', label: 'Gamma' },
+        ]);
     });
 });

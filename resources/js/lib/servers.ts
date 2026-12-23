@@ -1,4 +1,4 @@
-import type { ServerOption } from '../types/result.ts';
+import type { SelectedServer, ServerOption } from '../types/result.ts';
 import { browserStorage, readJSON, type StorageLike, writeJSON } from './storage.ts';
 
 export type Tone = 1 | 2 | 3;
@@ -95,4 +95,26 @@ export function serverLabels(servers: readonly ServerOption[]): Map<number, stri
         labels.set(server.id, label);
     }
     return labels;
+}
+
+export function selectedServerOptions(servers: readonly SelectedServer[]): { value: string; label: string }[] {
+    const baseLabel = (server: SelectedServer) =>
+        server.location ? `${server.name}, ${server.location}` : server.name;
+    const counts = new Map<string, number>();
+    for (const server of servers) {
+        const key = baseLabel(server);
+        counts.set(key, (counts.get(key) ?? 0) + 1);
+    }
+
+    return [
+        { value: '', label: 'Automatic' },
+        ...servers.map((server) => {
+            const base = baseLabel(server);
+            const duplicate = (counts.get(base) ?? 0) > 1;
+            return {
+                value: String(server.id),
+                label: duplicate ? `${base} (#${server.id})` : base,
+            };
+        }),
+    ];
 }

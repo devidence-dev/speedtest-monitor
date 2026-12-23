@@ -1,6 +1,7 @@
 package speedtest
 
 import (
+	"errors"
 	"testing"
 	"time"
 )
@@ -86,6 +87,70 @@ func TestNextRejectsInvalidSettings(t *testing.T) {
 	for _, c := range [][2]string{{"not a cron", "UTC"}, {"@every 5m", "UTC"}, {"0 * * * *", "Mars/Olympus"}} {
 		if _, err := Next(c[0], c[1], time.Now()); err == nil {
 			t.Errorf("Next(%q, %q) returned no error", c[0], c[1])
+		}
+	}
+}
+
+func TestValidateSchedule(t *testing.T) {
+	cases := []struct {
+		name        string
+		expr, tz    string
+		wantExpr    string
+		wantTZ      string
+		wantExprErr bool
+		wantTZErr   bool
+	}{
+		{"valid hourly with outer spaces", "  0 * * * *  ", "  America/Guayaquil  ", "0 * * * *", "America/Guayaquil", false, false},
+		{"empty expression disables schedule", "", "UTC", "", "UTC", false, false},
+		{"empty expression still requires timezone", "", "", "", "", false, true},
+		{"refuses Local timezone", "0 * * * *", "Local", "0 * * * *", "Local", false, true},
+		{"refuses unknown timezone", "0 * * * *", "Mars/Olympus", "0 * * * *", "Mars/Olympus", false, true},
+		{"refuses CRON_TZ=", "CRON_TZ=UTC 0 * * * *", "UTC", "CRON_TZ=UTC 0 * * * *", "UTC", true, false},
+		{"refuses TZ=", "TZ=UTC 0 * * * *", "UTC", "TZ=UTC 0 * * * *", "UTC", true, false},
+		{"refuses @every descriptor", "@every 5m", "UTC", "@every 5m", "UTC", true, false},
+		{"refuses @hourly descriptor", "@hourly", "UTC", "@hourly", "UTC", true, false},
+		{"refuses invalid minute", "61 * * * *", "UTC", "61 * * * *", "UTC", true, false},
+		{"refuses six fields", "0 0 * * * *", "UTC", "0 0 * * * *", "UTC", true, false},
+		{"refuses four fields", "0 * * *", "UTC", "0 * * *", "UTC", true, false},
+		{"refuses Feb 30 that never comes", "0 0 30 2 *", "UTC", "0 0 30 2 *", "UTC", true, false},
+		{"reports both errors together", "@hourly", "Local", "@hourly", "Local", true, true},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			expr, tz, err := ValidateSchedule(tc.expr, tc.tz)
+			if expr != tc.wantExpr || tz != tc.wantTZ {
+				t.Errorf("trimmed = (%q, %q), want (%q, %q)", expr, tz, tc.wantExpr, tc.wantTZ)
+			}
+			var invalid *ScheduleValidationError
+			if !errors.As(err, &invalid) {
+				invalid = &ScheduleValidationError{}
+			}
+			if (invalid.Expression != "") != tc.wantExprErr || (invalid.Timezone != "") != tc.wantTZErr {
+				t.Errorf("problems = %+v, want expression=%v timezone=%v", *invalid, tc.wantExprErr, tc.wantTZErr)
+			}
+		})
+	}
+}
+
+func TestNextTimesDaylightSavingChange(t *testing.T) {
+	// America/New_York springs forward on 2026-03-08 at 02:00 EST -> 03:00 EDT.
+	after := time.Date(2026, 3, 8, 5, 30, 0, 0, time.UTC) // 00:30 EST
+	times, err := NextTimes("0 * * * *", "America/New_York", after, 3)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []time.Time{
+		time.Date(2026, 3, 8, 6, 0, 0, 0, time.UTC), // 01:00 EST
+		time.Date(2026, 3, 8, 7, 0, 0, 0, time.UTC), // 03:00 EDT
+		time.Date(2026, 3, 8, 8, 0, 0, 0, time.UTC), // 04:00 EDT
+	}
+	if len(times) != len(want) {
+		t.Fatalf("got %d times, want %d", len(times), len(want))
+	}
+	for i := range want {
+		if !times[i].Equal(want[i]) {
+			t.Errorf("times[%d] = %s, want %s", i, times[i], want[i])
 		}
 	}
 }

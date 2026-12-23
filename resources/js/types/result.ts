@@ -18,6 +18,12 @@ export interface ServerOption {
     tests: number;
 }
 
+export interface SelectedServer {
+    id: number;
+    name: string;
+    location: string;
+}
+
 export interface Result {
     id: number;
     started_at: string;

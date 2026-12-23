@@ -25,6 +25,7 @@ func New(t testing.TB, with ...laraveltest.Option) *laraveltest.Client {
 			"INERTIA_SSR":          "false",
 			"MAIL_MAILER":          "log",
 			"OTEL_SDK_DISABLED":    "true",
+			"OOKLA_SERVERS_URL":    "http://127.0.0.1:0/servers",
 			"QUEUE_CONNECTION":     "sync",
 			"SEARCH_ENGINE":        "database",
 			"SESSION_DRIVER":       "memory",

@@ -27,34 +27,44 @@ import (
 	"app/tests"
 )
 
-func TestEveryRegisteredRouteRequiresAuthentication(t *testing.T) {
+type endpoint struct{ method, uri string }
+
+func registeredEndpoints() []endpoint {
 	router := routing.New()
 	routes.Web(router, &config.Config{})
 
-	allowed := map[string]bool{
-		"GET /login":                   true,
-		"HEAD /login":                  true,
-		"GET /auth/authelia/redirect":  true,
-		"HEAD /auth/authelia/redirect": true,
-		"GET /auth/authelia/callback":  true,
-		"HEAD /auth/authelia/callback": true,
-		"GET /{fallback...}":           true,
-		"HEAD /{fallback...}":          true,
-	}
-
-	client := tests.New(t)
-	checked := 0
+	var endpoints []endpoint
 	for _, r := range router.Routes() {
 		methods := r.Methods
 		if len(methods) == 0 {
 			methods = []string{http.MethodGet}
 		}
 		for _, method := range methods {
-			if allowed[method+" "+r.URI] {
-				continue
-			}
+			endpoints = append(endpoints, endpoint{method, r.URI})
+		}
+	}
+
+	return endpoints
+}
+
+func TestEveryRegisteredRouteRequiresAuthentication(t *testing.T) {
+	allowed := map[endpoint]bool{
+		{"GET", "/login"}:                   true,
+		{"HEAD", "/login"}:                  true,
+		{"GET", "/auth/authelia/redirect"}:  true,
+		{"HEAD", "/auth/authelia/redirect"}: true,
+		{"GET", "/auth/authelia/callback"}:  true,
+		{"HEAD", "/auth/authelia/callback"}: true,
+		{"GET", "/{fallback...}"}:           true,
+		{"HEAD", "/{fallback...}"}:          true,
+	}
+
+	client := tests.New(t)
+	checked := 0
+	for _, e := range registeredEndpoints() {
+		if !allowed[e] {
 			checked++
-			assertRouteProtected(t, client, method, r.URI)
+			assertRouteProtected(t, client, e.method, e.uri)
 		}
 	}
 	if checked < 3 {
@@ -62,6 +72,47 @@ func TestEveryRegisteredRouteRequiresAuthentication(t *testing.T) {
 	}
 
 	client.Get("/nonexistent-page").AssertStatus(http.StatusNotFound)
+}
+
+// needsAdministrator holds for the settings and for everything that is not a read, except the logout.
+func (e endpoint) needsAdministrator() bool {
+	if e.uri == "/settings" || strings.HasPrefix(e.uri, "/settings/") {
+		return true
+	}
+
+	return e.method != http.MethodGet && e.method != http.MethodHead && e.uri != "/logout"
+}
+
+func TestEveryAdminRouteRefusesViewers(t *testing.T) {
+	client := tests.SignedIn(t, models.RoleUser)
+	server := models.Server{ID: 1234, Name: "Example Net", Selected: true}
+	if err := model.Create(client.Context(), &server); err != nil {
+		t.Fatal(err)
+	}
+
+	checked := 0
+	for _, e := range registeredEndpoints() {
+		if !e.needsAdministrator() {
+			continue
+		}
+		checked++
+		uri := strings.ReplaceAll(e.uri, "{server}", "1234")
+		request, err := http.NewRequestWithContext(t.Context(), e.method, uri, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		request.Header.Set("Sec-Fetch-Site", "same-origin")
+		if res := client.WithoutRedirects().Do(request); res.Status != http.StatusForbidden {
+			t.Errorf("viewer %s %s answered %d, want 403", e.method, uri, res.Status)
+		}
+	}
+	if checked < 6 {
+		t.Fatalf("expected at least 6 routes for administrators, got %d", checked)
+	}
+
+	client.AssertDatabaseHas("settings", db.Values{"schedule": "", "timezone": "UTC", "retention_days": nil})
+	client.AssertDatabaseHas("servers", db.Values{"id": 1234, "selected": true})
+	client.AssertDatabaseCount("results", 0)
 }
 
 // assertRouteProtected accepts only the redirect to the login page. A handler that ran for a visitor

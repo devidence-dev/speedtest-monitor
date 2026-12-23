@@ -6,9 +6,21 @@ Decisions and their reasons are in [docs/adr](docs/adr/README.md).
 
 ## Status
 
-Working: Authelia OIDC login with group-based roles (`admin` / `user`), scheduled tests, one at a time, saved with their measurements or their error, importing history from a Speedtest Tracker SQLite database, the dashboard (`/`), and the paginated results history (`/results`).
+Working: Authelia OIDC login with group-based roles (`admin` / `user`), scheduled and manual tests, one at a time, saved with their measurements or their error, importing history from a Speedtest Tracker SQLite database, the dashboard (`/`), the paginated results history (`/results`), and the administration settings page (`/settings`).
 
-Not built yet: server selection and settings pages, retention, and production image. Until the settings page exists, the schedule is only stored in the `settings` table, and it is empty by default, so no test runs.
+Not built yet: production image.
+
+## Administration
+
+Administrators (`admin` role) can configure the application from the **Settings** page (`/settings`):
+
+- **Servers:** select up to 10 servers from history or by searching Ookla's list by city or provider. With no server selected, Ookla chooses the server for each test.
+- **Schedule:** turn automatic tests off, choose a common interval, or enter a five-field cron expression together with a time zone. Changes take effect without a restart. The panel shows the next three runs, test count, and estimated 30-day traffic for the saved schedule.
+- **Retention:** keep every result (the default) or delete finished results older than 1 to 3650 days within an hour. When saving a policy that would delete existing results, the server asks for explicit confirmation with the exact count.
+
+Administrators can also start a test on demand with **Test now** on the dashboard (with a server selector when two or more servers are selected). The dashboard polls every 3 seconds while a test is running and every 60 seconds otherwise.
+
+Viewers (`user` role) see no link to settings and no button to start a test, and the server refuses every administrative route with 403.
 
 ## Authentication
 

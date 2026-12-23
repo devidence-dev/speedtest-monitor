@@ -1,11 +1,13 @@
-import { Head, Link, usePoll } from '@inertiajs/react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { FailureNotice } from '../components/FailureNotice';
 import { SeriesPanel } from '../components/SeriesPanel';
 import { ServerPicker } from '../components/ServerPicker';
 import { StatTile } from '../components/StatTile';
+import { Button } from '../components/ui/Button';
 import { GlassPanel } from '../components/ui/GlassPanel';
 import { SegmentedControl } from '../components/ui/SegmentedControl';
+import { Select } from '../components/ui/Select';
 import { AppLayout } from '../layouts/AppLayout';
 import {
     dashboardHref,
@@ -24,10 +26,12 @@ import {
     reconcileSlots,
     type ServerSlots,
     saveVisibleServers,
+    selectedServerOptions,
     serverLabels,
     toggleServer,
 } from '../lib/servers';
-import type { ChartPoint, Result, ServerOption } from '../types/result';
+import type { SharedAuthProps } from '../types/auth';
+import type { ChartPoint, Result, SelectedServer, ServerOption } from '../types/result';
 
 export interface DashboardProps {
     latest: Result | null;
@@ -37,6 +41,7 @@ export interface DashboardProps {
     timezone: string;
     range: TimeRange;
     servers: ServerOption[];
+    selectedServers: SelectedServer[] | null;
     points: ChartPoint[];
 }
 
@@ -106,6 +111,49 @@ function DashboardCharts({ points, range, timezone, nowMs, slots, names }: Dashb
     );
 }
 
+interface ManualTestControlsProps {
+    running: boolean;
+    starting: boolean;
+    serverId: string;
+    options: readonly { value: string; label: string }[];
+    error: string | null;
+    onServerChange: (value: string) => void;
+    onStart: () => void;
+}
+
+function ManualTestControls({
+    running,
+    starting,
+    serverId,
+    options,
+    error,
+    onServerChange,
+    onStart,
+}: ManualTestControlsProps) {
+    const busy = running || starting;
+    return (
+        <div className="flex flex-wrap items-center gap-2">
+            {options.length > 0 ? (
+                <Select
+                    label="Server for manual test"
+                    value={serverId}
+                    options={options}
+                    disabled={busy}
+                    onChange={onServerChange}
+                />
+            ) : null}
+            <Button disabled={busy} onClick={onStart} className="whitespace-nowrap">
+                {busy ? 'Testing…' : 'Test now'}
+            </Button>
+            {error ? (
+                <p role="alert" className="text-caption font-medium text-danger">
+                    {error}
+                </p>
+            ) : null}
+        </div>
+    );
+}
+
 export default function Dashboard({
     latest,
     failure,
@@ -114,12 +162,23 @@ export default function Dashboard({
     timezone,
     range,
     servers,
+    selectedServers,
     points,
 }: DashboardProps) {
-    usePoll(60_000);
+    const { auth } = usePage<SharedAuthProps>().props;
+    const isAdmin = auth?.user?.role === 'admin';
+
+    // usePoll keeps the interval it was mounted with.
+    useEffect(() => {
+        const poll = router.poll(running ? 3_000 : 60_000);
+        return () => poll.destroy();
+    }, [running]);
 
     const [nowMs, setNowMs] = useState(() => Date.now());
     const [slots, setSlots] = useState<ServerSlots>(() => loadVisibleServers(servers));
+    const [chosenServerId, setChosenServerId] = useState('');
+    const [startingTest, setStartingTest] = useState(false);
+    const [testError, setTestError] = useState<string | null>(null);
 
     useEffect(() => {
         setNowMs(Date.now());
@@ -129,9 +188,23 @@ export default function Dashboard({
         setSlots((current) => reconcileSlots(current, servers));
     }, [servers]);
 
+    // A message is about the state before the change.
+    useEffect(() => setTestError(null), [running]);
+
     const labels = useMemo(() => serverLabels(servers), [servers]);
     // A single server needs no name.
     const names = useMemo(() => (labels.size > 1 ? labels : new Map<number, string>()), [labels]);
+
+    const manualServerOptions = useMemo(() => {
+        if (!selectedServers || selectedServers.length < 2) {
+            return [];
+        }
+        return selectedServerOptions(selectedServers);
+    }, [selectedServers]);
+
+    const effectiveServerId = manualServerOptions.some((option) => option.value === chosenServerId)
+        ? chosenServerId
+        : '';
 
     const handleServerToggle = (serverId: number) => {
         const next = toggleServer(slots, serverId);
@@ -139,8 +212,37 @@ export default function Dashboard({
         setSlots(next);
     };
 
+    const handleStartTest = () => {
+        setTestError(null);
+        const payload = effectiveServerId === '' ? {} : { server_id: Number(effectiveServerId) };
+        router.post('/tests', payload, {
+            preserveState: true,
+            preserveScroll: true,
+            onStart: () => setStartingTest(true),
+            onFinish: () => setStartingTest(false),
+            onError: (errors) => {
+                setTestError(errors.server_id ?? 'Could not start the test.');
+            },
+        });
+    };
+
     const hasAnyResult = latest !== null || failure !== null || points.length > 0;
     const status = <StatusText running={running} nextTestAt={nextTestAt} timezone={timezone} nowMs={nowMs} />;
+
+    const testControls = isAdmin ? (
+        <ManualTestControls
+            running={running}
+            starting={startingTest}
+            serverId={effectiveServerId}
+            options={manualServerOptions}
+            error={testError}
+            onServerChange={(value) => {
+                setTestError(null);
+                setChosenServerId(value);
+            }}
+            onStart={handleStartTest}
+        />
+    ) : null;
 
     return (
         <AppLayout current="dashboard" status={status}>
@@ -156,6 +258,8 @@ export default function Dashboard({
                     <p className="text-ink-soft">No results yet.</p>
                 </GlassPanel>
             ) : null}
+
+            {!latest && testControls ? <div className="flex justify-end">{testControls}</div> : null}
 
             {latest ? (
                 <>
@@ -187,6 +291,7 @@ export default function Dashboard({
                             {formatServer(latest.server)}
                         </p>
                         <div className="flex max-w-full flex-wrap items-center gap-3">
+                            {testControls}
                             {names.size > 0 ? (
                                 <ServerPicker names={names} slots={slots} onToggle={handleServerToggle} />
                             ) : null}

@@ -7,6 +7,7 @@ import (
 	"go.laravel.com/config"
 
 	"app/authelia"
+	"app/ookla"
 	"app/speedtest"
 )
 
@@ -14,6 +15,7 @@ type Services struct {
 	Tester    *speedtest.Tester
 	Scheduler *speedtest.Scheduler
 	Authelia  authelia.Client
+	Servers   ookla.ServerLister
 }
 
 func New(env *config.Env, app *laravel.App) Services {
@@ -25,6 +27,7 @@ func New(env *config.Env, app *laravel.App) Services {
 		Tester:    tester,
 		Scheduler: speedtest.NewScheduler(tester),
 		Authelia:  client,
+		Servers:   ookla.NewServerList(env.String("OOKLA_SERVERS_URL")),
 	}
 }
 

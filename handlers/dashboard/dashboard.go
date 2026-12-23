@@ -3,6 +3,7 @@ package dashboard
 import (
 	"time"
 
+	"go.laravel.com/auth"
 	"go.laravel.com/date"
 	"go.laravel.com/db"
 	"go.laravel.com/inertia"
@@ -10,6 +11,7 @@ import (
 	"go.laravel.com/web"
 
 	"app/models"
+	"app/policies"
 	"app/speedtest"
 )
 
@@ -18,6 +20,12 @@ type ServerOption struct {
 	Name     string `json:"name"`
 	Location string `json:"location"`
 	Tests    int64  `json:"tests"`
+}
+
+type SelectedServer struct {
+	ID       int64  `json:"id"`
+	Name     string `json:"name"`
+	Location string `json:"location"`
 }
 
 type Point struct {
@@ -69,20 +77,34 @@ func Show(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	var selectedServers any
+	isAdmin, err := auth.Can(r, policies.Administer())
+	if err != nil {
+		return web.Fail(err)
+	}
+	if isAdmin {
+		selected, err := loadSelectedServers(r)
+		if err != nil {
+			return web.Fail(err)
+		}
+		selectedServers = selected
+	}
+
 	var nextTestAt *time.Time
 	if next, err := speedtest.Next(settings.Schedule, settings.Timezone, now); err == nil && !next.IsZero() {
 		nextTestAt = &next
 	}
 
 	return inertia.Render("Dashboard", inertia.Props{
-		"latest":     latest,
-		"failure":    failure,
-		"running":    running,
-		"nextTestAt": nextTestAt,
-		"timezone":   settings.Timezone,
-		"range":      selectedRange,
-		"servers":    servers,
-		"points":     points,
+		"latest":          latest,
+		"failure":         failure,
+		"running":         running,
+		"nextTestAt":      nextTestAt,
+		"timezone":        settings.Timezone,
+		"range":           selectedRange,
+		"servers":         servers,
+		"selectedServers": selectedServers,
+		"points":          points,
 	})
 }
 
@@ -113,6 +135,24 @@ func offeredServers(r *web.Request) ([]ServerOption, error) {
 	if servers == nil {
 		return []ServerOption{}, nil
 	}
+	return servers, nil
+}
+
+func loadSelectedServers(r *web.Request) ([]SelectedServer, error) {
+	servers, err := db.Table("servers").
+		Select("id", "name", "location").
+		WhereEq("selected", true).
+		OrderBy("name").
+		OrderBy("location").
+		OrderBy("id").
+		Get[SelectedServer](r)
+	if err != nil {
+		return nil, err
+	}
+	if servers == nil {
+		return []SelectedServer{}, nil
+	}
+
 	return servers, nil
 }
 

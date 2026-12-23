@@ -32,6 +32,7 @@ func Options() laravel.Options {
 		},
 		Register: register,
 		Middleware: func(m *laravel.Middleware, cfg *config.Config) {
+			m.Web = beforeSession(m.Web, newSessionQueue())
 			m.Web.Prepend(refuseCrossOrigin{http.NewCrossOriginProtection()})
 			m.Web.Append(auth.Session[models.User]{})
 			m.Web.Append(sessionlimit.Enforce{})

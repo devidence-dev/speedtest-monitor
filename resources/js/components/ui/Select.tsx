@@ -10,23 +10,47 @@ export interface SelectProps {
     value: string;
     options: readonly SelectOption[];
     onChange: (value: string) => void;
+    showLabel?: boolean;
+    hint?: string;
+    error?: string;
+    name?: string;
+    disabled?: boolean;
     className?: string;
 }
 
-export function Select({ label, value, options, onChange, className }: SelectProps) {
+export function Select({
+    label,
+    value,
+    options,
+    onChange,
+    showLabel = false,
+    hint,
+    error,
+    name,
+    disabled = false,
+    className,
+}: SelectProps) {
     const id = useId();
-    const wrapperClasses = ['relative inline-flex max-w-full items-center', className ?? ''].filter(Boolean).join(' ');
+    const hintId = hint ? `${id}-hint` : undefined;
+    const errorId = error ? `${id}-error` : undefined;
+    const describedBy = [hintId, errorId].filter(Boolean).join(' ') || undefined;
 
-    return (
-        <div className={wrapperClasses}>
-            <label htmlFor={id} className="sr-only">
-                {label}
-            </label>
+    const control = (
+        <div className="relative inline-flex w-full max-w-full items-center">
             <select
                 id={id}
+                name={name}
                 value={value}
+                disabled={disabled}
+                aria-invalid={error ? true : undefined}
+                aria-describedby={describedBy}
                 onChange={(event) => onChange(event.target.value)}
-                className="glass-control select-control w-full max-w-full cursor-pointer appearance-none truncate rounded-round py-0 pl-4 pr-10 text-body font-semibold text-ink hover:bg-glass-control-hover md:text-label"
+                className={[
+                    'glass-control select-control min-h-9 w-full max-w-full cursor-pointer appearance-none truncate rounded-round py-0 pl-4 pr-10 text-body font-semibold text-ink hover:bg-glass-control-hover disabled:cursor-not-allowed disabled:opacity-45 md:text-label',
+                    error ? 'border-danger' : '',
+                ]
+                    .filter(Boolean)
+                    .join(' ')}
             >
                 {options.map((option) => (
                     <option key={option.value} value={option.value}>
@@ -48,6 +72,40 @@ export function Select({ label, value, options, onChange, className }: SelectPro
                     strokeLinejoin="round"
                 />
             </svg>
+        </div>
+    );
+
+    if (!showLabel && !hint && !error) {
+        const wrapperClasses = ['relative inline-flex max-w-full items-center', className ?? '']
+            .filter(Boolean)
+            .join(' ');
+        return (
+            <div className={wrapperClasses}>
+                <label htmlFor={id} className="sr-only">
+                    {label}
+                </label>
+                {control}
+            </div>
+        );
+    }
+
+    const wrapperClasses = ['flex flex-col gap-1.5', className ?? ''].filter(Boolean).join(' ');
+    return (
+        <div className={wrapperClasses}>
+            <label htmlFor={id} className={showLabel ? 'text-label font-semibold text-ink' : 'sr-only'}>
+                {label}
+            </label>
+            {control}
+            {hint ? (
+                <p id={hintId} className="text-caption text-ink-soft">
+                    {hint}
+                </p>
+            ) : null}
+            {error ? (
+                <p id={errorId} role="alert" className="text-caption font-medium text-danger">
+                    {error}
+                </p>
+            ) : null}
         </div>
     );
 }

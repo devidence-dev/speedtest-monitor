@@ -18,7 +18,7 @@ Authelia is already the identity provider. There are two ways to integrate it: f
 
 | Role | Permissions |
 |---|---|
-| `admin` | View, run tests, select servers, change schedule and retention, and delete results |
+| `admin` | View, run tests, select servers, and change schedule and retention |
 | `user` | View |
 
 - Requests from other sites that could change something are refused before a session starts. The framework refuses them too, but its answer replaces the session cookie.
