@@ -16,8 +16,9 @@ export interface SeriesLegendProps {
 
 export function SeriesLegend({ items, visible, onToggle }: Readonly<SeriesLegendProps>) {
     return (
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-1.5">
             {items.map((item) => {
+                const color = `var(${item.colorToken})`;
                 const icon = (
                     <svg width="18" height="4" className="shrink-0" aria-hidden="true">
                         <line
@@ -25,7 +26,7 @@ export function SeriesLegend({ items, visible, onToggle }: Readonly<SeriesLegend
                             x2="17"
                             y1="2"
                             y2="2"
-                            stroke={`var(${item.colorToken})`}
+                            stroke={color}
                             strokeWidth="3"
                             strokeLinecap="round"
                             strokeDasharray={item.dashed ? '4 5' : undefined}
@@ -35,6 +36,8 @@ export function SeriesLegend({ items, visible, onToggle }: Readonly<SeriesLegend
                 return (
                     <ToggleChip
                         key={item.key}
+                        color={color}
+                        variant="legend"
                         pressed={visible.includes(item.key)}
                         onToggle={() => onToggle(item.key)}
                         icon={icon}

@@ -7,6 +7,7 @@ import { ResultsTable } from '../../components/ResultsTable';
 import { Badge } from '../../components/ui/Badge';
 import { EnterSection } from '../../components/ui/EnterSection';
 import { GlassPanel } from '../../components/ui/GlassPanel';
+import { SearchField } from '../../components/ui/SearchField';
 import {
     createDebouncer,
     DATE_FILTER_DEBOUNCE_MS,
@@ -15,7 +16,7 @@ import {
     normalizeDateFilter,
 } from '../../lib/dateFilter';
 import { formatTestCount } from '../../lib/format';
-import { MOTION_DURATIONS, MOTION_EASE } from '../../lib/motion';
+import { MOTION_DURATIONS, MOTION_EASE, presenceMotion } from '../../lib/motion';
 import type { Paginator, Result } from '../../types/result';
 
 export interface ResultsIndexProps {
@@ -154,7 +155,7 @@ export default function Index({ results, timezone, date, dateLabel }: Readonly<R
             <Head title="History — Speedtest Monitor" />
 
             <EnterSection index={0}>
-                <GlassPanel className="p-4 md:p-5">
+                <GlassPanel className="p-4 md:p-6">
                     <div className="mb-3.5 flex flex-wrap items-start justify-between gap-3">
                         <div className="flex flex-col gap-2">
                             <h1 className="text-heading font-bold tracking-tight text-ink">History</h1>
@@ -167,18 +168,12 @@ export default function Index({ results, timezone, date, dateLabel }: Readonly<R
                                         <m.span
                                             key={dateLabel}
                                             className="inline-flex"
-                                            initial={reduceMotion ? false : { opacity: 0, y: 4 }}
-                                            animate={{ opacity: 1, y: 0 }}
-                                            exit={
-                                                reduceMotion
-                                                    ? { opacity: 0, transition: { duration: 0 } }
-                                                    : { opacity: 0, y: -4 }
-                                            }
-                                            transition={
-                                                reduceMotion
-                                                    ? { duration: 0 }
-                                                    : { duration: MOTION_DURATIONS.chip, ease: MOTION_EASE.enter }
-                                            }
+                                            {...presenceMotion(reduceMotion, {
+                                                enter: { y: 4 },
+                                                leave: { y: -4 },
+                                                duration: MOTION_DURATIONS.chip,
+                                                ease: MOTION_EASE.enter,
+                                            })}
                                         >
                                             <Badge tone="well">{dateLabel}</Badge>
                                         </m.span>
@@ -188,32 +183,14 @@ export default function Index({ results, timezone, date, dateLabel }: Readonly<R
                         </div>
 
                         <div className="flex w-full flex-col gap-1.5 sm:w-80">
-                            <label className="relative block">
-                                <span className="sr-only">Filter by date</span>
-                                <svg
-                                    width="16"
-                                    height="16"
-                                    viewBox="0 0 16 16"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    strokeWidth="1.5"
-                                    strokeLinecap="round"
-                                    aria-hidden="true"
-                                    className="pointer-events-none absolute top-3.5 left-3.5 text-ink-soft"
-                                >
-                                    <circle cx="7" cy="7" r="4.5" />
-                                    <path d="M10.5 10.5L14 14" />
-                                </svg>
-                                <input
-                                    type="search"
-                                    value={inputValue}
-                                    maxLength={MAX_DATE_FILTER_LENGTH}
-                                    aria-label="Filter by date"
-                                    placeholder="Filter by date: 23 Dec, yesterday…"
-                                    onChange={(event) => handleChange(event.target.value)}
-                                    className="min-h-11 w-full rounded-round border border-hairline bg-glass-well py-0 pr-4 pl-10 text-label text-ink placeholder:text-ink-soft focus:border-accent"
-                                />
-                            </label>
+                            <SearchField
+                                label="Filter by date"
+                                type="search"
+                                value={inputValue}
+                                maxLength={MAX_DATE_FILTER_LENGTH}
+                                placeholder="Filter by date: 23 Dec, yesterday…"
+                                onChange={(event) => handleChange(event.target.value)}
+                            />
                             <output className="block min-h-5 pl-3.5 text-caption text-ink-soft">{statusText}</output>
                         </div>
                     </div>

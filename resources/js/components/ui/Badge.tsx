@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 
 export interface BadgeProps {
-    tone?: 'default' | 'danger' | 'well';
+    tone?: 'default' | 'danger' | 'success' | 'well';
     children: ReactNode;
     className?: string;
     title?: string;
@@ -11,6 +11,7 @@ const TONE_CLASS: Record<NonNullable<BadgeProps['tone']>, string> = {
     default: 'bg-glass-control text-ink',
     well: 'bg-glass-well text-ink',
     danger: 'bg-glass-danger text-danger',
+    success: 'bg-glass-success text-success',
 };
 
 export function Badge({ tone = 'default', children, className, title }: Readonly<BadgeProps>) {

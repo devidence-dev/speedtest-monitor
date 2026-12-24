@@ -1,8 +1,9 @@
 import { Head } from '@inertiajs/react';
 import { type RetentionConfirmation, RetentionSettingsPanel } from '../components/RetentionSettingsPanel';
 import { ScheduleSettingsPanel, type ScheduleSummary } from '../components/ScheduleSettingsPanel';
-import { type ListedServers, ServersSettingsPanel, type SettingsServerRow } from '../components/ServersSettingsPanel';
+import { ServersSettingsPanel } from '../components/ServersSettingsPanel';
 import { EnterSection } from '../components/ui/EnterSection';
+import type { ListedServers, SettingsServerRow } from '../types/settings';
 
 export interface SettingsProps {
     servers: SettingsServerRow[];

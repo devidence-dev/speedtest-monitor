@@ -1,5 +1,5 @@
 import type { ChartPoint, Server } from '../types/result.ts';
-import { formatDateTime, formatTime } from './format.ts';
+import { formatDateTime, formatProviderName, formatTime } from './format.ts';
 import { average, type TimeRange } from './series.ts';
 import type { ServerSlots, Tone } from './servers.ts';
 
@@ -17,6 +17,7 @@ export interface ChartLine {
     label: string;
     colorToken: SeriesColorToken;
     dashed: boolean;
+    isAverage?: boolean;
     points: XYPoint[];
     showPoints: boolean;
     showHoverPoint: boolean;
@@ -203,7 +204,8 @@ export function formatServer(server: Pick<Server, 'name' | 'location'> | null): 
     if (server === null) {
         return '—';
     }
-    return server.location ? `${server.name}, ${server.location}` : server.name;
+    const name = formatProviderName(server.name);
+    return server.location ? `${name}, ${server.location}` : name;
 }
 
 export function rangeWindow(range: TimeRange, nowMs: number): { startMs: number; endMs: number } {
@@ -272,6 +274,7 @@ export function buildServerLines({
                 label: definition.label,
                 colorToken: seriesColorToken(definition.hue, (slot + 1) as Tone),
                 dashed: definition.dashed,
+                isAverage: Boolean(definition.isAverage),
                 tooltipTitle: name,
             };
             if (definition.isAverage) {

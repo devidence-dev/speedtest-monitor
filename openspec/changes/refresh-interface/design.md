@@ -28,7 +28,7 @@ The Inertia installed is 3.11 (`@inertiajs/react`). Before coding, the implement
 - `resources/js/lib/motion.ts` holds every Motion duration, easing, and stagger. Components import `m` from `motion/react-m` and `LazyMotion` features from `motion/react`.
 - `MotionConfig reducedMotion="user"` disables transform and layout motion. It does not disable opacity, clip-path, number counting, or the theme fade. Those check `useReducedMotion()` themselves and show the final state at once.
 - Entrance: sections of a page rise and fade in turn. They run when the page mounts. A refresh keeps the component mounted, so it does not run again.
-- Chart reveal: a wrapper around each chart has a clip-path that opens from left to right. The wrapper's `key` is the range, so a range change replays it and a refresh does not. `LineChart` keeps `animation: false`.
+- Chart lines: each line is traced from left to right with a bright tip, like a pen: 1.1 s per line with a sine ease, 160 ms after the one before, averages last and without a tip. A Chart.js plugin clips the drawing of each dataset at its progress and draws the tip at the point of the curve there. The progress comes from the time when the line first appeared, kept by line key, so a redraw in the middle continues it and a refresh does not replay it. A new range starts all lines again, a new key starts only its own line. `LineChart` keeps `animation: false`.
 - Latest test: while a test runs, a thin line sweeps the panel and the dot pulses. The text "Test running" carries the status without the motion.
 - Count: a headline value counts from the old value to the new one when a test ends. It shows the final value at once when the device asks for less motion.
 - Popovers fade and scale. Server rows and filter chips enter and leave with `AnimatePresence`.
@@ -60,17 +60,29 @@ The Inertia installed is 3.11 (`@inertiajs/react`). Before coding, the implement
 
 ### Primitives and tokens
 
-- `Button` gets `tone="primary"`, solid accent with `--on-accent` text.
+- `Button` gets `tone="primary"`: the `--primary` fill with `--primary-ink` text.
 - `Badge` is extended, so no `Chip` is added.
 - New: `Popover`, `ThemeSwitch`, `AnimatedNumber`. `SegmentedControl` gets a button variant.
-- New tokens, each with both themes in one `light-dark()`: `--on-accent`, `--glass-popover` (opaque enough to read over content), and `--glass-well`.
-- No sixth text size, fourth radius, or fourth shadow. Text contrast is at least 4.5:1 in both themes.
+- New tokens, each with both themes in one `light-dark()`: `--glass-popover` (opaque enough to read over content) and `--glass-well`.
+- Glass follows Moji's shader where CSS can: a rim lit along one diagonal (two inset shadows, strong at the top left, weaker at the bottom right), a soft gloss on the bevel, and stronger color behind the veil. Refraction is left out: only Chromium can bend a backdrop with an SVG filter.
+- The blur of `.glass` sits on a pseudo-element. An element with `backdrop-filter` is the backdrop root of its children, so a list inside a panel could not blur what lies outside that panel.
+- The owner approved the look in a mockup on 2026-12-23. Its values are the source for `tokens.css`.
+- Dark theme: the ground of today with its cyan and blue lights, near-black panels, and a silver rim. Controls have a rim of their own, much weaker, so that they never look white.
+- Light theme: broad blue bands with soft edges, and more translucent white panels. `saturate` is 1.12 here and 1.9 in the dark theme, because more turns the blue into neon.
+- Lights: 6 to 10 radial gradients on one layer behind the content, in three hues, one per cell of a 3 by 4 grid at a random place in it. They are chosen once per load and do not move, so they cost no animation frames. Their strength is limited by the contrast of the text over them.
+- Series and server buttons take the color of their line: tinted glass with a colored edge in the dark theme, a soft tint without an edge and colored text in the light one. One color for all was tried in turquoise and in blue, and fought with the color of the series.
+- "Test now" and the Save buttons are panes of tinted glass whose edge glows in their own hue, without a bevel. "Test now" has two small lights behind it.
+- The navigation has no container, only a mark on the current page, and one icon per page.
+- Status: completed tests are turquoise (`--success`), as in the owner's dependency report. All server dots share one green.
+- Light series palette, checked per chart on the blue panel: the tones of a color differ by at least 15 for normal vision and 11 with color blindness. The third tone has a contrast under 3:1, so it relies on the name at the end of the line and the tooltip.
+- No sixth text size, fourth radius, or fourth elevation shadow. The glow of the primary button has its own two (ADR 0009). Text contrast is at least 4.5:1 in both themes.
 
 ## Alternatives
 
 - **One layout per page (today):** simple, but the navigation thumb cannot slide between pages. Rejected by the owner's goal.
 - **Theme as a class on `<body>`:** works, but `color-scheme` must follow it too. `data-theme` on `<html>` sets it in one place, and the inline script runs before `<body>` exists.
-- **Chart reveal through Chart.js animation:** `LineChart` destroys and redraws on every refresh, so each minute would replay the reveal. Rejected. Clip-path on a keyed wrapper runs only on mount or range change.
+- **One clip-path that uncovers the whole chart:** built first, and rejected by the owner: it looks like a curtain. Lines that rise from the axis were built next, and rejected too.
+- **Chart reveal through Chart.js animation:** `LineChart` destroys and redraws on every refresh, so each minute would replay the reveal. Rejected.
 - **Date parsing in the browser:** the list is paged on the server, so the browser cannot filter the full list, and the browser's time zone may differ from the configured one. Rejected.
 - **Candidate list always visible in settings:** clutters the page with up to hundreds of servers. Rejected; the panel opens only while the field is in use.
 - **Native `<dialog>` for the account panel:** works, but its look and placement are harder to match to the glass bar. Rejected.

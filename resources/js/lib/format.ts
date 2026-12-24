@@ -126,3 +126,15 @@ export function formatRetentionConfirmation(count: number, days: number): string
 export function formatTestCount(count: number): string {
     return `${new Intl.NumberFormat('en-US').format(count)} ${count === 1 ? 'test' : 'tests'}`;
 }
+
+const WORD_LETTERS = /\p{L}+/gu;
+
+export function formatProviderName(name: string): string {
+    return name.replace(WORD_LETTERS, (word) => {
+        const chars = [...word];
+        if (chars.length >= 4 && word === word.toUpperCase() && word !== word.toLowerCase()) {
+            return chars[0].toUpperCase() + chars.slice(1).join('').toLowerCase();
+        }
+        return word;
+    });
+}

@@ -161,13 +161,13 @@ describe('visible servers storage', () => {
 });
 
 describe('serverLabels', () => {
-    it('uses name alone unless two offered servers share a name', () => {
+    it('uses name alone unless two offered servers share a name ignoring case', () => {
         const labels = serverLabels([
-            srv(1, 'Alpha', 'Quito', 10),
+            srv(1, 'PUNTONET', 'Quito', 10),
             srv(2, 'Bravo', 'Cuenca', 5),
-            srv(3, 'Bravo', 'Loja', 3),
+            srv(3, 'BRAVO', 'Loja', 3),
         ]);
-        assert.equal(labels.get(1), 'Alpha');
+        assert.equal(labels.get(1), 'Puntonet');
         assert.equal(labels.get(2), 'Bravo, Cuenca');
         assert.equal(labels.get(3), 'Bravo, Loja');
     });

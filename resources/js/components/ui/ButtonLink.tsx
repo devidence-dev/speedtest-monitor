@@ -3,21 +3,30 @@ import type { ReactNode } from 'react';
 
 export interface ButtonLinkProps {
     href?: string | null;
+    /** Renders a plain anchor, for a full page load (such as a redirect to another server). */
+    external?: boolean;
     children: ReactNode;
     className?: string;
 }
 
-export function ButtonLink({ href, children, className }: Readonly<ButtonLinkProps>) {
-    const base = 'glass-control inline-grid min-h-9 place-items-center rounded-round px-4.5 text-label font-semibold';
+export function ButtonLink({ href, external = false, children, className }: Readonly<ButtonLinkProps>) {
+    const base = 'btn-glass btn-plain inline-flex items-center justify-center gap-2';
     if (href) {
-        const classes = [base, 'hover:bg-glass-control-hover', className ?? ''].filter(Boolean).join(' ');
+        const classes = [base, className ?? ''].filter(Boolean).join(' ');
+        if (external) {
+            return (
+                <a href={href} className={classes}>
+                    {children}
+                </a>
+            );
+        }
         return (
             <Link href={href} className={classes}>
                 {children}
             </Link>
         );
     }
-    const disabled = [base, 'opacity-45', className ?? ''].filter(Boolean).join(' ');
+    const disabled = [base, 'pointer-events-none', className ?? ''].filter(Boolean).join(' ');
     return (
         <span aria-disabled="true" className={disabled}>
             {children}

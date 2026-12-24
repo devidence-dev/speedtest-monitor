@@ -1,5 +1,6 @@
 import type { SelectedServer, ServerOption } from '../types/result.ts';
 import { formatServer } from './dashboard.ts';
+import { formatProviderName } from './format.ts';
 import { browserStorage, readJSON, type StorageLike, writeJSON } from './storage.ts';
 
 export type Tone = 1 | 2 | 3;
@@ -86,13 +87,14 @@ export function saveVisibleServers(slots: ServerSlots, storage: StorageLike | nu
 export function serverLabels(servers: readonly ServerOption[]): Map<number, string> {
     const counts = new Map<string, number>();
     for (const server of servers) {
-        counts.set(server.name, (counts.get(server.name) ?? 0) + 1);
+        const key = server.name.toLowerCase();
+        counts.set(key, (counts.get(key) ?? 0) + 1);
     }
 
     const labels = new Map<number, string>();
     for (const server of servers) {
-        const duplicate = (counts.get(server.name) ?? 0) > 1;
-        const label = duplicate ? formatServer(server) : server.name;
+        const duplicate = (counts.get(server.name.toLowerCase()) ?? 0) > 1;
+        const label = duplicate ? formatServer(server) : formatProviderName(server.name);
         labels.set(server.id, label);
     }
     return labels;

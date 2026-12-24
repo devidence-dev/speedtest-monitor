@@ -23,6 +23,7 @@ This is a full-stack Laravel for Go application with an Inertia + React + TypeSc
 - `database/` — Migrations and test factories.
 - `authelia/`, `sessionlimit/` — The login provider with its roles, and the 12-hour limit of a session.
 - `resources/js/pages/` — Inertia React page components.
+- `docs/design-system.md` — Inventory of design tokens, UI primitives, shared components, and token rules.
 - `tests/feature/` — Feature and direct component tests using `tests.New(t)`.
 
 ## Commands

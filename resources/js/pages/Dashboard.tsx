@@ -7,7 +7,9 @@ import { ServerPicker } from '../components/ServerPicker';
 import { AnimatedNumber } from '../components/ui/AnimatedNumber';
 import { Badge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
+import { Dot } from '../components/ui/Dot';
 import { EnterSection } from '../components/ui/EnterSection';
+import { FieldError } from '../components/ui/FieldError';
 import { GlassPanel } from '../components/ui/GlassPanel';
 import { SegmentedControl } from '../components/ui/SegmentedControl';
 import { Select } from '../components/ui/Select';
@@ -52,13 +54,11 @@ function StatusChip({
     nextTestAt,
     timezone,
     nowMs,
-    reduceMotion,
-}: Readonly<Pick<DashboardProps, 'running' | 'nextTestAt' | 'timezone'> & { nowMs: number; reduceMotion: boolean }>) {
+}: Readonly<Pick<DashboardProps, 'running' | 'nextTestAt' | 'timezone'> & { nowMs: number }>) {
     const status = describeStatus(running, nextTestAt, timezone, nowMs);
-    const dotClass = running && !reduceMotion ? 'status-dot status-dot-live' : 'status-dot';
     return (
         <Badge tone="well">
-            <span className={dotClass} aria-hidden="true" />
+            <Dot live={running} />
             {status.label}
             {status.value ? <strong className="font-semibold tabular-nums text-ink">{status.value}</strong> : null}
         </Badge>
@@ -86,13 +86,7 @@ function MetricItem({ label, value, format, unit, colorToken, className }: Reado
     return (
         <div className={['flex flex-col gap-1', className ?? ''].filter(Boolean).join(' ')}>
             <dt className="flex items-center gap-2 text-label font-medium text-ink-soft">
-                {colorToken ? (
-                    <span
-                        className="h-2 w-2 shrink-0 rounded-round"
-                        style={{ backgroundColor: `var(${colorToken})` }}
-                        aria-hidden="true"
-                    />
-                ) : null}
+                {colorToken ? <Dot color={`var(${colorToken})`} /> : null}
                 {label}
             </dt>
             <dd className="text-figure font-bold leading-tight tracking-tight tabular-nums text-ink">
@@ -127,7 +121,7 @@ function ManualTestControls({
     const busy = running || starting;
     return (
         <div className="flex w-full flex-col gap-2 sm:w-auto sm:items-end">
-            <div className="flex w-full items-center gap-2 sm:w-auto">
+            <div className="lit flex w-full items-center gap-2 sm:w-auto">
                 {options.length > 0 ? (
                     <Select
                         label="Server for manual test"
@@ -139,14 +133,13 @@ function ManualTestControls({
                     />
                 ) : null}
                 <Button tone="primary" disabled={busy} onClick={onStart} className="shrink-0 whitespace-nowrap">
+                    <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true">
+                        <path d="M3.5 1.9v10.2a.6.6 0 0 0 .9.5l8-5.1a.6.6 0 0 0 0-1l-8-5.1a.6.6 0 0 0-.9.5z" />
+                    </svg>
                     {busy ? 'Testing…' : 'Test now'}
                 </Button>
             </div>
-            {error ? (
-                <p role="alert" className="text-caption font-medium text-danger">
-                    {error}
-                </p>
-            ) : null}
+            {error ? <FieldError>{error}</FieldError> : null}
         </div>
     );
 }
@@ -171,7 +164,7 @@ function LatestTestPanel({
     testControls,
 }: Readonly<LatestTestPanelProps>) {
     return (
-        <GlassPanel className="relative overflow-hidden p-4 md:p-5">
+        <GlassPanel className="relative overflow-hidden p-4 md:p-6">
             {running && !reduceMotion ? (
                 <div className="panel-sweep" aria-hidden="true">
                     <span />
@@ -194,13 +187,7 @@ function LatestTestPanel({
                                 </Badge>
                             </>
                         ) : null}
-                        <StatusChip
-                            running={running}
-                            nextTestAt={nextTestAt}
-                            timezone={timezone}
-                            nowMs={nowMs}
-                            reduceMotion={reduceMotion}
-                        />
+                        <StatusChip running={running} nextTestAt={nextTestAt} timezone={timezone} nowMs={nowMs} />
                     </div>
                 </div>
                 {testControls}
@@ -432,7 +419,7 @@ export default function Dashboard({
                     />
 
                     <p className="text-label">
-                        <Link href="/results" className="text-ink-soft underline underline-offset-4 hover:text-ink">
+                        <Link href="/results" className="text-ink-ground underline underline-offset-4 hover:text-ink">
                             See every value in the history
                         </Link>
                     </p>

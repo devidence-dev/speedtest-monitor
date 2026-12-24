@@ -60,7 +60,7 @@ When the device does not ask for less motion and the browser supports the View T
 
 ### Requirement: Move only with purpose
 
-Motion SHALL show what changed. Page sections SHALL rise and fade in turn when a page opens. The navigation and range thumbs SHALL slide. A headline value SHALL count from its old value to its new one when a test ends. Charts SHALL reveal from left to right on their first show and on a change of range.
+Motion SHALL show what changed. Page sections SHALL rise and fade in turn when a page opens. The navigation and range thumbs SHALL slide. A headline value SHALL count from its old value to its new one when a test ends. The lines of a chart SHALL be drawn from left to right, one after another, each with a bright tip, on its first show and on a change of range. The axes and the grid SHALL stay still. A line that the reader turns on SHALL be drawn alone.
 
 #### Scenario: Page opens
 
@@ -70,12 +70,36 @@ Motion SHALL show what changed. Page sections SHALL rise and fade in turn when a
 #### Scenario: Range changed
 
 - **WHEN** the reader selects the week
-- **THEN** both charts reveal from left to right
+- **THEN** the lines of both charts are drawn from left to right, each starting shortly after the one before, over axes that do not move
+
+#### Scenario: Line turned on
+
+- **WHEN** the reader turns on a series or a server
+- **THEN** its lines are drawn from left to right, and the lines already shown do not change
 
 #### Scenario: Test ends while open
 
 - **WHEN** a test ends while the dashboard is open and the download changes from 1,437 to 1,502 Mbps
 - **THEN** the value counts from 1,437 to 1,502 Mbps
+
+### Requirement: Look like glass
+
+Panels, bars, fields, lists that open over the page, and buttons SHALL share one glass look: what is behind them shows through, blurred, and their edge catches light along one diagonal. When the device asks for less transparency or more contrast, they SHALL be opaque.
+
+#### Scenario: List over a panel
+
+- **WHEN** the server list opens over the section below it
+- **THEN** that section shows through it, blurred, and every text of the list keeps a contrast of at least 4.5:1
+
+#### Scenario: Lights behind the glass
+
+- **WHEN** the reader loads a page
+- **THEN** soft lights stand at random places behind the panels, different on each load, and every text keeps a contrast of at least 4.5:1 wherever they fall
+
+#### Scenario: Less transparency
+
+- **WHEN** the device asks for less transparency
+- **THEN** the list, the fields, the buttons, and the panels are opaque, and no lights are shown
 
 ### Requirement: Show a test in progress
 
@@ -118,3 +142,26 @@ When the device asks for less motion, nothing SHALL be animated: not the entranc
 
 - **WHEN** the device asks for less motion and a test runs
 - **THEN** the panel says that a test is running, with no sweep and no pulse
+
+### Requirement: Tell what is chosen from what is pointed at
+
+In every list of options, the chosen one SHALL be marked with a check and the accent color, without a filled background. The one under the pointer or the keyboard SHALL have a filled background. Where the browser cannot style its own list, the list of the system is used.
+
+#### Scenario: Pointer on another option
+
+- **WHEN** a list is open, one option is chosen, and the pointer is on another
+- **THEN** only the option under the pointer is filled, and only the chosen one has the check
+
+### Requirement: Write provider names calmly
+
+A word of a server name that has four or more letters, all of them capitals, SHALL be shown with only its first letter as a capital. Shorter words SHALL stay as they are. The stored name SHALL NOT change, and searches SHALL ignore case.
+
+#### Scenario: Shouted name
+
+- **WHEN** Ookla calls a server `PUNTONET`
+- **THEN** every page shows "Puntonet"
+
+#### Scenario: Acronym and mixed case
+
+- **WHEN** servers are called `CNT EP` and `iPlus`
+- **THEN** they are shown as "CNT EP" and "iPlus"

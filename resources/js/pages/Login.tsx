@@ -1,4 +1,5 @@
 import { Head } from '@inertiajs/react';
+import { ButtonLink } from '../components/ui/ButtonLink';
 import { GlassPanel } from '../components/ui/GlassPanel';
 
 export interface LoginProps {
@@ -16,7 +17,7 @@ export default function Login({ configured, status, autheliaLogoutURL }: Readonl
             <main className="w-full max-w-md">
                 <GlassPanel className="flex flex-col gap-5 p-6 text-center md:p-8">
                     <div className="flex flex-col gap-2">
-                        <h1 className="text-heading font-semibold tracking-tight">Speedtest Monitor</h1>
+                        <h1 className="text-heading font-bold tracking-tight">Speedtest Monitor</h1>
                         <p className="text-label text-ink-soft">
                             Sign in with your Authelia account to view connection history.
                         </p>
@@ -45,12 +46,9 @@ export default function Login({ configured, status, autheliaLogoutURL }: Readonl
                     ) : null}
 
                     {configured ? (
-                        <a
-                            href="/auth/authelia/redirect"
-                            className="glass-control inline-grid min-h-11 w-full place-items-center rounded-round px-4.5 text-label font-semibold hover:bg-glass-control-hover"
-                        >
+                        <ButtonLink external href="/auth/authelia/redirect" className="w-full">
                             Sign in with Authelia
-                        </a>
+                        </ButtonLink>
                     ) : null}
                 </GlassPanel>
             </main>

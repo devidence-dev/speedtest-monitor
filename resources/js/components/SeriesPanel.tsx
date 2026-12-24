@@ -1,8 +1,5 @@
-import { useReducedMotion } from 'motion/react';
-import * as m from 'motion/react-m';
 import { useMemo, useState } from 'react';
 import { buildServerLines, type SeriesDefinition } from '../lib/dashboard';
-import { MOTION_DURATIONS, MOTION_EASE } from '../lib/motion';
 import { loadVisibleSeries, saveVisibleSeries } from '../lib/series';
 import type { ServerSlots } from '../lib/servers';
 import type { ChartPoint } from '../types/result';
@@ -35,7 +32,6 @@ export function SeriesPanel({
     endMs,
     ...chart
 }: Readonly<SeriesPanelProps>) {
-    const reduceMotion = useReducedMotion() ?? false;
     const [visibleKeys, setVisibleKeys] = useState(() =>
         loadVisibleSeries(
             storageKey,
@@ -55,31 +51,21 @@ export function SeriesPanel({
     };
 
     return (
-        <GlassPanel className="p-4 md:p-5">
+        <GlassPanel className="p-4 md:p-6">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                 <h2 className="text-heading font-bold tracking-tight">
                     {title} <span className="text-label font-normal text-ink-soft">{unit}</span>
                 </h2>
                 <SeriesLegend items={definitions} visible={visibleKeys} onToggle={toggle} />
             </div>
-            <m.div
-                key={revealKey}
-                initial={reduceMotion ? false : { clipPath: 'inset(-10px 100% -10px 0px)' }}
-                animate={{ clipPath: 'inset(-10px -10px -10px 0px)' }}
-                transition={
-                    reduceMotion
-                        ? { duration: 0 }
-                        : { duration: MOTION_DURATIONS.chartReveal, ease: MOTION_EASE.reveal }
-                }
-            >
-                <LineChart
-                    {...chart}
-                    lines={lines}
-                    startMs={startMs}
-                    endMs={endMs}
-                    ariaLabel={`${title} over the selected range`}
-                />
-            </m.div>
+            <LineChart
+                {...chart}
+                revealKey={revealKey}
+                lines={lines}
+                startMs={startMs}
+                endMs={endMs}
+                ariaLabel={`${title} over the selected range`}
+            />
         </GlassPanel>
     );
 }

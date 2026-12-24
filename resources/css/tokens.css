@@ -7,116 +7,194 @@
 @property --series-download-1 {
     syntax: "<color>";
     inherits: true;
-    initial-value: #2079dc;
+    initial-value: #1b6fdc;
 }
 @property --series-download-2 {
     syntax: "<color>";
     inherits: true;
-    initial-value: #004b96;
+    initial-value: #2b3796;
 }
 @property --series-download-3 {
     syntax: "<color>";
     inherits: true;
-    initial-value: #73b1fe;
+    initial-value: #56aaec;
 }
 @property --series-upload-1 {
     syntax: "<color>";
     inherits: true;
-    initial-value: #c75000;
+    initial-value: #cd4115;
 }
 @property --series-upload-2 {
     syntax: "<color>";
     inherits: true;
-    initial-value: #813000;
+    initial-value: #7c1a1c;
 }
 @property --series-upload-3 {
     syntax: "<color>";
     inherits: true;
-    initial-value: #ff8952;
+    initial-value: #ea9a3c;
 }
 @property --series-ping-1 {
     syntax: "<color>";
     inherits: true;
-    initial-value: #078f73;
+    initial-value: #00857a;
 }
 @property --series-ping-2 {
     syntax: "<color>";
     inherits: true;
-    initial-value: #015b48;
+    initial-value: #004e54;
 }
 @property --series-ping-3 {
     syntax: "<color>";
     inherits: true;
-    initial-value: #2fc9a4;
+    initial-value: #2dbb9f;
+}
+@property --ink {
+    syntax: "<color>";
+    inherits: true;
+    initial-value: #0f1d2b;
 }
 @property --ink-soft {
     syntax: "<color>";
     inherits: true;
-    initial-value: #475a6a;
+    initial-value: #40566b;
 }
 @property --hairline {
     syntax: "<color>";
     inherits: true;
-    initial-value: #d5dde4;
+    initial-value: #dce6f0;
+}
+@property --rim {
+    syntax: "<color>";
+    inherits: true;
+    initial-value: rgb(255 255 255 / 0.55);
+}
+@property --glass-popover {
+    syntax: "<color>";
+    inherits: true;
+    initial-value: rgb(238 247 255 / 0.8);
 }
 
 :root {
     color-scheme: light dark;
 
     /* Ground: what the glass floats on */
-    --ground: light-dark(#e8f0f7, #060e16);
-    --glow-cyan: light-dark(rgb(22 203 231 / 0.3), rgb(22 203 231 / 0.2));
-    --glow-blue: light-dark(rgb(10 132 255 / 0.26), rgb(10 132 255 / 0.3));
-    --glow-deep: light-dark(rgb(0 91 152 / 0.14), rgb(0 91 152 / 0.26));
+    --ground: light-dark(#d9ecf9, #060e16);
+    /* Dark: three glows. Light: broad bands with soft edges. Each is transparent in the other theme. */
+    --glow-cyan: light-dark(transparent, rgb(22 203 231 / 0.2));
+    --glow-blue: light-dark(transparent, rgb(10 132 255 / 0.3));
+    --glow-deep: light-dark(transparent, rgb(0 91 152 / 0.26));
+    --band-deep: light-dark(rgb(84 182 245 / 0.85), transparent);
+    --band-side: light-dark(rgb(126 203 249 / 0.75), transparent);
+    --band-side-end: light-dark(rgb(126 203 249 / 0.35), transparent);
+    --band-top: light-dark(rgb(140 208 249 / 0.8), transparent);
+    --ground-edge: light-dark(#bfe1f8, #060e16);
+    --ground-image:
+        linear-gradient(24deg, var(--band-deep) 0 19%, transparent 24%),
+        linear-gradient(204deg, transparent 58%, var(--band-side) 63%, var(--band-side-end) 86%, transparent 90%),
+        linear-gradient(156deg, var(--band-top) 0 13%, transparent 17%),
+        radial-gradient(620px 460px at 0 0, var(--glow-cyan), transparent 70%),
+        radial-gradient(680px 520px at 100% 8%, var(--glow-blue), transparent 70%),
+        radial-gradient(760px 520px at 38% 82%, var(--glow-deep), transparent 72%),
+        linear-gradient(200deg, var(--ground), var(--ground-edge));
+
+    /* Scattered lights behind the panels */
+    --light-hue-1: light-dark(rgb(40 185 255), rgb(40 170 255));
+    --light-hue-2: light-dark(rgb(105 160 255), rgb(50 110 255));
+    --light-hue-3: light-dark(rgb(145 145 255), rgb(96 92 255));
 
     /* Ink */
-    --ink: light-dark(#111b24, #f0f6fc);
-    --ink-soft: light-dark(#475a6a, #a5b9c8);
+    --ink: light-dark(#0f1d2b, #f4f6f9);
+    --ink-soft: light-dark(#40566b, #aeb8c4);
+    --ink-ground: light-dark(#1c3145, #cdd7e2);
     --accent: light-dark(#0a5cb5, #64d2ff);
-    --on-accent: light-dark(#ffffff, #04202e);
     --danger: light-dark(#b80012, #ff8a8a);
-    --hairline: light-dark(rgb(11 27 37 / 0.1), rgb(255 255 255 / 0.1));
+    --success: light-dark(#055864, #7af2ff);
+    --status-on: light-dark(#0a8257, #3ddc97);
+    --hairline: light-dark(rgb(25 80 140 / 0.13), rgb(255 255 255 / 0.1));
 
     /*
      * Chart series: hue is the direction, a dashed line is a derived value, and tone 1 to 3 is the
      * server. The tones of a hue stay apart with color blindness. Validate a change before making it.
      */
-    --series-download-1: light-dark(#2079dc, #3d93f8);
-    --series-download-2: light-dark(#004b96, #a8cefd);
-    --series-download-3: light-dark(#73b1fe, #0061be);
-    --series-upload-1: light-dark(#c75000, #e76620);
-    --series-upload-2: light-dark(#813000, #ffb799);
-    --series-upload-3: light-dark(#ff8952, #a34001);
-    --series-ping-1: light-dark(#078f73, #0cab89);
-    --series-ping-2: light-dark(#015b48, #57e7c1);
-    --series-ping-3: light-dark(#2fc9a4, #03755d);
+    --series-download-1: light-dark(#1b6fdc, #3d93f8);
+    --series-download-2: light-dark(#2b3796, #a8cefd);
+    --series-download-3: light-dark(#56aaec, #0061be);
+    --series-upload-1: light-dark(#cd4115, #e76620);
+    --series-upload-2: light-dark(#7c1a1c, #ffb799);
+    --series-upload-3: light-dark(#ea9a3c, #a34001);
+    --series-ping-1: light-dark(#00857a, #0cab89);
+    --series-ping-2: light-dark(#004e54, #57e7c1);
+    --series-ping-3: light-dark(#2dbb9f, #03755d);
 
     /* Glass */
-    --glass-panel: light-dark(rgb(255 255 255 / 0.66), rgb(16 28 40 / 0.62));
-    --glass-bar: light-dark(rgb(250 252 255 / 0.52), rgb(22 38 54 / 0.5));
-    --glass-control: light-dark(rgb(255 255 255 / 0.6), rgb(255 255 255 / 0.08));
-    --glass-control-hover: light-dark(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.15));
-    --glass-thumb: light-dark(rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.18));
-    --glass-well: light-dark(rgb(11 27 37 / 0.06), rgb(0 0 0 / 0.24));
-    --glass-popover: light-dark(#fbfdff, #13222f);
+    --glass-panel: light-dark(rgb(255 255 255 / 0.54), rgb(20 26 35 / 0.62));
+    --glass-bar: light-dark(rgb(255 255 255 / 0.46), rgb(26 33 43 / 0.5));
+    --glass-control: light-dark(rgb(255 255 255 / 0.5), rgb(90 115 150 / 0.07));
+    --glass-control-hover: light-dark(rgb(255 255 255 / 0.78), rgb(90 115 150 / 0.14));
+    --glass-thumb: light-dark(rgb(255 255 255 / 0.92), rgb(70 105 160 / 0.17));
+    --glass-well: light-dark(rgb(30 95 160 / 0.09), rgb(0 0 0 / 0.24));
+    --glass-popover: light-dark(rgb(238 247 255 / 0.8), rgb(20 27 37 / 0.78));
+    --glass-hover: light-dark(rgb(20 100 215 / 0.11), rgb(150 185 235 / 0.13));
     --glass-danger: light-dark(rgb(255 231 229 / 0.86), rgb(255 69 58 / 0.18));
-    --rim: light-dark(rgb(255 255 255 / 0.85), rgb(255 255 255 / 0.14));
-    --rim-top: light-dark(rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.24));
-    --rim-bottom: light-dark(rgb(255 255 255 / 0.4), rgb(255 255 255 / 0.07));
-    --sheen: light-dark(rgb(255 255 255 / 0.45), rgb(255 255 255 / 0.07));
-    --shade: light-dark(rgb(0 60 115 / 0.3), rgb(0 0 0 / 0.7));
-    --blur-panel: 26px;
-    --blur-bar: 14px;
+    --glass-success: light-dark(rgb(10 170 195 / 0.18), rgb(22 203 231 / 0.18));
+    --glass-saturate: 1.9;
 
-    /* Elevation: panels rest on the ground, bars float over content */
+    /* Silver rim: panels, bar, popovers */
+    --rim: light-dark(rgb(255 255 255 / 0.55), rgb(214 224 236 / 0.1));
+    --rim-top: light-dark(rgb(255 255 255 / 0.85), rgb(226 233 242 / 0.38));
+    --rim-bottom: light-dark(rgb(255 255 255 / 0.45), rgb(214 224 236 / 0.15));
+    --gloss: light-dark(rgb(255 255 255 / 0.9), rgb(200 225 255 / 0.12));
+    --silver: light-dark(rgb(255 255 255 / 0.7), rgb(236 241 247 / 0.5));
+
+    /* Control rim: weaker, so controls, thumb, fields, and chips never look white */
+    --ctl-edge: light-dark(rgb(255 255 255 / 0.6), rgb(200 214 232 / 0.06));
+    --ctl-top: light-dark(rgb(255 255 255 / 0.98), rgb(214 226 240 / 0.16));
+    --ctl-bottom: light-dark(rgb(255 255 255 / 0.75), rgb(200 214 232 / 0.05));
+    --ctl-gloss: light-dark(rgb(255 255 255 / 0.9), rgb(200 225 255 / 0.05));
+
+    --edge: light-dark(rgb(11 27 37 / 0.1), rgb(0 0 0 / 0.35));
+    --shine: light-dark(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.09));
+    --sheen: light-dark(rgb(255 255 255 / 0.35), rgb(255 255 255 / 0.07));
+    --shade: light-dark(rgb(25 90 155 / 0.28), rgb(0 0 0 / 0.55));
+    --blur-panel: 26px;
+    --blur-control: 14px;
+
+    /* Primary button (Test now, Save) */
+    --primary: light-dark(rgb(8 78 204 / 0.84), rgb(8 82 216 / 0.76));
+    --primary-hover: light-dark(rgb(6 68 184 / 0.88), rgb(8 74 200 / 0.84));
+    --primary-off: light-dark(rgb(20 100 215 / 0.12), rgb(20 100 225 / 0.16));
+    --primary-ink: #ffffff;
+    --primary-rim: rgb(120 190 255 / 0.6);
+    --primary-glow: rgb(110 185 255 / 0.55);
+    --primary-drop: rgb(20 110 255 / 0.75);
+    --primary-active-rim: rgb(150 205 255 / 0.8);
+    --primary-active-glow: rgb(130 195 255 / 0.7);
+    --primary-off-rim: light-dark(rgb(255 255 255 / 0.6), rgb(110 175 255 / 0.18));
+    --lit-cyan: #38c6ff;
+    --lit-indigo: light-dark(#7f8cff, #4a5cff);
+
+    /* Series and server toggle chip tinting (light theme mixes over soft white) */
+    --toggle-light-base: rgb(255 255 255 / 0.74);
+    --toggle-light-ink-mix: #0b1520;
+
+    /* Elevation: panels rest on the ground, popovers float over content. The primary glow is the approved look of that button. */
     --shadow-panel: 0 14px 32px -18px var(--shade);
-    --shadow-bar: 0 20px 44px -16px var(--shade);
+    --shadow-popover: 0 20px 44px -16px var(--shade);
     --shadow-thumb: 0 4px 12px -5px var(--shade);
+    --shadow-primary: 0 10px 26px -12px var(--primary-drop);
+    --shadow-primary-active: 0 3px 10px -5px var(--primary-drop);
 
     /* Shape: a control, a panel, and fully round */
     --radius-control: 12px;
     --radius-panel: 24px;
     --radius-round: 999px;
+
+    /* Control sizes and the dimmed look of a disabled control */
+    --height-control: 44px;
+    --height-segment: 38px;
+    --height-compact: 36px;
+    --disabled-opacity: 0.5;
 
     /* Type */
     --font-ui: -apple-system, "SF Pro Display", system-ui, "Segoe UI", Roboto, sans-serif;
@@ -128,16 +206,25 @@
 
     /* Layers and motion */
     --layer-bar: 10;
+    --layer-popover: 30;
     --motion-quick: 0.18s ease;
     --motion-slide: 0.38s cubic-bezier(0.25, 0.85, 0.3, 1.08);
 }
 
 :root[data-theme="light"] {
     color-scheme: light;
+    --glass-saturate: 1.12;
 }
 
 :root[data-theme="dark"] {
     color-scheme: dark;
+}
+
+/* light-dark() takes only colors, so this number has a rule per way of choosing the theme. */
+@media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]) {
+        --glass-saturate: 1.12;
+    }
 }
 
 /* People who ask for less transparency or more contrast get solid surfaces. */
@@ -151,10 +238,19 @@
         --glass-well: light-dark(#e6ecf2, #1b2835);
         --glass-popover: light-dark(#ffffff, #101c28);
         --glass-danger: light-dark(#ffe3e1, #45191b);
+        --glass-success: light-dark(#dff7fa, #0f363d);
+        --primary: light-dark(#0a4fcc, #0a52d8);
+        --primary-hover: light-dark(#0844b8, #084ac8);
+        --primary-off: light-dark(#d3e2f5, #14304f);
+        --toggle-light-base: #ffffff;
         --sheen: transparent;
+        --gloss: transparent;
+        --silver: transparent;
+        --ctl-gloss: transparent;
         --rim: light-dark(#8fa1b0, #5b6f7f);
+        --ctl-edge: light-dark(#8fa1b0, #5b6f7f);
         --blur-panel: 0px;
-        --blur-bar: 0px;
+        --blur-control: 0px;
     }
 }
 

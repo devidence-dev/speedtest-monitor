@@ -2,6 +2,7 @@
 @import "./tokens.css";
 /* In a layer, so a utility on the element can still override the recipe. */
 @import "./glass.css" layer(components);
+@import "./layout.css" layer(components);
 
 @source "../js";
 @source not "../../storage";
@@ -15,26 +16,24 @@
     --blur-*: initial;
     --font-*: initial;
 
-    --color-ground: var(--ground);
     --color-ink: var(--ink);
     --color-ink-soft: var(--ink-soft);
+    --color-ink-ground: var(--ink-ground);
     --color-accent: var(--accent);
-    --color-on-accent: var(--on-accent);
     --color-danger: var(--danger);
+    --color-success: var(--success);
     --color-hairline: var(--hairline);
 
-    --color-glass-panel: var(--glass-panel);
-    --color-glass-bar: var(--glass-bar);
     --color-glass-control: var(--glass-control);
     --color-glass-control-hover: var(--glass-control-hover);
-    --color-glass-thumb: var(--glass-thumb);
     --color-glass-well: var(--glass-well);
-    --color-glass-popover: var(--glass-popover);
     --color-glass-danger: var(--glass-danger);
+    --color-glass-success: var(--glass-success);
 
     --color-rim: var(--rim);
-    --color-rim-top: var(--rim-top);
-    --color-rim-bottom: var(--rim-bottom);
+    --color-glass-hover: var(--glass-hover);
+
+    --spacing-control: var(--height-control);
 
     --text-caption: var(--size-caption);
     --text-label: var(--size-label);
@@ -45,15 +44,6 @@
     --radius-control: var(--radius-control);
     --radius-panel: var(--radius-panel);
     --radius-round: var(--radius-round);
-
-    --shadow-panel: var(--shadow-panel);
-    --shadow-bar: var(--shadow-bar);
-    --shadow-thumb: var(--shadow-thumb);
-
-    --blur-panel: var(--blur-panel);
-    --blur-bar: var(--blur-bar);
-
-    --font-ui: var(--font-ui);
 }
 
 @layer base {
@@ -70,11 +60,9 @@
         color: var(--ink);
         font: var(--size-body) / 1.5 var(--font-ui);
         -webkit-font-smoothing: antialiased;
-        background:
-            radial-gradient(620px 460px at 0 0, var(--glow-cyan), transparent 70%),
-            radial-gradient(680px 520px at 100% 8%, var(--glow-blue), transparent 70%),
-            radial-gradient(760px 520px at 38% 82%, var(--glow-deep), transparent 72%), var(--ground);
+        background: var(--ground-image);
         background-attachment: fixed;
+        background-color: var(--ground);
     }
 
     button,

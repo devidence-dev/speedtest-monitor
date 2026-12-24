@@ -13,7 +13,7 @@ The refreshed interface moves: page sections rise in turn, the navigation and ra
 - Import it only from `motion/react` and `motion/react-m`. Load its features with `LazyMotion` and `domAnimation` in strict mode, so the bundle stays small and only the `m` components are used.
 - Wrap the application root once in `MotionConfig reducedMotion="user"`. When the device asks for less motion, nothing is animated.
 - Keep every Motion duration and easing in one TypeScript file, `resources/js/lib/motion.ts`. CSS transitions keep their tokens in `resources/css/tokens.css`.
-- Chart.js keeps `animation: false`. Charts are revealed by a Motion clip-path on a wrapper, not by Chart.js.
+- Chart.js keeps `animation: false`. Neither it nor Motion draws the lines of a chart: a small Chart.js plugin of our own traces them, because only it can go on from the middle when the chart is rebuilt with new data.
 
 ## Alternatives
 

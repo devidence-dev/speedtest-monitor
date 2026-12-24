@@ -6,6 +6,7 @@ import {
     formatDateTime,
     formatLatency,
     formatPercent,
+    formatProviderName,
     formatRetentionConfirmation,
     formatSpeed,
     formatTestCount,
@@ -115,5 +116,16 @@ describe('formatTestCount', () => {
         assert.equal(formatTestCount(1), '1 test');
         assert.equal(formatTestCount(720), '720 tests');
         assert.equal(formatTestCount(1440), '1,440 tests');
+    });
+});
+
+describe('formatProviderName', () => {
+    it('calms words of four or more uppercase letters while preserving shorter words and mixed case', () => {
+        assert.equal(formatProviderName('PUNTONET'), 'Puntonet');
+        assert.equal(formatProviderName('CNT EP'), 'CNT EP');
+        assert.equal(formatProviderName('iPlus'), 'iPlus');
+        assert.equal(formatProviderName('ETAPA EP'), 'Etapa EP');
+        assert.equal(formatProviderName('ÑANDÚ NET'), 'Ñandú NET');
+        assert.equal(formatProviderName(''), '');
     });
 });

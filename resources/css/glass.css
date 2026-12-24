@@ -1,16 +1,56 @@
 /*
  * Glass recipe. Every surface shares it, and a variant only sets variables.
- * Glass inside glass gets no blur of its own: it costs a layer and shows nothing more.
+ * Blur and rim sit on ::before so children (popovers, fields) can blur what lies outside the panel
+ * and the inset rim is never hidden behind ::before.
  */
+:root {
+    --glass-rim:
+        inset 1px 1px 0.5px var(--rim-top), inset -1px -1px 0.5px var(--rim-bottom), inset 0 0 14px -6px var(--gloss);
+    --ctl-rim:
+        inset 1px 1px 0.5px var(--ctl-top), inset -1px -1px 0.5px var(--ctl-bottom),
+        inset 0 0 14px -6px var(--ctl-gloss);
+
+    /* Popovers and the select's picker share these, so they never drift apart. */
+    --popover-fill: linear-gradient(165deg, var(--sheen), transparent 40%), var(--glass-popover);
+    --popover-filter: blur(var(--blur-panel)) saturate(var(--glass-saturate));
+    --popover-shadow: var(--glass-rim), var(--shadow-popover);
+    --popover-scrollbar: color-mix(in srgb, var(--ink-soft) 45%, transparent);
+}
+
+.lights-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+    background-repeat: no-repeat;
+}
+
 .glass {
+    position: relative;
+    isolation: isolate;
     border: 1px solid var(--rim);
+    box-shadow: var(--glass-shadow);
+}
+.glass::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    box-shadow: var(--glass-rim);
     background: linear-gradient(165deg, var(--sheen), transparent 46%), var(--glass-fill);
-    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.7);
-    backdrop-filter: blur(var(--glass-blur)) saturate(1.7);
-    box-shadow:
-        inset 0 1px 0 var(--rim-top),
-        inset 0 -1px 0 var(--rim-bottom),
-        var(--glass-shadow);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+    backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+}
+.glass::after {
+    content: "";
+    position: absolute;
+    inset: 0 12% auto 6%;
+    height: 1px;
+    pointer-events: none;
+    background: linear-gradient(90deg, transparent, var(--silver), transparent);
 }
 .glass-panel {
     --glass-fill: var(--glass-panel);
@@ -20,18 +60,245 @@
 }
 .glass-bar {
     --glass-fill: var(--glass-bar);
-    --glass-blur: var(--blur-bar);
-    --glass-shadow: var(--shadow-bar);
+    --glass-blur: var(--blur-panel);
+    --glass-shadow: var(--shadow-panel);
     border-radius: var(--radius-round);
+    z-index: var(--layer-bar);
 }
 .glass-control {
-    border: 1px solid var(--rim);
+    border: 1px solid var(--ctl-edge);
     background: var(--glass-control);
-    box-shadow: inset 0 1px 0 var(--rim-top);
+    box-shadow:
+        inset 0 0 14px -6px var(--ctl-gloss),
+        var(--shadow-thumb);
     transition:
         background-color var(--motion-quick),
         color var(--motion-quick),
         opacity var(--motion-quick);
+}
+
+.btn-glass {
+    min-height: var(--height-control);
+    padding: 0 18px;
+    font-size: var(--size-label);
+    font-weight: 600;
+    white-space: nowrap;
+    border-radius: var(--radius-round);
+    -webkit-backdrop-filter: blur(var(--blur-control)) saturate(var(--glass-saturate));
+    backdrop-filter: blur(var(--blur-control)) saturate(var(--glass-saturate));
+    transition:
+        background-color var(--motion-quick),
+        box-shadow var(--motion-quick),
+        transform var(--motion-quick),
+        opacity var(--motion-quick);
+}
+.btn-glass:active:not(:disabled) {
+    transform: scale(0.97);
+}
+.btn-plain {
+    border: 1px solid var(--ctl-edge);
+    color: var(--ink);
+    background: radial-gradient(130% 80% at 50% -15%, var(--shine), transparent 70%), var(--glass-control);
+    box-shadow:
+        var(--ctl-rim),
+        inset 0 -2px 3px -1px var(--edge),
+        var(--shadow-panel);
+}
+.btn-plain:hover:not(:disabled, [aria-disabled="true"]) {
+    background: radial-gradient(130% 80% at 50% -15%, var(--shine), transparent 70%), var(--glass-control-hover);
+}
+.btn-plain:active:not(:disabled, [aria-disabled="true"]) {
+    box-shadow:
+        var(--ctl-rim),
+        inset 0 0 14px -2px var(--ctl-gloss),
+        var(--shadow-thumb);
+}
+.btn-plain:disabled,
+.btn-plain[aria-disabled="true"] {
+    cursor: not-allowed;
+    background: var(--glass-control);
+    color: var(--ink-soft);
+    box-shadow: inset 0 0 14px -6px var(--ctl-gloss);
+    opacity: var(--disabled-opacity);
+}
+
+.btn-primary {
+    border: 0;
+    padding: 0 24px;
+    color: var(--primary-ink);
+    background: var(--primary);
+    box-shadow:
+        inset 0 0 0 1px var(--primary-rim),
+        inset 0 0 9px 1px var(--primary-glow),
+        var(--shadow-primary);
+}
+.btn-primary:hover:not(:disabled) {
+    background: var(--primary-hover);
+}
+.btn-primary:active:not(:disabled) {
+    box-shadow:
+        inset 0 0 0 1px var(--primary-active-rim),
+        inset 0 0 18px 2px var(--primary-active-glow),
+        var(--shadow-primary-active);
+}
+.btn-primary:disabled {
+    cursor: not-allowed;
+    background: var(--primary-off);
+    color: var(--ink-soft);
+    box-shadow: inset 0 0 0 1px var(--primary-off-rim);
+    opacity: 1;
+}
+
+.btn-danger {
+    border: 1px solid var(--danger);
+    background: var(--glass-danger);
+    color: var(--danger);
+}
+.btn-danger:hover:not(:disabled) {
+    opacity: 0.9;
+}
+.btn-danger:disabled {
+    cursor: not-allowed;
+    opacity: var(--disabled-opacity);
+}
+
+.lit {
+    position: relative;
+    isolation: isolate;
+}
+.lit::before,
+.lit::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    border-radius: var(--radius-round);
+    pointer-events: none;
+}
+.lit::before {
+    right: 6px;
+    top: -10px;
+    width: 86px;
+    height: 46px;
+    background: var(--lit-cyan);
+    filter: blur(16px);
+    opacity: 0.5;
+}
+.lit::after {
+    right: 96px;
+    bottom: -12px;
+    width: 130px;
+    height: 40px;
+    background: var(--lit-indigo);
+    filter: blur(20px);
+    opacity: 0.38;
+}
+
+.glass-field {
+    border: 1px solid var(--ctl-edge);
+    background: linear-gradient(165deg, var(--sheen), transparent 60%), var(--glass-control);
+    -webkit-backdrop-filter: blur(var(--blur-control)) saturate(var(--glass-saturate));
+    backdrop-filter: blur(var(--blur-control)) saturate(var(--glass-saturate));
+    box-shadow: var(--ctl-rim), var(--shadow-thumb);
+    transition:
+        background-color var(--motion-quick),
+        border-color var(--motion-quick),
+        opacity var(--motion-quick);
+}
+.glass-field:hover:not(:disabled) {
+    background-color: var(--glass-control-hover);
+}
+.glass-field:focus,
+.glass-field:focus-visible {
+    border-color: var(--accent);
+}
+.glass-field:disabled {
+    cursor: not-allowed;
+    opacity: var(--disabled-opacity);
+}
+.glass-field::-webkit-search-cancel-button {
+    cursor: pointer;
+    opacity: 0.7;
+    transition: opacity var(--motion-quick);
+}
+.glass-field::-webkit-search-cancel-button:hover {
+    opacity: 1;
+}
+
+.glass-popover {
+    z-index: var(--layer-popover);
+    border: 1px solid var(--rim);
+    background: var(--popover-fill);
+    -webkit-backdrop-filter: var(--popover-filter);
+    backdrop-filter: var(--popover-filter);
+    box-shadow: var(--popover-shadow);
+}
+
+.popover-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: var(--popover-scrollbar) transparent;
+}
+
+.popover-option-active {
+    background: var(--glass-hover);
+}
+
+.select-control {
+    appearance: none;
+    cursor: pointer;
+}
+.select-control:disabled {
+    cursor: not-allowed;
+}
+
+@supports (appearance: base-select) {
+    .select-control,
+    .select-control::picker(select) {
+        appearance: base-select;
+    }
+    .select-control {
+        display: inline-flex;
+        align-items: center;
+    }
+    .select-control::picker-icon {
+        display: none;
+    }
+    .select-control::picker(select) {
+        margin-top: 8px;
+        max-height: 20rem;
+        overflow-y: auto;
+        padding: 6px;
+        border: 1px solid var(--rim);
+        border-radius: var(--radius-panel);
+        color: var(--ink);
+        background: var(--popover-fill);
+        -webkit-backdrop-filter: var(--popover-filter);
+        backdrop-filter: var(--popover-filter);
+        box-shadow: var(--popover-shadow);
+        scrollbar-width: thin;
+        scrollbar-color: var(--popover-scrollbar) transparent;
+    }
+    .select-control option {
+        min-height: var(--height-segment);
+        padding: 0 12px;
+        border-radius: var(--radius-control);
+        background: none;
+        font-size: var(--size-label);
+        font-weight: 500;
+        color: var(--ink);
+        transition: background-color var(--motion-quick);
+    }
+    .select-control option:checked {
+        color: var(--accent);
+        font-weight: 650;
+    }
+    .select-control option::checkmark {
+        color: var(--accent);
+    }
+    .select-control option:hover,
+    .select-control option:focus-visible {
+        background: var(--glass-hover);
+        outline: none;
+    }
 }
 
 .glass-panel-danger {
@@ -52,24 +319,32 @@
     z-index: -1;
     inset: 3px auto 3px 3px;
     width: calc((100% - 6px) / var(--count));
-    border: 1px solid var(--rim);
+    border: 1px solid var(--ctl-edge);
     border-radius: inherit;
     background: var(--glass-thumb);
-    box-shadow:
-        inset 0 1px 0 var(--rim-top),
-        var(--shadow-thumb);
+    box-shadow: var(--ctl-rim), var(--shadow-thumb);
     transform: translateX(calc(100% * var(--index)));
     transition: transform var(--motion-slide);
 }
 .segmented[data-has-current="false"]::before {
     opacity: 0;
 }
+.segmented-bare {
+    border-color: transparent;
+    background: none;
+    box-shadow: none;
+}
+.segmented-bare::before {
+    border-color: transparent;
+}
 .segmented a,
 .segmented button {
-    display: grid;
-    place-items: center;
-    min-height: 38px;
-    padding: 0 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: var(--height-segment);
+    padding: 0 8px;
     border-radius: inherit;
     font-size: var(--size-label);
     font-weight: 600;
@@ -80,13 +355,15 @@
 @media (min-width: 48rem) {
     .segmented a,
     .segmented button {
-        padding: 0 16px;
+        gap: 8px;
+        padding: 0 18px;
     }
 }
 .segmented-icons button {
-    width: 36px;
-    min-height: 36px;
+    width: var(--height-compact);
+    min-height: var(--height-compact);
     padding: 0;
+    gap: 0;
 }
 .segmented a[aria-current],
 .segmented a:hover,
@@ -99,47 +376,87 @@
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    min-height: 36px;
+    min-height: var(--height-segment);
     padding: 0 14px;
+    border: 1px solid transparent;
     border-radius: var(--radius-round);
     font-size: var(--size-label);
     font-weight: 600;
+    color: var(--ink-soft);
+    transition:
+        background-color var(--motion-quick),
+        color var(--motion-quick),
+        opacity var(--motion-quick);
+}
+.toggle-chip-legend {
+    min-height: var(--height-compact);
+    padding: 0 11px;
+    font-weight: 500;
+}
+.toggle-chip svg {
+    opacity: 0.5;
+    filter: grayscale(1);
+    transition:
+        opacity var(--motion-quick),
+        filter var(--motion-quick);
+}
+.segmented-bare a svg {
+    opacity: 0.75;
+    flex: none;
+}
+.toggle-chip[aria-pressed="true"] {
+    --chip: var(--chip-color, var(--accent));
+    color: light-dark(color-mix(in oklab, var(--chip) 74%, var(--toggle-light-ink-mix)), var(--ink));
+    background: light-dark(
+        color-mix(in srgb, var(--chip) 13%, var(--toggle-light-base)),
+        color-mix(in srgb, var(--chip) 20%, transparent)
+    );
+    border-color: light-dark(transparent, color-mix(in srgb, var(--chip) 46%, transparent));
+    box-shadow: inset 1px 1px 0.5px light-dark(transparent, color-mix(in srgb, var(--chip) 40%, transparent));
+}
+.toggle-chip[aria-pressed="true"] svg {
+    opacity: 1;
+    filter: none;
+}
+.segmented-bare a[aria-current="page"] svg {
+    opacity: 1;
+}
+.toggle-chip-legend[aria-pressed="false"] {
+    border-color: light-dark(transparent, var(--hairline));
 }
 .toggle-chip:not(:disabled):hover {
     background: var(--glass-control-hover);
 }
+.toggle-chip[aria-pressed="true"]:not(:disabled):hover {
+    background: light-dark(
+        color-mix(in srgb, var(--chip) 20%, var(--toggle-light-base)),
+        color-mix(in srgb, var(--chip) 26%, transparent)
+    );
+}
 .toggle-chip:disabled {
-    opacity: 0.45;
     cursor: not-allowed;
-}
-.toggle-chip[aria-pressed="false"] {
-    background: transparent;
-    color: var(--ink-soft);
-    font-weight: 500;
-    box-shadow: none;
-}
-.toggle-chip[aria-pressed="false"] svg {
-    opacity: 0.4;
+    opacity: var(--disabled-opacity);
 }
 
-.page-shell {
-    max-width: 1160px;
-    margin: 0 auto;
-}
-
-.chart-plot {
-    position: relative;
-    height: 270px;
-}
-
-.status-dot {
+/* A dot is a status light. Its color comes from --dot-color, and the accent when unset. */
+.dot {
     width: 8px;
     height: 8px;
     flex: none;
     border-radius: var(--radius-round);
-    background: var(--accent);
+    background: var(--dot-color, var(--accent));
+    transition:
+        background-color var(--motion-quick),
+        box-shadow var(--motion-quick);
 }
-.status-dot-live {
+.dot-halo {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--dot-color, var(--accent)) 22%, transparent);
+}
+.dot-off {
+    background: transparent;
+    box-shadow: inset 0 0 0 1.5px var(--ink-soft);
+}
+.dot-live {
     animation: pulse-dot 1.2s ease-in-out infinite;
 }
 
@@ -177,21 +494,20 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .status-dot-live,
+    .btn-glass:active:not(:disabled) {
+        transform: none;
+    }
+    .dot-live,
     .panel-sweep > span {
         animation: none;
     }
 }
 
-.settings-section {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 14px;
-    align-items: start;
-}
-@media (min-width: 48rem) {
-    .settings-section {
-        grid-template-columns: 260px minmax(0, 1fr);
-        gap: 28px;
+/* Solid surfaces for less transparency and more contrast: no lights behind the content. */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+    .lights-layer,
+    .lit::before,
+    .lit::after {
+        display: none;
     }
 }

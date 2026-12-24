@@ -8,8 +8,8 @@ import {
     presetForExpression,
     SCHEDULE_SELECT_OPTIONS,
 } from '../lib/schedule';
+import { SettingsSection } from './SettingsSection';
 import { Button } from './ui/Button';
-import { GlassPanel } from './ui/GlassPanel';
 import { Select } from './ui/Select';
 import { TextField } from './ui/TextField';
 
@@ -87,81 +87,77 @@ export function ScheduleSettingsPanel({ schedule }: Readonly<ScheduleSettingsPan
     }
 
     return (
-        <section className="settings-section border-t border-hairline pt-5" aria-labelledby="settings-schedule-heading">
-            <header className="flex flex-col gap-1.5 md:pt-4">
-                <h2 id="settings-schedule-heading" className="text-heading font-bold tracking-tight text-ink">
-                    Schedule
-                </h2>
-                <p className="text-label text-ink-soft">When automatic tests run, and in which time zone.</p>
-            </header>
+        <SettingsSection
+            id="settings-schedule-heading"
+            title="Schedule"
+            description="When automatic tests run, and in which time zone."
+            className="border-t border-hairline pt-5"
+        >
+            <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                    <Select
+                        label="Frequency"
+                        showLabel
+                        value={preset}
+                        options={SCHEDULE_SELECT_OPTIONS}
+                        error={preset !== CUSTOM_SCHEDULE ? errors.expression : undefined}
+                        onChange={handlePresetChange}
+                    />
+                    <Select
+                        label="Time zone"
+                        showLabel
+                        value={timezone}
+                        options={timeZoneOptions}
+                        error={errors.timezone}
+                        onChange={(value) => {
+                            setSaved(false);
+                            setErrors((current) => ({ ...current, timezone: undefined }));
+                            setTimezone(value);
+                        }}
+                    />
+                </div>
 
-            <GlassPanel className="p-4 md:p-5">
-                <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-                    <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                        <Select
-                            label="Frequency"
-                            showLabel
-                            value={preset}
-                            options={SCHEDULE_SELECT_OPTIONS}
-                            error={preset !== CUSTOM_SCHEDULE ? errors.expression : undefined}
-                            onChange={handlePresetChange}
-                        />
-                        <Select
-                            label="Time zone"
-                            showLabel
-                            value={timezone}
-                            options={timeZoneOptions}
-                            error={errors.timezone}
-                            onChange={(value) => {
-                                setSaved(false);
-                                setErrors((current) => ({ ...current, timezone: undefined }));
-                                setTimezone(value);
-                            }}
-                        />
+                {preset === CUSTOM_SCHEDULE ? (
+                    <TextField
+                        label="Cron expression"
+                        value={customExpression}
+                        placeholder="0 * * * *"
+                        hint="Five fields: minute, hour, day, month, weekday."
+                        error={errors.expression}
+                        onChange={(event) => {
+                            setSaved(false);
+                            setErrors((current) => ({ ...current, expression: undefined }));
+                            setCustomExpression(event.target.value);
+                        }}
+                    />
+                ) : null}
+
+                <dl className="grid grid-cols-1 gap-4 rounded-control bg-glass-well p-3.5 md:grid-cols-4">
+                    <div className="md:col-span-2">
+                        <dt className="text-caption text-ink-soft">Next tests ({schedule.timezone})</dt>
+                        <dd className="text-label font-semibold text-ink">{nextTestsText}</dd>
                     </div>
-
-                    {preset === CUSTOM_SCHEDULE ? (
-                        <TextField
-                            label="Cron expression"
-                            value={customExpression}
-                            placeholder="0 * * * *"
-                            hint="Five fields: minute, hour, day, month, weekday."
-                            error={errors.expression}
-                            onChange={(event) => {
-                                setSaved(false);
-                                setErrors((current) => ({ ...current, expression: undefined }));
-                                setCustomExpression(event.target.value);
-                            }}
-                        />
-                    ) : null}
-
-                    <dl className="grid grid-cols-1 gap-4 rounded-control bg-glass-well p-3.5 md:grid-cols-4">
-                        <div className="md:col-span-2">
-                            <dt className="text-caption text-ink-soft">Next tests ({schedule.timezone})</dt>
-                            <dd className="text-label font-semibold text-ink">{nextTestsText}</dd>
-                        </div>
-                        <div>
-                            <dt className="text-caption text-ink-soft">In 30 days</dt>
-                            <dd className="text-label font-semibold tabular-nums text-ink">
-                                {formatTestCount(schedule.tests_per_month)}
-                            </dd>
-                        </div>
-                        <div>
-                            <dt className="text-caption text-ink-soft">Traffic</dt>
-                            <dd className="text-label font-semibold tabular-nums text-ink">
-                                {schedule.bytes_per_month !== null ? formatBytes(schedule.bytes_per_month) : '—'}
-                            </dd>
-                        </div>
-                    </dl>
-
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                        <output className="block text-label text-ink-soft">{noteText}</output>
-                        <Button type="submit" tone="primary" disabled={processing || !isDirty}>
-                            {processing ? 'Saving…' : 'Save schedule'}
-                        </Button>
+                    <div>
+                        <dt className="text-caption text-ink-soft">In 30 days</dt>
+                        <dd className="text-label font-semibold tabular-nums text-ink">
+                            {formatTestCount(schedule.tests_per_month)}
+                        </dd>
                     </div>
-                </form>
-            </GlassPanel>
-        </section>
+                    <div>
+                        <dt className="text-caption text-ink-soft">Traffic</dt>
+                        <dd className="text-label font-semibold tabular-nums text-ink">
+                            {schedule.bytes_per_month !== null ? formatBytes(schedule.bytes_per_month) : '—'}
+                        </dd>
+                    </div>
+                </dl>
+
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                    <output className="block text-label text-ink-soft">{noteText}</output>
+                    <Button type="submit" tone="primary" disabled={processing || !isDirty}>
+                        {processing ? 'Saving…' : 'Save schedule'}
+                    </Button>
+                </div>
+            </form>
+        </SettingsSection>
     );
 }

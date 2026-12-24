@@ -45,6 +45,18 @@
 - [x] 3.10 Build the server combobox: the field, the selected list, the panel with "Already in your history" and "Near you", arrow keys, Enter, Escape, the visible active option, and the 300 ms search. Verify with `npm run types:check`, Biome, and in review task 4.2 with the keyboard and a slow Ookla list.
 - [x] 3.11 Write the test first in `resources/js/lib/schedule.test.ts` for "changed": a value that returns to the saved one is unchanged. Then make Save enabled only when changed, and make the schedule summary a compact strip and the policy two buttons. Verify that `npm test` passes and that the retention confirmation feature tests still pass.
 
+### 3.4 Glass after the owner's review
+
+- [x] 3.12 Bring the tokens and the glass recipe to the approved values: blur on a pseudo-element, a silver rim for panels, a weaker one for controls, translucent popovers with a scroll area inside, and glass fields. Verify with contrast tests in `tokens.test.ts` that composite the translucent colors, and with `scripts/check-tokens.sh`.
+- [x] 3.13 Light theme: the blue bands and the light series palette with its third tone. Verify in review task 4.2.
+- [x] 3.14 Write the test first for the scattered lights (one per cell at most, inside the page, within the limits of size and strength). Then add the layer behind the content. Verify that `npm test` passes and that less transparency shows none.
+- [x] 3.15 Write the test first for the progress of a line (first show, stagger, averages last, new key, new range, refresh in the middle). Then trace the lines with a tip. Verify that `npm test` passes.
+- [x] 3.16 Buttons: "Test now" and Save as tinted glass, series and server buttons in the color of their line, one green for the server dots, and no color when off. Verify in review task 4.2.
+- [x] 3.17 Navigation without a container and with icons. Verify with `npm run types:check` and in review task 4.2.
+- [x] 3.18 Lists: the chosen option and the pointed one look different, in the native lists that can be styled and in the server list. Verify in review task 4.2.
+- [x] 3.19 Write the test first for the names of providers. Then use the function wherever a server name is shown. Verify that `npm test` passes.
+- [x] 3.20 History table: a turquoise badge for completed tests, a header strip, softer units and cities, and a highlighted row. Verify with the results feature tests and in review task 4.2.
+
 ## 4. Validation
 
 - [x] 4.1 Run `scripts/validate.sh` and `openspec validate refresh-interface --strict`. Fix every finding at its cause. Verify that both pass and record their output. (Note: `betterleaks` failed in Docker only because this is a git worktree whose `.git` file points outside the mounted directory; all other checks, Biome, `gocognit`, `govulncheck`, race tests, 90.3% coverage, 95 JS tests, TypeScript, tokens, and build passed.)

@@ -1,6 +1,7 @@
 import { useReducedMotion } from 'motion/react';
-import { type CSSProperties, useState } from 'react';
+import { useState } from 'react';
 import { readStoredTheme, setTheme, type Theme } from '../../lib/theme';
+import { SegmentedControl } from './SegmentedControl';
 
 const OPTIONS: readonly { value: Theme; label: string }[] = [
     { value: 'auto', label: 'Auto' },
@@ -68,27 +69,18 @@ export function ThemeSwitch({ className }: Readonly<{ className?: string }>) {
         setTheme(next, { reduceMotion });
     };
 
-    const activeIndex = OPTIONS.findIndex((option) => option.value === selected);
-    const style = {
-        '--count': OPTIONS.length,
-        '--index': Math.max(0, activeIndex),
-    } as CSSProperties;
-    const classes = ['segmented segmented-icons glass-control', className ?? ''].filter(Boolean).join(' ');
-
     return (
-        <fieldset className={classes} style={style} aria-label="Theme" data-has-current={activeIndex >= 0}>
-            {OPTIONS.map((option) => (
-                <button
-                    key={option.value}
-                    type="button"
-                    aria-label={option.label}
-                    aria-pressed={selected === option.value}
-                    title={option.label}
-                    onClick={() => handleSelect(option.value)}
-                >
-                    <ThemeIcon theme={option.value} />
-                </button>
-            ))}
-        </fieldset>
+        <SegmentedControl
+            label="Theme"
+            iconOnly
+            className={className}
+            items={OPTIONS.map((option) => ({
+                value: option.value,
+                label: option.label,
+                current: selected === option.value,
+                icon: <ThemeIcon theme={option.value} />,
+            }))}
+            onSelect={handleSelect}
+        />
     );
 }

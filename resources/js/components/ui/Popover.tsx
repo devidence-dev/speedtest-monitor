@@ -1,7 +1,7 @@
 import { AnimatePresence, useReducedMotion } from 'motion/react';
 import * as m from 'motion/react-m';
 import { type ReactNode, type RefObject, useEffect, useRef } from 'react';
-import { MOTION_DURATIONS, MOTION_EASE } from '../../lib/motion';
+import { MOTION_DURATIONS, MOTION_EASE, presenceMotion } from '../../lib/motion';
 
 export interface PopoverProps {
     open: boolean;
@@ -51,10 +51,7 @@ export function Popover({ open, onClose, triggerRef, label, className, children 
         };
     }, [open, onClose, triggerRef]);
 
-    const classes = [
-        'absolute top-full right-0 z-30 mt-2 origin-top-right rounded-panel border border-rim bg-glass-popover p-3 shadow-bar',
-        className ?? '',
-    ]
+    const classes = ['glass-popover absolute top-full right-0 mt-2 origin-top-right rounded-panel p-3', className ?? '']
         .filter(Boolean)
         .join(' ');
 
@@ -66,16 +63,12 @@ export function Popover({ open, onClose, triggerRef, label, className, children 
                     role="dialog"
                     aria-label={label}
                     className={classes}
-                    initial={reduceMotion ? false : { opacity: 0, y: -4, scale: 0.97 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={
-                        reduceMotion ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, y: -4, scale: 0.97 }
-                    }
-                    transition={
-                        reduceMotion
-                            ? { duration: 0 }
-                            : { duration: MOTION_DURATIONS.popover, ease: MOTION_EASE.popover }
-                    }
+                    {...presenceMotion(reduceMotion, {
+                        enter: { y: -4, scale: 0.97 },
+                        leave: { y: -4, scale: 0.97 },
+                        duration: MOTION_DURATIONS.popover,
+                        ease: MOTION_EASE.popover,
+                    })}
                 >
                     {children}
                 </m.div>
