@@ -44,13 +44,21 @@
     -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
     backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
 }
-.glass::after {
+.glass::after,
+.account-popover::after,
+.chart-tooltip::after {
     content: "";
     position: absolute;
-    inset: 0 12% auto 6%;
     height: 1px;
     pointer-events: none;
     background: linear-gradient(90deg, transparent, var(--silver), transparent);
+}
+.glass::after {
+    inset: 0 12% auto 6%;
+}
+.account-popover::after,
+.chart-tooltip::after {
+    inset: 0 14% auto 8%;
 }
 .glass-panel {
     --glass-fill: var(--glass-panel);
@@ -147,6 +155,29 @@
     color: var(--ink-soft);
     box-shadow: inset 0 0 0 1px var(--primary-off-rim);
     opacity: 1;
+}
+
+.btn-contrast {
+    border: 0;
+    color: var(--contrast-ink);
+    background: var(--contrast);
+    box-shadow:
+        inset 0 0 0 1px var(--contrast-rim),
+        inset 0 0 9px 1px var(--contrast-glow),
+        var(--shadow-contrast);
+}
+.btn-contrast:hover:not(:disabled) {
+    background: var(--contrast-hover);
+}
+.btn-contrast:active:not(:disabled) {
+    box-shadow:
+        inset 0 0 0 1px var(--contrast-active-rim),
+        inset 0 0 18px 2px var(--contrast-active-glow),
+        var(--shadow-contrast-active);
+}
+.btn-contrast:disabled {
+    cursor: not-allowed;
+    opacity: var(--disabled-opacity);
 }
 
 .btn-danger-quiet {
@@ -263,6 +294,91 @@
 
 .popover-option-active {
     background: var(--glass-hover);
+}
+
+.account-popover {
+    width: 18rem;
+    background: radial-gradient(210px 130px at 44px 36px, var(--account-glow), transparent 72%), var(--popover-fill);
+}
+.account-avatar {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 48px;
+    height: 48px;
+    border-radius: var(--radius-round);
+    font-size: var(--size-heading);
+    font-weight: 650;
+    color: var(--primary-ink);
+    background: var(--primary);
+    box-shadow:
+        inset 0 0 0 1px var(--primary-rim),
+        inset 0 0 9px 1px var(--primary-glow),
+        var(--shadow-primary);
+}
+
+.chart-tooltip {
+    position: absolute;
+    top: 50%;
+    width: max-content;
+    max-width: 100%;
+    border-radius: var(--radius-panel);
+    transform: translateY(-50%);
+    pointer-events: none;
+    transition: left var(--motion-quick);
+}
+/* Too narrow to sit beside the crosshair: the box goes to the top of the chart. */
+/* Too narrow to stand beside the crosshair: above the plot, so it never covers the lines. */
+.chart-tooltip-top {
+    top: 0;
+    transform: translateY(-100%);
+}
+.chart-tooltip-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 11px 16px 9px;
+    border-bottom: 1px solid var(--hairline);
+    font-size: var(--size-label);
+    white-space: nowrap;
+}
+.chart-tooltip-group + .chart-tooltip-group {
+    border-top: 1px solid var(--hairline);
+}
+.chart-tooltip-group-name {
+    padding: 8px 16px 0;
+    font-size: var(--size-caption);
+    font-weight: 600;
+    color: var(--ink-soft);
+}
+/* The overflow cuts the divider of the first column of each row, also when columns wrap. */
+.chart-tooltip-cols {
+    display: flex;
+    flex-wrap: wrap;
+    row-gap: 10px;
+    overflow: hidden;
+    padding: 12px 0 13px;
+}
+.chart-tooltip-col {
+    margin-left: -1px;
+    padding: 0 18px;
+    border-left: 1px solid var(--hairline);
+    white-space: nowrap;
+}
+.chart-tooltip-value {
+    font-size: var(--size-heading);
+    line-height: 1.35;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+}
+.chart-crosshair {
+    position: absolute;
+    width: 1px;
+    pointer-events: none;
+    background: linear-gradient(transparent, color-mix(in srgb, var(--accent) 75%, transparent) 18% 82%, transparent);
+    transition: left var(--motion-quick);
 }
 
 .select-control {

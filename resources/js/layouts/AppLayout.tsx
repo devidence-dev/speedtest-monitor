@@ -1,6 +1,5 @@
 import { Form, usePage } from '@inertiajs/react';
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
-import { Badge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
 import { GlassBar } from '../components/ui/GlassBar';
 import { Popover } from '../components/ui/Popover';
@@ -71,6 +70,42 @@ function SettingsIcon() {
     );
 }
 
+function ShieldIcon() {
+    return (
+        <svg
+            width="13"
+            height="13"
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.6"
+            strokeLinejoin="round"
+            strokeLinecap="round"
+            aria-hidden="true"
+        >
+            <path d="M8 1.8l5 1.9v3.8c0 3.1-2.1 5.5-5 6.7-2.9-1.2-5-3.6-5-6.7V3.7zM5.9 7.9l1.5 1.5 2.8-2.9" />
+        </svg>
+    );
+}
+
+function SignOutIcon() {
+    return (
+        <svg
+            width="16"
+            height="16"
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+        >
+            <path d="M6.2 2.5H4A1.5 1.5 0 0 0 2.5 4v8A1.5 1.5 0 0 0 4 13.5h2.2M10.3 11l3-3-3-3M13 8H6.3" />
+        </svg>
+    );
+}
+
 function AccountMenu({ user, component }: Readonly<{ user: AuthUser; component: string }>) {
     const [open, setOpen] = useState(false);
     const triggerRef = useRef<HTMLButtonElement | null>(null);
@@ -95,16 +130,27 @@ function AccountMenu({ user, component }: Readonly<{ user: AuthUser; component: 
             >
                 {initial}
             </button>
-            <Popover open={open} onClose={close} triggerRef={triggerRef} label="Account" className="w-56">
-                <div className="flex flex-col gap-3">
-                    <div className="flex items-center justify-between gap-2">
-                        <span className="truncate text-label font-semibold text-ink" title={user.username}>
+            <Popover open={open} onClose={close} triggerRef={triggerRef} label="Account" className="account-popover">
+                <div className="flex items-center gap-3 px-1 pt-1 pb-3.5">
+                    <span className="account-avatar" aria-hidden="true">
+                        {initial}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                        <strong className="block truncate text-label font-semibold text-ink" title={user.username}>
                             {user.username}
-                        </span>
-                        {user.role === 'admin' ? <Badge tone="well">Admin</Badge> : null}
+                        </strong>
+                        {user.role === 'admin' ? (
+                            <span className="mt-0.5 inline-flex items-center gap-1.5 text-caption font-semibold text-accent">
+                                <ShieldIcon />
+                                Admin
+                            </span>
+                        ) : null}
                     </div>
+                </div>
+                <div className="border-t border-hairline pt-3">
                     <Form action="/logout" method="post">
-                        <Button type="submit" className="w-full">
+                        <Button type="submit" tone="contrast" className="w-full">
+                            <SignOutIcon />
                             Sign out
                         </Button>
                     </Form>

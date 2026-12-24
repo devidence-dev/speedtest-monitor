@@ -43,9 +43,11 @@ export default function Login({ configured, status, autheliaLogoutURL }: Readonl
                     ) : null}
 
                     {configured ? (
-                        <ButtonLink external href="/auth/authelia/redirect" className="w-full">
-                            Sign in with Authelia
-                        </ButtonLink>
+                        <div className="lit w-full">
+                            <ButtonLink external tone="primary" href="/auth/authelia/redirect" className="w-full">
+                                Sign in with Authelia
+                            </ButtonLink>
+                        </div>
                     ) : null}
                 </GlassPanel>
             </main>

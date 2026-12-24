@@ -182,11 +182,22 @@
     --danger-glow: light-dark(rgb(255 96 116 / 0.6), rgb(255 84 140 / 0.6));
     --danger-drop: light-dark(rgb(214 0 40 / 0.7), rgb(255 30 90 / 0.8));
 
+    /* Contrast button (Sign out): primary in light, white with dark ink in dark */
+    --contrast: light-dark(var(--primary), rgb(244 248 252 / 0.96));
+    --contrast-hover: light-dark(var(--primary-hover), #ffffff);
+    --contrast-ink: light-dark(var(--primary-ink), #0f1d2b);
+    --contrast-rim: light-dark(var(--primary-rim), rgb(255 255 255 / 0.9));
+    --contrast-glow: light-dark(var(--primary-glow), rgb(255 255 255 / 0.35));
+    --contrast-drop: light-dark(var(--primary-drop), var(--shade));
+    --contrast-active-rim: light-dark(var(--primary-active-rim), #ffffff);
+    --contrast-active-glow: light-dark(var(--primary-active-glow), rgb(255 255 255 / 0.55));
+    --account-glow: light-dark(rgb(40 150 255 / 0.12), rgb(30 130 255 / 0.24));
+
     /* Series and server toggle chip tinting (light theme mixes over soft white) */
     --toggle-light-base: rgb(255 255 255 / 0.74);
     --toggle-light-ink-mix: #0b1520;
 
-    /* Elevation: panels rest on the ground, popovers float over content. The primary and danger glows are the approved look of those buttons. */
+    /* Elevation: panels rest on the ground, popovers float over content. The primary, danger, and contrast glows are the approved look of those buttons. */
     --shadow-panel: 0 14px 32px -18px var(--shade);
     --shadow-popover: 0 20px 44px -16px var(--shade);
     --shadow-thumb: 0 4px 12px -5px var(--shade);
@@ -194,6 +205,8 @@
     --shadow-primary-active: 0 3px 10px -5px var(--primary-drop);
     --shadow-danger: 0 10px 24px -12px var(--danger-drop);
     --shadow-danger-active: 0 3px 10px -5px var(--danger-drop);
+    --shadow-contrast: 0 10px 24px -14px var(--contrast-drop);
+    --shadow-contrast-active: 0 3px 10px -5px var(--contrast-drop);
 
     /* Shape: a control, a panel, and fully round */
     --radius-control: 12px;
@@ -254,6 +267,9 @@
         --primary: light-dark(#0a4fcc, #0a52d8);
         --primary-hover: light-dark(#0844b8, #084ac8);
         --primary-off: light-dark(#d3e2f5, #14304f);
+        --contrast: light-dark(var(--primary), #ffffff);
+        --contrast-hover: light-dark(var(--primary-hover), #e9f0f8);
+        --account-glow: transparent;
         --toggle-light-base: #ffffff;
         --sheen: transparent;
         --gloss: transparent;

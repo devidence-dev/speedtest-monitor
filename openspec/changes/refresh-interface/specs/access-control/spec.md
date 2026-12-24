@@ -4,12 +4,17 @@
 
 ### Requirement: Show who is signed in
 
-Every page except the login and error pages SHALL show a button with the first letter of the username. Pressing it SHALL open a panel with the username, the word "Admin" for administrators, and a button to sign out. The panel SHALL close with Escape, with a click outside it, and when the page changes. Escape SHALL return the focus to the button. The button SHALL be one press away on a phone.
+Every page except the login and error pages SHALL show a button with the first letter of the username. Pressing it SHALL open a panel with the username, the word "Admin" for administrators, and a button to sign out. The username SHALL have its own line, and "Admin" SHALL stand below it. The panel SHALL close with Escape, with a click outside it, and when the page changes. Escape SHALL return the focus to the button. The button SHALL be one press away on a phone.
 
 #### Scenario: Administrator
 
 - **WHEN** an administrator opens the account panel on the dashboard
 - **THEN** the panel shows their username and the word "Admin"
+
+#### Scenario: Long username
+
+- **WHEN** the username is wider than the panel
+- **THEN** it is cut with an ellipsis, and its full text is available as the title of the element
 
 #### Scenario: Viewer
 

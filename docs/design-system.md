@@ -90,7 +90,7 @@ Translucent surface fills, saturation, blur radii, and toggle chip tinting. Unde
 | `--glass-control-hover` | Hover fill for controls, fields, toggle chips, and table rows. | `bg-glass-control-hover` |
 | `--glass-thumb` | Sliding indicator thumb inside `.segmented`. | — |
 | `--glass-well` | Recessed surface (well badges, speed bar track, schedule summary `<dl>`). | `bg-glass-well` |
-| `--glass-popover` | Fill for `.glass-popover`, native `<select>` picker, and Chart.js tooltips. | — |
+| `--glass-popover` | Fill for `.glass-popover`, native `<select>` picker, and `ChartTooltip`. | — |
 | `--glass-hover` | Highlighted option row in popovers, combobox listbox, and native `<select>` picker. | `bg-glass-hover` |
 | `--glass-danger` | Fill for `.glass-panel-danger` and `.danger-notice` (clear white glass in light theme). | — |
 | `--glass-saturate` | `backdrop-filter: saturate(...)` multiplier (reduced automatically in light mode via `:root[data-theme="light"]` and `prefers-color-scheme: light`). | — |
@@ -105,7 +105,7 @@ Specular edges, inner gloss, shadows, and surface sheen used by the glass recipe
 
 | Token | When to use it | Tailwind utility |
 | --- | --- | --- |
-| `--rim` | Outer 1px border of panels, bar, popovers, and Chart.js tooltip border. | `border-rim` |
+| `--rim` | Outer 1px border of panels, bar, and popovers. | `border-rim` |
 | `--rim-top` | Top-left inset specular highlight on glass surfaces (`--glass-rim`). | — |
 | `--rim-bottom` | Bottom-right inset specular highlight on glass surfaces (`--glass-rim`). | — |
 | `--gloss` | Soft inner glow on glass surfaces (`--glass-rim`). | — |
@@ -121,22 +121,38 @@ Specular edges, inner gloss, shadows, and surface sheen used by the glass recipe
 
 ### Primary button
 
-Dedicated palette and ambient glow for `.btn-primary` and the `.lit` wrapper behind the Dashboard manual test controls.
+Dedicated palette and ambient glow for `.btn-primary`, the account avatar, and the `.lit` wrapper behind the Dashboard manual test controls and the Login sign-in link.
 
 | Token | When to use it | Tailwind utility |
 | --- | --- | --- |
-| `--primary` | Fill of `.btn-primary` at rest. | — |
+| `--primary` | Fill of `.btn-primary` and `.account-avatar` at rest. | — |
 | `--primary-hover` | Fill of `.btn-primary` on hover. | — |
 | `--primary-off` | Fill of disabled `.btn-primary`. | — |
-| `--primary-ink` | Text/icon color of `.btn-primary`. | — |
-| `--primary-rim` | Inner 1px border ring of `.btn-primary` at rest. | — |
-| `--primary-glow` | Inner soft glow of `.btn-primary` at rest. | — |
+| `--primary-ink` | Text/icon color of `.btn-primary` and `.account-avatar`. | — |
+| `--primary-rim` | Inner 1px border ring of `.btn-primary` and `.account-avatar` at rest. | — |
+| `--primary-glow` | Inner soft glow of `.btn-primary` and `.account-avatar` at rest. | — |
 | `--primary-drop` | Outer colored shadow base of `--shadow-primary` and `--shadow-primary-active`. | — |
 | `--primary-active-rim` | Inner 1px border ring of `.btn-primary` when pressed. | — |
 | `--primary-active-glow` | Inner glow of `.btn-primary` when pressed. | — |
 | `--primary-off-rim` | Inner 1px border ring of disabled `.btn-primary`. | — |
 | `--lit-cyan` | Right-side ambient glow behind `.lit::before`. | — |
 | `--lit-indigo` | Lower-left ambient glow behind `.lit::after`. | — |
+
+### Contrast button and account panel
+
+Dedicated palette for `.btn-contrast` (primary in light theme, white with dark ink in dark theme) and the soft light behind the account panel avatar.
+
+| Token | When to use it | Tailwind utility |
+| --- | --- | --- |
+| `--contrast` | Fill of `.btn-contrast` at rest. | — |
+| `--contrast-hover` | Fill of `.btn-contrast` on hover. | — |
+| `--contrast-ink` | Text/icon color of `.btn-contrast`. | — |
+| `--contrast-rim` | Inner 1px border ring of `.btn-contrast` at rest. | — |
+| `--contrast-glow` | Inner soft glow of `.btn-contrast` at rest. | — |
+| `--contrast-drop` | Outer shadow base of `--shadow-contrast` and `--shadow-contrast-active`. | — |
+| `--contrast-active-rim` | Inner 1px border ring of `.btn-contrast` when pressed. | — |
+| `--contrast-active-glow` | Inner glow of `.btn-contrast` when pressed. | — |
+| `--account-glow` | Ambient radial light behind `.account-avatar` inside `.account-popover` (transparent under reduced transparency / more contrast). | — |
 
 ### Danger button and notice
 
@@ -154,17 +170,19 @@ Dedicated red glass palette for `.btn-danger`, `.btn-danger-quiet`, `.danger-not
 
 ### Elevation
 
-Three elevation shadows plus the approved primary and danger button glows (each at rest and pressed).
+Three elevation shadows plus the approved primary, danger, and contrast button glows (each at rest and pressed).
 
 | Token | When to use it | Tailwind utility |
 | --- | --- | --- |
 | `--shadow-panel` | Resting glass panels, bar, and plain buttons. | — |
 | `--shadow-popover` | Floating popovers and native `<select>` picker (`--popover-shadow`). | — |
 | `--shadow-thumb` | Controls, fields, and segmented thumb. | — |
-| `--shadow-primary` | Colored glow beneath `.btn-primary` at rest. | — |
+| `--shadow-primary` | Colored glow beneath `.btn-primary` and `.account-avatar` at rest. | — |
 | `--shadow-primary-active` | Tighter glow beneath `.btn-primary` while pressed. | — |
 | `--shadow-danger` | Colored glow beneath solid danger buttons at rest. | — |
 | `--shadow-danger-active` | Tighter glow beneath solid danger buttons while pressed. | — |
+| `--shadow-contrast` | Shadow beneath `.btn-contrast` at rest. | — |
+| `--shadow-contrast-active` | Tighter shadow beneath `.btn-contrast` while pressed. | — |
 
 ### Shape
 
@@ -172,9 +190,9 @@ Three corner radii enforced by ADR 0009.
 
 | Token | When to use it | Tailwind utility |
 | --- | --- | --- |
-| `--radius-control` | Inputs, table row ends, combobox options, alerts, `<select>` options, Chart.js tooltips. | `rounded-control` |
-| `--radius-panel` | Panels, popovers, `<select>` picker, server picker fieldset, mobile header bar. | `rounded-panel` |
-| `--radius-round` | Pill buttons, badges, dots, search/select fields, segmented controls, toggle chips, desktop bar. | `rounded-round` |
+| `--radius-control` | Inputs, table row ends, combobox options, alerts, `<select>` options. | `rounded-control` |
+| `--radius-panel` | Panels, popovers, `<select>` picker, server picker fieldset, mobile header bar, `ChartTooltip`. | `rounded-panel` |
+| `--radius-round` | Pill buttons, badges, dots, search/select fields, segmented controls, toggle chips, desktop bar, `.account-avatar`. | `rounded-round` |
 
 ### Control sizes
 
@@ -238,8 +256,8 @@ Every primitive is domain-free and styles itself with tokens and recipes from `r
 | --- | --- | --- | --- | --- | --- |
 | `AnimatedNumber` | Smoothly counts a numeric headline value from its previous value using `requestAnimationFrame` and `interpolateCount`. | `value: number \| null`, `format`, `empty = '—'`, `className` | Empty (`null` renders `empty`); respects `useReducedMotion` (snaps immediately). | — | `pages/Dashboard.tsx` |
 | `Badge` | Pill status, metadata, or counter label. | `tone?: 'default' \| 'well'`, `children`, `className`, `title` | Static tones via Tailwind token utilities. | — | `components/ResultsTable.tsx`, `components/ServersSettingsPanel.tsx`, `layouts/AppLayout.tsx`, `pages/Dashboard.tsx`, `pages/Results/Index.tsx` |
-| `Button` | Action button (`<button type="button">` by default). | `tone?: 'default' \| 'primary' \| 'danger' \| 'danger-quiet'`, `children`, plus `ButtonHTMLAttributes` | Hover, active (`scale(0.97)` + shadow shift), focus-visible (global outline), disabled (`opacity` or `--primary-off`). Loading handled by caller text + `disabled`. | `btn-glass`, `btn-plain` / `btn-primary` / `btn-danger` / `btn-danger-quiet` | `components/RetentionSettingsPanel.tsx`, `components/ScheduleSettingsPanel.tsx`, `components/ServersSettingsPanel.tsx`, `layouts/AppLayout.tsx`, `pages/Dashboard.tsx` |
-| `ButtonLink` | Button-styled link using Inertia `<Link>`, a plain `<a>` when `external`, or a disabled `<span>` when `href` is absent. | `href?: string \| null`, `external?: boolean`, `children`, `className` | Hover, active, focus-visible (global outline), disabled (`aria-disabled="true"` + `pointer-events-none` when no `href`). | `btn-glass`, `btn-plain` | `components/Pagination.tsx`, `pages/Login.tsx` |
+| `Button` | Action button (`<button type="button">` by default). | `tone?: 'default' \| 'primary' \| 'danger' \| 'danger-quiet' \| 'contrast'`, `children`, plus `ButtonHTMLAttributes` | Hover, active (`scale(0.97)` + shadow shift), focus-visible (global outline), disabled (`opacity` or `--primary-off`). Loading handled by caller text + `disabled`. | `btn-glass`, `btn-plain` / `btn-primary` / `btn-danger` / `btn-danger-quiet` / `btn-contrast` | `components/RetentionSettingsPanel.tsx`, `components/ScheduleSettingsPanel.tsx`, `components/ServersSettingsPanel.tsx`, `layouts/AppLayout.tsx`, `pages/Dashboard.tsx` |
+| `ButtonLink` | Button-styled link using Inertia `<Link>`, a plain `<a>` when `external`, or a disabled `<span>` when `href` is absent. | `href?: string \| null`, `external?: boolean`, `tone?: 'default' \| 'primary'`, `children`, `className` | Hover, active, focus-visible (global outline), disabled (`aria-disabled="true"` + `pointer-events-none` when no `href`). | `btn-glass`, `btn-plain` / `btn-primary` | `components/Pagination.tsx`, `pages/Login.tsx` |
 | `Dot` | 8px decorative status light (`aria-hidden="true"`). | `color?: string`, `variant?: 'solid' \| 'halo' \| 'off'`, `live?: boolean` | Pulsing animation when `live` (disabled under reduced motion). | `dot`, `dot-halo`, `dot-off`, `dot-live` | `components/ResultsTable.tsx`, `components/ServerPicker.tsx`, `pages/Dashboard.tsx` |
 | `EnterSection` | Fades and raises a section into place once on mount with stagger. | `index: number`, `children` | Respects `useReducedMotion` (`initial: false`). | — | `pages/Dashboard.tsx`, `pages/Results/Index.tsx`, `pages/Settings.tsx` |
 | `Field` | Accessible form wrapper linking `<label>`, control (via render prop), optional hint, and `FieldError`. | `label`, `labelHidden?: boolean`, `hint?: string`, `error?: string`, `className`, `children: (control: FieldControlProps) => ReactNode` | Error (`aria-invalid` + `aria-describedby` pointing to hint/error ids). | — | `components/ui/Select.tsx`, `components/ui/TextField.tsx` |
@@ -256,13 +274,14 @@ Every primitive is domain-free and styles itself with tokens and recipes from `r
 
 ## 4. Shared components (`resources/js/components/`)
 
+- `ChartTooltip.tsx` — Floating glass tooltip (`.chart-tooltip`, `.chart-tooltip-top`, `.chart-tooltip-head`, `.chart-tooltip-group`, `.chart-tooltip-cols`, `.chart-tooltip-col`, `.chart-tooltip-value`) and accent crosshair (`.chart-crosshair`) rendered over `LineChart` using `glass-popover`, `LineSample`, and `lib/tooltip.ts`. Hidden from screen readers (`aria-hidden="true"`) with `pointer-events: none` and positioned before paint via `useLayoutEffect`.
 - `FailureNotice.tsx` — Danger banner announcing the most recent failed speed test. Uses `GlassPanel`.
-- `LineChart.tsx` — Chart.js line chart with token-resolved colors, crosshair, end labels, and custom left-to-right reveal plugin (Chart.js `animation: false`). Uses no `ui/` primitives.
+- `LineChart.tsx` — Chart.js line chart with token-resolved colors, active point halo, end labels, custom left-to-right reveal plugin (Chart.js `animation: false`), an `external` tooltip handler feeding `ChartTooltip`, and its own `nearestTest` interaction mode, which skips the end points of the averages.
 - `Pagination.tsx` — Previous / page counter / Next navigation bar. Uses `ButtonLink`.
 - `ResultsTable.tsx` — Day-grouped speed test history tables in one horizontal scroll container with aligned fixed columns, status icons, manual trigger pills, and download/upload speed bars scaled to the page maximum. Uses `Badge`, `Dot`, and `lib/results.ts`. Its layout is in `resources/css/layout.css`: `.results-scroll`, `.results-table` (with `.results-col-*`, `.results-num`, `.results-error`), and `.speed-meter` (with `-track`, `-fill`, `-value`, and `-download` / `-upload` for the color).
 - `RetentionSettingsPanel.tsx` — Retention policy form (`keep` vs `days`) with two-step deletion confirmation. Uses `SettingsSection`, `Button`, `FieldError`, `SegmentedControl`, `TextField`.
 - `ScheduleSettingsPanel.tsx` — Schedule frequency/time zone/cron form with next-test summary `<dl>`. Uses `SettingsSection`, `Button`, `Select`, `TextField`.
-- `SeriesLegend.tsx` — Toggleable legend chips with solid or dashed line swatches. Uses `ToggleChip`.
+- `SeriesLegend.tsx` — Toggleable legend chips exporting the shared `LineSample` SVG line swatch used by both the legend and `ChartTooltip`. Uses `ToggleChip`.
 - `SeriesPanel.tsx` — Chart card combining title, unit, legend toggles, and `LineChart`. Uses `GlassPanel`, `SeriesLegend`, `LineChart`.
 - `ServerCombobox.tsx` — Debounced searchable server picker combobox with grouped listbox and keyboard navigation. Uses `SearchField`, `FieldError`.
 - `ServerPicker.tsx` — Toggle chip bar for choosing up to 3 visible servers on dashboard charts. Uses `ToggleChip`, `Dot`.
@@ -273,8 +292,8 @@ Every primitive is domain-free and styles itself with tokens and recipes from `r
 
 | Need | Use |
 | --- | --- |
-| Primary, default, solid danger, or quiet danger action button | `Button` (`tone="primary" \| "default" \| "danger" \| "danger-quiet"`) |
-| Button that navigates to a URL (or is disabled when URL is null) | `ButtonLink` (`external` for full page loads) |
+| Primary, default, solid danger, quiet danger, or contrast action button | `Button` (`tone="primary" \| "default" \| "danger" \| "danger-quiet" \| "contrast"`) |
+| Button that navigates to a URL (or is disabled when URL is null) | `ButtonLink` (`external` for full page loads, `tone="primary"` for sign-in) |
 | Text or number input with label, hint, and error | `TextField` |
 | Search input with magnifier icon | `SearchField` |
 | Custom form control that needs label, hint, and error wiring | `Field` |
@@ -299,7 +318,7 @@ From [ADR 0009](adr/0009-liquid-glass-design-system.md):
 
 - Add a primitive or component only when a page actually needs it, not in advance.
 - Keep all raw colors, text sizes, radii, and outer elevation shadows inside `resources/css/tokens.css`.
-- Stay within the token limits (checked in review, not by a script): **5 text sizes**, **3 radii**, and **3 elevation shadows** (plus the primary and danger button glows at rest and pressed). A new value either replaces an existing one or documents a reason in the change that adds it.
+- Stay within the token limits (checked in review, not by a script): **5 text sizes**, **3 radii**, and **3 elevation shadows** (plus the primary, danger, and contrast button glows at rest and pressed). A new value either replaces an existing one or documents a reason in the change that adds it.
 - Define both themes together in one `light-dark()` declaration.
 - Reuse the single glass recipe in `resources/css/glass.css`; variants only set variables.
 - Register a new color token with `@property` if JavaScript reads it via `getComputedStyle`.

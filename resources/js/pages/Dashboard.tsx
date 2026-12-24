@@ -65,12 +65,8 @@ function StatusChip({
     );
 }
 
-function formatMbpsValue(value: number): string {
-    return `${formatSpeed(value * 1_000_000)} Mbps`;
-}
-
-function formatMsValue(value: number): string {
-    return `${formatLatency(value)} ms`;
+function formatMbpsNumber(value: number): string {
+    return formatSpeed(value * 1_000_000);
 }
 
 interface MetricItemProps {
@@ -262,7 +258,7 @@ function DashboardCharts({ points, range, timezone, nowMs, slots, names }: Reado
                     unit="Mbps"
                     definitions={SPEED_SERIES_DEFS}
                     storageKey={SPEED_SERIES_KEY}
-                    formatValue={formatMbpsValue}
+                    formatNumber={formatMbpsNumber}
                 />
             </EnterSection>
             <EnterSection index={3}>
@@ -272,7 +268,7 @@ function DashboardCharts({ points, range, timezone, nowMs, slots, names }: Reado
                     unit="ms"
                     definitions={LATENCY_SERIES_DEFS}
                     storageKey={LATENCY_SERIES_KEY}
-                    formatValue={formatMsValue}
+                    formatNumber={formatLatency}
                 />
             </EnterSection>
         </>
@@ -317,9 +313,7 @@ export default function Dashboard({
     // A message is about the state before the change.
     useEffect(() => setTestError(null), [running]);
 
-    const labels = useMemo(() => serverLabels(servers), [servers]);
-    // A single server needs no name.
-    const names = useMemo(() => (labels.size > 1 ? labels : new Map<number, string>()), [labels]);
+    const names = useMemo(() => serverLabels(servers), [servers]);
 
     const manualServerOptions = useMemo(() => {
         if (!selectedServers || selectedServers.length < 2) {
@@ -392,7 +386,7 @@ export default function Dashboard({
                     <EnterSection index={1}>
                         <div className="flex flex-wrap items-center justify-between gap-3">
                             <div>
-                                {names.size > 0 ? (
+                                {names.size > 1 ? (
                                     <ServerPicker names={names} slots={slots} onToggle={handleServerToggle} />
                                 ) : null}
                             </div>

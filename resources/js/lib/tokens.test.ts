@@ -123,37 +123,60 @@ function themeBackdrops(css: string, theme: Theme): Array<{ label: string; color
     return results;
 }
 
+function resolveTokenValue(css: string, value: string, theme: Theme): string {
+    const varMatch = value.match(/^var\((--[a-z0-9-]+)\)$/);
+    if (!varMatch) {
+        return value;
+    }
+    const token = varMatch[1];
+    const ldPattern = new RegExp(`${token}\\s*:\\s*light-dark\\(\\s*([^,]+?)\\s*,\\s*([^;]+?)\\s*\\)\\s*;`);
+    const ldMatch = css.match(ldPattern);
+    if (ldMatch) {
+        return resolveTokenValue(css, (theme === 'light' ? ldMatch[1] : ldMatch[2]).trim(), theme);
+    }
+    return resolveTokenValue(css, extractColor(css, token), theme);
+}
+
 function themeContrastFailures(css: string, theme: Theme): string[] {
+    const resolveLd = (token: string) => parseColor(resolveTokenValue(css, extractLightDark(css, token)[theme], theme));
     const primaryInk = parseColor(extractColor(css, '--primary-ink'));
     const lightInkMix = parseColor(extractColor(css, '--toggle-light-ink-mix'));
     const lightToggleBase = parseColor(extractColor(css, '--toggle-light-base'));
-    const ink = parseColor(extractLightDark(css, '--ink')[theme]);
-    const inkSoft = parseColor(extractLightDark(css, '--ink-soft')[theme]);
-    const inkGround = parseColor(extractLightDark(css, '--ink-ground')[theme]);
-    const primaryHover = parseColor(extractLightDark(css, '--primary-hover')[theme]);
-    const panel = parseColor(extractLightDark(css, '--glass-panel')[theme]);
-    const popover = parseColor(extractLightDark(css, '--glass-popover')[theme]);
-    const well = parseColor(extractLightDark(css, '--glass-well')[theme]);
-    const primary = parseColor(extractLightDark(css, '--primary')[theme]);
-    const success = parseColor(extractLightDark(css, '--success')[theme]);
-    const danger = parseColor(extractLightDark(css, '--danger')[theme]);
-    const glassDanger = parseColor(extractLightDark(css, '--glass-danger')[theme]);
-    const dangerFill = parseColor(extractLightDark(css, '--danger-fill')[theme]);
-    const dangerFillHover = parseColor(extractLightDark(css, '--danger-fill-hover')[theme]);
-    const dangerQuiet = parseColor(extractLightDark(css, '--danger-quiet')[theme]);
-    const statusOn = parseColor(extractLightDark(css, '--status-on')[theme]);
+    const ink = resolveLd('--ink');
+    const inkSoft = resolveLd('--ink-soft');
+    const inkGround = resolveLd('--ink-ground');
+    const accent = resolveLd('--accent');
+    const primaryHover = resolveLd('--primary-hover');
+    const panel = resolveLd('--glass-panel');
+    const popover = resolveLd('--glass-popover');
+    const well = resolveLd('--glass-well');
+    const primary = resolveLd('--primary');
+    const success = resolveLd('--success');
+    const danger = resolveLd('--danger');
+    const glassDanger = resolveLd('--glass-danger');
+    const dangerFill = resolveLd('--danger-fill');
+    const dangerFillHover = resolveLd('--danger-fill-hover');
+    const dangerQuiet = resolveLd('--danger-quiet');
+    const statusOn = resolveLd('--status-on');
+    const contrast = resolveLd('--contrast');
+    const contrastHover = resolveLd('--contrast-hover');
+    const contrastInk = resolveLd('--contrast-ink');
+    const accountGlow = resolveLd('--account-glow');
 
     const failures: string[] = [];
 
     for (const backdrop of themeBackdrops(css, theme)) {
         const panelBg = composite(panel, backdrop.color);
         const popoverBg = composite(popover, backdrop.color);
+        const accountBg = composite(accountGlow, popoverBg);
         const wellBg = composite(well, panelBg);
         const primaryBg = composite(primary, panelBg);
         const dangerNoticeBg = composite(glassDanger, panelBg);
         const dangerQuietBg = composite(dangerQuiet, panelBg);
         const dangerFillBg = composite(dangerFill, panelBg);
         const dangerFillHoverBg = composite(dangerFillHover, panelBg);
+        const contrastBg = composite(contrast, popoverBg);
+        const contrastHoverBg = composite(contrastHover, popoverBg);
         const chip =
             theme === 'light'
                 ? {
@@ -167,6 +190,8 @@ function themeContrastFailures(css: string, theme: Theme): string[] {
             { name: `--ink-soft on panel (${backdrop.label})`, fg: inkSoft, bg: panelBg },
             { name: `--ink on popover (${backdrop.label})`, fg: ink, bg: popoverBg },
             { name: `--ink-soft on popover (${backdrop.label})`, fg: inkSoft, bg: popoverBg },
+            { name: `--ink on account glow (${backdrop.label})`, fg: ink, bg: accountBg },
+            { name: `--accent on account glow (${backdrop.label})`, fg: accent, bg: accountBg },
             { name: `--ink on well (${backdrop.label})`, fg: ink, bg: wellBg },
             { name: `--ink-soft on well (${backdrop.label})`, fg: inkSoft, bg: wellBg },
             { name: `primary label (${backdrop.label})`, fg: primaryInk, bg: primaryBg },
@@ -175,6 +200,12 @@ function themeContrastFailures(css: string, theme: Theme): string[] {
                 name: `primary label under the pointer (${backdrop.label})`,
                 fg: primaryInk,
                 bg: composite(primaryHover, panelBg),
+            },
+            { name: `contrast label (${backdrop.label})`, fg: contrastInk, bg: contrastBg },
+            {
+                name: `contrast label under the pointer (${backdrop.label})`,
+                fg: contrastInk,
+                bg: contrastHoverBg,
             },
             { name: `--success on panel (${backdrop.label})`, fg: success, bg: panelBg },
             { name: `--danger on --glass-danger (${backdrop.label})`, fg: danger, bg: dangerNoticeBg },
@@ -228,11 +259,22 @@ describe('tokens.css contrast and definitions', () => {
             '--primary',
             '--primary-hover',
             '--primary-off',
+            '--contrast',
+            '--contrast-hover',
+            '--contrast-ink',
+            '--contrast-rim',
+            '--contrast-glow',
+            '--contrast-drop',
+            '--contrast-active-rim',
+            '--contrast-active-glow',
+            '--account-glow',
         ]) {
             extractLightDark(css, token);
         }
         extractColor(css, '--shadow-danger');
         extractColor(css, '--shadow-danger-active');
+        extractColor(css, '--shadow-contrast');
+        extractColor(css, '--shadow-contrast-active');
     });
 
     it('has at least 4.5:1 contrast for ink, soft ink, primary, danger, success, and chips across grounds and lights', () => {

@@ -60,6 +60,7 @@ export function SeriesPanel({
             </div>
             <LineChart
                 {...chart}
+                unit={unit}
                 revealKey={revealKey}
                 lines={lines}
                 startMs={startMs}

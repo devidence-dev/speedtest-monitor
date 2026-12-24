@@ -74,3 +74,46 @@ The button of a visible series SHALL be tinted in the color of its line. The but
 
 - **WHEN** the reader turns the upload off
 - **THEN** its button and the sample on it turn grey, and the button of the download keeps the blue of its line
+
+### Requirement: Read a moment of a chart
+
+When the reader points at a chart or touches it, a tooltip SHALL show the date and time of the nearest test, its server, and one column per solid line, with its name, value, and unit. The average or jitter that belongs to a solid line SHALL stand below its value. When the solid line is hidden, its dashed line SHALL have a column of its own.
+
+#### Scenario: Speed of a test
+
+- **WHEN** the reader points at the test of 24 Dec, 10:00 on Netlife, with 1,431 Mbps of download, 732 of upload, and averages of 1,374 and 702
+- **THEN** the tooltip says "24 Dec, 10:00" and "Netlife", and shows "Download 1,431 Mbps" with "Avg. 1,374" below it, and "Upload 732 Mbps" with "Avg. 702" below it
+
+#### Scenario: Several servers at the same moment
+
+- **WHEN** the lines of two servers have a value at the same moment
+- **THEN** the tooltip has one row of columns per server, each under the name of its server
+
+#### Scenario: Only the average is on
+
+- **WHEN** the reader turns off the download and leaves its average on
+- **THEN** the tooltip shows a column "Avg. download" with the average as its value
+
+#### Scenario: Unknown value
+
+- **WHEN** a test has no value for one of the visible lines
+- **THEN** the tooltip leaves that value out, and never shows zero for it
+
+#### Scenario: Six latency series
+
+- **WHEN** the reader turns on the six latency series
+- **THEN** the tooltip has three columns, each with its jitter below its value
+
+### Requirement: Keep the tooltip in place and up to date
+
+The tooltip SHALL stay inside the width of the chart. It SHALL disappear when the pointer leaves the chart and when the chart is drawn again.
+
+#### Scenario: Phone
+
+- **WHEN** the reader touches a chart on a phone
+- **THEN** the whole tooltip is inside the chart's width, and its columns wrap when they do not fit
+
+#### Scenario: Refresh while pointing
+
+- **WHEN** the dashboard refreshes while the tooltip is shown
+- **THEN** no tooltip with old values stays on the chart

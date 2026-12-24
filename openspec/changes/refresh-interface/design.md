@@ -41,6 +41,26 @@ The Inertia installed is 3.11 (`@inertiajs/react`). Before coding, the implement
 - Start errors stay next to the button.
 - Below the panel, one row: the server buttons in a group labelled "Servers" on the left, the range on the right. The limit text for more than three servers stays.
 
+### Chart tooltip
+
+- Chart.js paints its tooltip inside the canvas, where nothing can be blurred, and with its own square samples. So the tooltip becomes an element over the canvas: `plugins.tooltip.enabled: false` with an `external` handler that hands the active points to React state. The pointed moment is the nearest test: the extra points that averages have at both ends of the range do not count, so an interaction mode of its own (`nearestTest`) replaces `nearest`.
+- `lib/tooltip.ts` holds the pure parts, with tests: grouping the points and placing the box. `components/ChartTooltip.tsx` draws the result with `.glass-popover`.
+- Groups: one per server, in the order of the lines. Columns: one per hue inside a group. The solid line gives the name and the figure (`--size-heading`). The dashed line of the same hue goes below as "Avg. 1,374" or "Jitter 0.4" (`--size-caption`), so each dashed definition gets a short name. A dashed line without its solid one becomes the figure, under its full name.
+- With one group, the server stands at the right of the date. With several, the heading has only the date, and each group starts with its server.
+- The sample of each column is the line of the legend: solid or dashed, in the color of the line. The legend and the tooltip share one component for it.
+- Place: at the side of the crosshair with more room, 16px away, centered in height. It is then moved to stay inside the width of the chart. When the box fits on neither side of the crosshair (a phone), it stands above the plot instead (`.chart-tooltip-top`), over the legend, so it never covers the lines. Columns wrap when the chart is narrower than they are.
+- It slides between points with `--motion-quick`, which is 0 with less motion. It takes no pointer events and is hidden from screen readers, as the painted one was.
+- The crosshair takes the accent color and fades at both ends. The pointed test gets the halo of the reveal tip.
+- A redraw of the chart (refresh, theme, range) clears the tooltip.
+- The owner chose two big figures over a list of rows on 2026-12-24.
+
+### Account panel and session buttons
+
+- The panel is 18rem wide. A round avatar with the first letter uses the recipe of the primary button and has a soft light behind it. The username has a line of its own, and "Admin" stands below it with a shield, in the accent color. A hairline separates "Sign out", which has an icon.
+- `Button` gets `tone="contrast"` for "Sign out": white with dark text in the dark theme, and the fill of the primary button in the light one. It is one tone with `light-dark()` tokens, so no component asks for the theme. The owner chose it on 2026-12-24.
+- `ButtonLink` gets `tone="primary"` for "Sign in with Authelia", with the two small lights of "Test now" behind it.
+- With less transparency or more contrast, the light behind the avatar goes away and the buttons are opaque.
+
 ### History
 
 - The "Filter by date" field sends `GET /results?date=<text>` 300 ms after the last key. The text is trimmed and truncated to 50 characters.
@@ -95,6 +115,8 @@ The Inertia installed is 3.11 (`@inertiajs/react`). Before coding, the implement
 - **Chart reveal through Chart.js animation:** `LineChart` destroys and redraws on every refresh, so each minute would replay the reveal. Rejected.
 - **Date parsing in the browser:** the list is paged on the server, so the browser cannot filter the full list, and the browser's time zone may differ from the configured one. Rejected.
 - **Candidate list always visible in settings:** clutters the page with up to hundreds of servers. Rejected; the panel opens only while the field is in use.
+- **A styled Chart.js tooltip:** the canvas cannot blur what is under it, so it would stay flat. Rejected.
+- **Quiet red or blue "Sign out" in both themes:** drawn in the design canvas. The owner chose white in the dark theme and blue in the light one.
 - **Native `<dialog>` for the account panel:** works, but its look and placement are harder to match to the glass bar. Rejected.
 - **Full `motion` import instead of `LazyMotion`:** a larger bundle with no gain. Rejected (ADR 0012).
 

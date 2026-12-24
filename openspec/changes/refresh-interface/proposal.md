@@ -11,6 +11,8 @@ The pages are plain. The dashboard repeats its values in four tiles and a text l
 - The history gets a "Filter by date" field. It accepts dates such as `23 dec 2026` or `december 2026`.
 - Settings put each section's title beside its controls. The server search lists the servers already in the history first, then Ookla's list.
 - The navigation and the account menu sit in one persistent bar. The account panel holds the username, the role, and "Sign out".
+- The tooltip of the charts is glass like the lists, with one figure per line and its average below.
+- "Sign in" and "Sign out" are solid buttons, so they stand out.
 - A theme switch offers Auto, Light, and Dark. Auto is the default.
 - Motion: sections enter in turn, values count, charts reveal, and panels fade. Refreshes do not replay any of it. Less motion turns all of it off.
 - The motion library `motion` 15.0.3 is added. See ADR 0012.
@@ -30,7 +32,7 @@ The pages are plain. The dashboard repeats its values in four tiles and a text l
 
 ### Modified Capabilities
 
-- `dashboard`: the latest test panel.
+- `dashboard`: the latest test panel and the tooltip of the charts.
 - `results-history`: the date filter.
 - `administration`: the server picker and the save rule.
 - `access-control`: the account panel replaces the always-visible sign-out row.

@@ -2,16 +2,20 @@ import {
     Chart,
     type ChartDataset,
     type ChartOptions,
+    Interaction,
+    type InteractionItem,
+    type InteractionModeFunction,
     LinearScale,
     LineController,
     LineElement,
     type Plugin,
     PointElement,
     Tooltip,
-    type TooltipOptions,
+    type TooltipModel,
 } from 'chart.js';
+import { getRelativePosition } from 'chart.js/helpers';
 import { useReducedMotion } from 'motion/react';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
     endLabelOpacity,
     isRevealActive,
@@ -21,18 +25,46 @@ import {
     type RevealState,
     updateRevealStarts,
 } from '../lib/chartReveal';
-import type { ChartLine, XYPoint } from '../lib/dashboard';
+import type { ChartLine, SeriesColorToken, SeriesHue, XYPoint } from '../lib/dashboard';
 import { placeEndLabels } from '../lib/labels';
 import { THEME_CHANGE_EVENT } from '../lib/theme';
+import { buildTooltip, nearestTest, type TooltipPointInput } from '../lib/tooltip';
+import { ChartTooltip, type ChartTooltipState } from './ChartTooltip';
+
+declare module 'chart.js' {
+    interface InteractionModeMap {
+        nearestTest: InteractionModeFunction;
+    }
+}
 
 Chart.register(LineController, LineElement, PointElement, LinearScale, Tooltip);
+
+Interaction.modes.nearestTest = (chart, event) => {
+    const position = getRelativePosition(event, chart);
+    const axis = chart.scales.x;
+    const target = axis?.getValueForPixel(position.x);
+    if (target === undefined || !chart.isPointInArea(position)) {
+        return [];
+    }
+    const visible = chart.getSortedVisibleDatasetMetas().map((meta) => ({
+        meta,
+        points: chart.data.datasets[meta.index].data as XYPoint[],
+    }));
+    const moments = visible.flatMap(({ points }) => points.filter((point) => point.y !== null).map((point) => point.x));
+    const moment = nearestTest(moments, target, axis.min, axis.max);
+    return visible.flatMap(({ meta, points }): InteractionItem[] => {
+        const index = points.findIndex((point) => point.x === moment && point.y !== null);
+        return index < 0 ? [] : [{ element: meta.data[index], datasetIndex: meta.index, index }];
+    });
+};
 
 export interface LineChartProps {
     lines: readonly ChartLine[];
     startMs: number;
     endMs: number;
     ticks: readonly number[];
-    formatValue: (value: number) => string;
+    unit: string;
+    formatNumber: (value: number) => string;
     formatTick: (ms: number) => string;
     formatTooltipTitle: (ms: number) => string;
     ariaLabel: string;
@@ -41,9 +73,15 @@ export interface LineChartProps {
 
 interface LineDatasetMeta {
     key: string;
+    serverId: number;
+    serverName?: string;
+    hue: SeriesHue;
+    colorToken: SeriesColorToken;
+    label: string;
+    shortLabel?: string;
+    dashed: boolean;
     isAverage: boolean;
     endLabel?: string;
-    tooltipTitle?: string;
 }
 
 const MIN_WIDTH_FOR_END_LABELS = 480;
@@ -82,15 +120,67 @@ function labelFont(): string {
     return `${captionPx()}px ${readToken('--font-ui')}`;
 }
 
-function tooltipStyle(): Partial<TooltipOptions<'line'>> {
+function sameTooltipState(a: ChartTooltipState | null, b: ChartTooltipState | null): boolean {
+    if (a === b) {
+        return true;
+    }
+    if (!a || !b) {
+        return false;
+    }
+    if (
+        a.x !== b.x ||
+        a.chartWidth !== b.chartWidth ||
+        a.plotTop !== b.plotTop ||
+        a.plotBottom !== b.plotBottom ||
+        a.timestampMs !== b.timestampMs
+    ) {
+        return false;
+    }
+    return JSON.stringify(a.content) === JSON.stringify(b.content);
+}
+
+function buildTooltipState(
+    activeChart: Chart<'line'>,
+    model: TooltipModel<'line'>,
+    metaByIndex: readonly LineDatasetMeta[],
+): ChartTooltipState | null {
+    if (model.opacity === 0 || !model.dataPoints || model.dataPoints.length === 0) {
+        return null;
+    }
+    const first = model.dataPoints[0];
+    const timestampMs = first?.parsed.x;
+    if (typeof timestampMs !== 'number') {
+        return null;
+    }
+    const inputs: TooltipPointInput[] = model.dataPoints.flatMap((dp) => {
+        const meta = metaByIndex[dp.datasetIndex];
+        if (!meta) {
+            return [];
+        }
+        return [
+            {
+                serverId: meta.serverId,
+                serverName: meta.serverName,
+                hue: meta.hue,
+                colorToken: meta.colorToken,
+                label: meta.label,
+                shortLabel: meta.shortLabel,
+                dashed: meta.dashed,
+                value: typeof dp.parsed.y === 'number' ? dp.parsed.y : null,
+            },
+        ];
+    });
+    const content = buildTooltip(inputs);
+    if (!content) {
+        return null;
+    }
     return {
-        backgroundColor: readToken('--glass-popover'),
-        titleColor: readToken('--ink'),
-        bodyColor: readToken('--ink'),
-        borderColor: readToken('--rim'),
-        borderWidth: 1,
-        cornerRadius: Number.parseFloat(readToken('--radius-control')),
-        multiKeyBackground: 'transparent',
+        x: first.element.x,
+        chartWidth: activeChart.width,
+        plotTop: activeChart.chartArea.top,
+        plotBottom: activeChart.chartArea.bottom,
+        timestampMs,
+        content,
     };
 }
 
@@ -127,22 +217,39 @@ function measureRightPadding(ctx: CanvasRenderingContext2D, lines: readonly Char
     return Math.min(maxWidth, MAX_END_LABEL_WIDTH);
 }
 
-const crosshairPlugin: Plugin<'line'> = {
-    id: 'crosshair',
-    afterDraw(chart) {
-        const active = chart.tooltip?.getActiveElements?.()[0];
-        if (!active) {
+const activePointHaloPlugin: Plugin<'line'> = {
+    id: 'activePointHalo',
+    afterDatasetsDraw(chart) {
+        const active = chart.tooltip?.getActiveElements?.() ?? [];
+        if (active.length === 0) {
             return;
         }
-        const { ctx, chartArea } = chart;
-        ctx.save();
-        ctx.strokeStyle = readToken('--ink-soft');
-        ctx.globalAlpha = 0.5;
-        ctx.beginPath();
-        ctx.moveTo(active.element.x, chartArea.top);
-        ctx.lineTo(active.element.x, chartArea.bottom);
-        ctx.stroke();
-        ctx.restore();
+        const { ctx } = chart;
+        for (const item of active) {
+            const dataset = chart.data.datasets[item.datasetIndex];
+            const color = dataset?.borderColor;
+            if (!dataset || dataset.pointHoverRadius === 0 || typeof color !== 'string' || color === '') {
+                continue;
+            }
+            const { x, y } = item.element;
+            if (!Number.isFinite(x) || !Number.isFinite(y)) {
+                continue;
+            }
+            ctx.save();
+            ctx.fillStyle = color;
+            ctx.globalAlpha = 0.28;
+            ctx.beginPath();
+            ctx.arc(x, y, TIP_HALO_RADIUS, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.globalAlpha = 1;
+            ctx.shadowColor = color;
+            ctx.shadowBlur = 16;
+            ctx.beginPath();
+            ctx.arc(x, y, TIP_RADIUS, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+        }
     },
 };
 
@@ -331,10 +438,8 @@ interface ChartOptionsInput {
     endMs: number;
     ticks: readonly number[];
     rightPadding: number;
-    metaByIndex: readonly LineDatasetMeta[];
-    formatValue: (value: number) => string;
     formatTick: (ms: number) => string;
-    formatTooltipTitle: (ms: number) => string;
+    onTooltip: (context: { chart: Chart<'line'>; tooltip: TooltipModel<'line'> }) => void;
 }
 
 function buildOptions({
@@ -342,10 +447,8 @@ function buildOptions({
     endMs,
     ticks,
     rightPadding,
-    metaByIndex,
-    formatValue,
     formatTick,
-    formatTooltipTitle,
+    onTooltip,
 }: Readonly<ChartOptionsInput>): ChartOptions<'line'> {
     const inkSoft = readToken('--ink-soft');
     const hairline = readToken('--hairline');
@@ -364,38 +467,13 @@ function buildOptions({
         },
         interaction: {
             // Not 'index': averages have extra end points, so equal indexes are different moments.
-            mode: 'nearest',
-            axis: 'x',
+            mode: 'nearestTest',
             intersect: false,
         },
         plugins: {
             tooltip: {
-                ...tooltipStyle(),
-                callbacks: {
-                    title(items) {
-                        const first = items[0];
-                        const x = first?.parsed.x;
-                        if (typeof x !== 'number') {
-                            return '';
-                        }
-                        const base = formatTooltipTitle(x);
-                        const suffix = metaByIndex[first.datasetIndex]?.tooltipTitle;
-                        return suffix ? `${base}, ${suffix}` : base;
-                    },
-                    label(item) {
-                        const y = item.parsed.y;
-                        if (typeof y !== 'number') {
-                            return '';
-                        }
-                        const titles = new Set(
-                            item.chart.tooltip?.dataPoints?.map((dp) => metaByIndex[dp.datasetIndex]?.tooltipTitle),
-                        );
-                        const showRowOwner = titles.size > 1;
-                        const owner = showRowOwner ? metaByIndex[item.datasetIndex]?.tooltipTitle : undefined;
-                        const label = item.dataset.label ?? '';
-                        return owner ? ` ${formatValue(y)}  ${label} (${owner})` : ` ${formatValue(y)}  ${label}`;
-                    },
-                },
+                enabled: false,
+                external: onTooltip,
             },
         },
         scales: {
@@ -434,7 +512,8 @@ export function LineChart({
     startMs,
     endMs,
     ticks,
-    formatValue,
+    unit,
+    formatNumber,
     formatTick,
     formatTooltipTitle,
     ariaLabel,
@@ -442,6 +521,7 @@ export function LineChart({
 }: Readonly<LineChartProps>) {
     const canvasRef = useRef<HTMLCanvasElement | null>(null);
     const revealRef = useRef<RevealState | null>(null);
+    const [tooltip, setTooltip] = useState<ChartTooltipState | null>(null);
     const reduceMotion = useReducedMotion() ?? false;
 
     useEffect(() => {
@@ -504,21 +584,39 @@ export function LineChart({
         const draw = () => {
             cancelLoop();
             chart?.destroy();
+            setTooltip(null);
             const width = canvas.parentElement?.clientWidth ?? canvas.clientWidth;
             lastWidth = width;
             const datasets = lines.map(buildDataset);
             const metaByIndex: LineDatasetMeta[] = lines.map((line) => ({
                 key: line.key,
+                serverId: line.serverId,
+                serverName: line.tooltipTitle,
+                hue: line.hue,
+                colorToken: line.colorToken,
+                label: line.label,
+                shortLabel: line.shortLabel,
+                dashed: line.dashed,
                 isAverage: Boolean(line.isAverage),
                 endLabel: line.endLabel,
-                tooltipTitle: line.tooltipTitle,
             }));
             const rightPadding = measureRightPadding(context, lines, width);
+
+            const onTooltip = ({
+                chart: activeChart,
+                tooltip: model,
+            }: {
+                chart: Chart<'line'>;
+                tooltip: TooltipModel<'line'>;
+            }) => {
+                const next = buildTooltipState(activeChart, model, metaByIndex);
+                setTooltip((prev) => (sameTooltipState(prev, next) ? prev : next));
+            };
 
             chart = new Chart(canvas, {
                 type: 'line',
                 plugins: [
-                    crosshairPlugin,
+                    activePointHaloPlugin,
                     createRevealPlugin(metaByIndex, getTiming),
                     createEndLabelsPlugin(metaByIndex, getTiming),
                 ],
@@ -528,10 +626,8 @@ export function LineChart({
                     endMs,
                     ticks,
                     rightPadding,
-                    metaByIndex,
-                    formatValue,
                     formatTick,
-                    formatTooltipTitle,
+                    onTooltip,
                 }),
             });
 
@@ -554,6 +650,9 @@ export function LineChart({
                       if (crossedThreshold) {
                           draw();
                       } else {
+                          if (nextWidth !== lastWidth) {
+                              setTooltip(null);
+                          }
                           lastWidth = nextWidth;
                       }
                   });
@@ -567,12 +666,14 @@ export function LineChart({
             window.removeEventListener(THEME_CHANGE_EVENT, draw);
             observer?.disconnect();
             chart?.destroy();
+            setTooltip(null);
         };
-    }, [lines, startMs, endMs, ticks, formatValue, formatTick, formatTooltipTitle, revealKey, reduceMotion]);
+    }, [lines, startMs, endMs, ticks, formatTick, revealKey, reduceMotion]);
 
     return (
         <div className="chart-plot">
             <canvas ref={canvasRef} role="img" aria-label={ariaLabel} />
+            <ChartTooltip tooltip={tooltip} unit={unit} formatNumber={formatNumber} formatTitle={formatTooltipTitle} />
         </div>
     );
 }

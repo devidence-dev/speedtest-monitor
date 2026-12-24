@@ -186,6 +186,21 @@ describe('buildServerLines', () => {
         ]);
     });
 
+    it('names a single server in the tooltip but not at the end of its line', () => {
+        const [line] = buildServerLines({
+            definitions: SPEED_SERIES_DEFS,
+            visibleKeys: ['download'],
+            points: [point({ started_at: '2026-01-15T01:00:00Z', server_id: 10, download_bps: 1_000_000_000 })],
+            slots: [10, null, null],
+            names: new Map([[10, 'Alpha Net']]),
+            startMs,
+            endMs,
+        });
+
+        assert.equal(line.tooltipTitle, 'Alpha Net');
+        assert.equal(line.endLabel, undefined);
+    });
+
     it('hides point dots when a server has more than 24 points', () => {
         const points = Array.from({ length: 25 }, (_, i) =>
             point({

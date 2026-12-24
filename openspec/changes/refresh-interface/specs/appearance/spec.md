@@ -84,12 +84,17 @@ Motion SHALL show what changed. Page sections SHALL rise and fade in turn when a
 
 ### Requirement: Look like glass
 
-Panels, bars, fields, lists that open over the page, and buttons SHALL share one glass look: what is behind them shows through, blurred, and their edge catches light along one diagonal. When the device asks for less transparency or more contrast, they SHALL be opaque.
+Panels, bars, fields, lists and tooltips that open over the page, and buttons SHALL share one glass look: what is behind them shows through, blurred, and their edge catches light along one diagonal. When the device asks for less transparency or more contrast, they SHALL be opaque.
 
 #### Scenario: List over a panel
 
 - **WHEN** the server list opens over the section below it
 - **THEN** that section shows through it, blurred, and every text of the list keeps a contrast of at least 4.5:1
+
+#### Scenario: Tooltip over a chart
+
+- **WHEN** the tooltip of a chart stands over its lines
+- **THEN** the lines show through it, blurred, and every text of the tooltip keeps a contrast of at least 4.5:1
 
 #### Scenario: Lights behind the glass
 
@@ -118,6 +123,25 @@ In the light theme, a surface that warns SHALL be clear white glass, with red on
 #### Scenario: Readable in both themes
 
 - **WHEN** a danger text or button stands over any part of the background, at rest or under the pointer
+- **THEN** its text keeps a contrast of at least 4.5:1
+
+### Requirement: Make signing in and out stand out
+
+"Sign in with Authelia" SHALL look like "Test now". "Sign out" SHALL be a solid button: white with dark text in the dark theme, and blue like "Test now" in the light theme.
+
+#### Scenario: Login page
+
+- **WHEN** a person opens the login page
+- **THEN** "Sign in with Authelia" is the blue button in both themes
+
+#### Scenario: Sign out in each theme
+
+- **WHEN** the reader opens the account panel in the dark theme and then changes to the light one
+- **THEN** "Sign out" is white with dark text first, and blue with white text after
+
+#### Scenario: Readable sign-out button
+
+- **WHEN** "Sign out" stands over any part of the background, at rest or under the pointer
 - **THEN** its text keeps a contrast of at least 4.5:1
 
 ### Requirement: Show a test in progress

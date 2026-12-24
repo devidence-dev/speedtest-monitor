@@ -64,6 +64,15 @@
 - [x] 3.23 Write the contrast tests first in `tokens.test.ts` for the danger text on `--glass-danger` and on the quiet button, and for the white label on the solid button at rest and under the pointer, in both themes. Then add the danger tokens and recipes, and use them in "Remove", "Delete and save", the retention notice, the failure notice, and the login alert. Verify that `npm test` and `scripts/check-tokens.sh` pass.
 - [x] 3.24 Update `docs/design-system.md` and ADR 0009 for the new tokens, tones, and the glow of the danger button. Verify by reading both against `tokens.css`.
 
+### 3.6 Chart tooltip, account panel, and session buttons
+
+- [x] 3.25 Write the tests first in `resources/js/lib/tooltip.test.ts`: one server with solid and dashed lines paired in one column, a dashed line without its solid one, several servers, unknown values left out, the six latency series in three columns, no points, and the place of the box (more room left, more room right, moved inside a narrow chart). Then write `resources/js/lib/tooltip.ts`. Verify that `npm test` passes.
+- [x] 3.26 Replace the painted tooltip of `LineChart` with `ChartTooltip`, and update the crosshair and the pointed test. Verify with `npm run types:check` and in review task 4.2 with one and several servers, both charts, both themes, and a phone width.
+- [x] 3.27 Write the contrast tests first in `tokens.test.ts` for the label of the contrast button at rest and under the pointer, and for the username and "Admin" over the light of the account panel, in both themes. Then add the tokens and recipes, `tone="contrast"` on `Button`, and `tone="primary"` on `ButtonLink`. Verify that `npm test` and `scripts/check-tokens.sh` pass.
+- [x] 3.28 Rebuild the account panel and use the new tones in "Sign out" and "Sign in with Authelia". Verify with `npm run types:check` and in review task 4.2, also for a viewer and a long username.
+- [x] 3.29 Update `docs/design-system.md` for the new tokens, tones, classes, and components. Verify by reading it against the code.
+- [x] 3.30 Run `scripts/validate.sh` and `openspec validate refresh-interface --strict` again. Verify that both pass.
+
 ## 4. Validation
 
 - [x] 4.1 Run `scripts/validate.sh` and `openspec validate refresh-interface --strict`. Fix every finding at its cause. Verify that both pass and record their output. (Note: `betterleaks` failed in Docker only because this is a git worktree whose `.git` file points outside the mounted directory; all other checks, Biome, `gocognit`, `govulncheck`, race tests, 90.3% coverage, 95 JS tests, TypeScript, tokens, and build passed.)

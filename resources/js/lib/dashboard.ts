@@ -14,7 +14,10 @@ export interface XYPoint {
 
 export interface ChartLine {
     key: string;
+    serverId: number;
+    hue: SeriesHue;
     label: string;
+    shortLabel?: string;
     colorToken: SeriesColorToken;
     dashed: boolean;
     isAverage?: boolean;
@@ -28,6 +31,7 @@ export interface ChartLine {
 export interface SeriesDefinition {
     key: string;
     label: string;
+    shortLabel?: string;
     hue: SeriesHue;
     colorToken: SeriesColorToken;
     dashed: boolean;
@@ -72,6 +76,7 @@ export const SPEED_SERIES_DEFS: readonly SeriesDefinition[] = [
     {
         key: 'downloadAvg',
         label: 'Avg. download',
+        shortLabel: 'Avg.',
         hue: 'download',
         colorToken: '--series-download-1',
         dashed: true,
@@ -82,6 +87,7 @@ export const SPEED_SERIES_DEFS: readonly SeriesDefinition[] = [
     {
         key: 'uploadAvg',
         label: 'Avg. upload',
+        shortLabel: 'Avg.',
         hue: 'upload',
         colorToken: '--series-upload-1',
         dashed: true,
@@ -104,6 +110,7 @@ export const LATENCY_SERIES_DEFS: readonly SeriesDefinition[] = [
     {
         key: 'pingJitter',
         label: 'Ping jitter',
+        shortLabel: 'Jitter',
         hue: 'ping',
         colorToken: '--series-ping-1',
         dashed: true,
@@ -122,6 +129,7 @@ export const LATENCY_SERIES_DEFS: readonly SeriesDefinition[] = [
     {
         key: 'downloadJitter',
         label: 'Download jitter',
+        shortLabel: 'Jitter',
         hue: 'download',
         colorToken: '--series-download-1',
         dashed: true,
@@ -140,6 +148,7 @@ export const LATENCY_SERIES_DEFS: readonly SeriesDefinition[] = [
     {
         key: 'uploadJitter',
         label: 'Upload jitter',
+        shortLabel: 'Jitter',
         hue: 'upload',
         colorToken: '--series-upload-1',
         dashed: true,
@@ -271,7 +280,10 @@ export function buildServerLines({
             const values = tests.map(definition.value);
             const line = {
                 key: `${serverId}:${definition.key}`,
+                serverId,
+                hue: definition.hue,
                 label: definition.label,
+                shortLabel: definition.shortLabel,
                 colorToken: seriesColorToken(definition.hue, (slot + 1) as Tone),
                 dashed: definition.dashed,
                 isAverage: Boolean(definition.isAverage),
@@ -296,7 +308,8 @@ export function buildServerLines({
                     points: times.map((x, index) => ({ x, y: values[index] })),
                     showPoints: tests.length <= MAX_VISIBLE_POINTS,
                     showHoverPoint: true,
-                    endLabel: definition.dashed ? undefined : name,
+                    // A single server needs no name on its lines.
+                    endLabel: definition.dashed || names.size < 2 ? undefined : name,
                 },
             ];
         });
