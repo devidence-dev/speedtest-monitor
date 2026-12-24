@@ -57,8 +57,8 @@ Text, semantic status colors, and hairline dividers.
 | `--ink-soft` | Secondary/muted text, placeholders, chart axis labels, and icons. | `text-ink-soft` |
 | `--ink-ground` | Text sitting directly on the page ground (e.g., settings descriptions, dashboard history link). | `text-ink-ground` |
 | `--accent` | Focus rings, active option checks, inline links, active sweep line, and fallback dot/chip color. | `text-accent`, `border-accent` |
-| `--danger` | Error messages, failed badges, and danger button border/text. | `text-danger`, `border-danger` |
-| `--success` | Completed status badge text. | `text-success` |
+| `--danger` | Error messages, failed status marks, danger text, and quiet danger button text. | `text-danger`, `border-danger` |
+| `--success` | Completed check icon in history table rows. | `text-success` |
 | `--status-on` | Active server picker dot and toggle chip tint. | — |
 | `--hairline` | 1px dividers, table row rules, and chart y-axis gridlines. | `border-hairline` |
 
@@ -89,11 +89,10 @@ Translucent surface fills, saturation, blur radii, and toggle chip tinting. Unde
 | `--glass-control` | Fill for controls, plain buttons, fields, segmented tracks, and default badges. | `bg-glass-control` |
 | `--glass-control-hover` | Hover fill for controls, fields, toggle chips, and table rows. | `bg-glass-control-hover` |
 | `--glass-thumb` | Sliding indicator thumb inside `.segmented`. | — |
-| `--glass-well` | Recessed surface (well badges, table header, schedule summary `<dl>`). | `bg-glass-well` |
+| `--glass-well` | Recessed surface (well badges, speed bar track, schedule summary `<dl>`). | `bg-glass-well` |
 | `--glass-popover` | Fill for `.glass-popover`, native `<select>` picker, and Chart.js tooltips. | — |
 | `--glass-hover` | Highlighted option row in popovers, combobox listbox, and native `<select>` picker. | `bg-glass-hover` |
-| `--glass-danger` | Danger panel, danger badge, danger button, login alert, and retention confirmation box. | `bg-glass-danger` |
-| `--glass-success` | Success badge background. | `bg-glass-success` |
+| `--glass-danger` | Fill for `.glass-panel-danger` and `.danger-notice` (clear white glass in light theme). | — |
 | `--glass-saturate` | `backdrop-filter: saturate(...)` multiplier (reduced automatically in light mode via `:root[data-theme="light"]` and `prefers-color-scheme: light`). | — |
 | `--blur-panel` | Backdrop blur radius for panels, bar, popovers, and select picker. | — |
 | `--blur-control` | Backdrop blur radius for buttons and form fields. | — |
@@ -139,9 +138,23 @@ Dedicated palette and ambient glow for `.btn-primary` and the `.lit` wrapper beh
 | `--lit-cyan` | Right-side ambient glow behind `.lit::before`. | — |
 | `--lit-indigo` | Lower-left ambient glow behind `.lit::after`. | — |
 
+### Danger button and notice
+
+Dedicated red glass palette for `.btn-danger`, `.btn-danger-quiet`, `.danger-notice`, and `.glass-panel-danger`. Both danger button tones reuse `--primary-ink` for their solid white label.
+
+| Token | When to use it | Tailwind utility |
+| --- | --- | --- |
+| `--danger-fill` | Solid fill of `.btn-danger` and hovered/focused/active `.btn-danger-quiet`. | — |
+| `--danger-fill-hover` | Hover fill of solid danger buttons. | — |
+| `--danger-quiet` | Resting fill of `.btn-danger-quiet`. | — |
+| `--danger-rim` | Edge border of `.danger-notice`, `.glass-panel-danger`, and resting `.btn-danger-quiet`. | — |
+| `--danger-edge` | Inner 1px border ring of solid danger buttons. | — |
+| `--danger-glow` | Inner soft glow of solid danger buttons. | — |
+| `--danger-drop` | Outer colored shadow base of `--shadow-danger` and `--shadow-danger-active`. | — |
+
 ### Elevation
 
-Three elevation shadows plus the approved primary button glow (at rest and pressed).
+Three elevation shadows plus the approved primary and danger button glows (each at rest and pressed).
 
 | Token | When to use it | Tailwind utility |
 | --- | --- | --- |
@@ -150,6 +163,8 @@ Three elevation shadows plus the approved primary button glow (at rest and press
 | `--shadow-thumb` | Controls, fields, and segmented thumb. | — |
 | `--shadow-primary` | Colored glow beneath `.btn-primary` at rest. | — |
 | `--shadow-primary-active` | Tighter glow beneath `.btn-primary` while pressed. | — |
+| `--shadow-danger` | Colored glow beneath solid danger buttons at rest. | — |
+| `--shadow-danger-active` | Tighter glow beneath solid danger buttons while pressed. | — |
 
 ### Shape
 
@@ -222,8 +237,8 @@ Every primitive is domain-free and styles itself with tokens and recipes from `r
 | Primitive | Purpose | Variants & main props | States covered | CSS recipe class | Where used |
 | --- | --- | --- | --- | --- | --- |
 | `AnimatedNumber` | Smoothly counts a numeric headline value from its previous value using `requestAnimationFrame` and `interpolateCount`. | `value: number \| null`, `format`, `empty = '—'`, `className` | Empty (`null` renders `empty`); respects `useReducedMotion` (snaps immediately). | — | `pages/Dashboard.tsx` |
-| `Badge` | Pill status, metadata, or counter label. | `tone?: 'default' \| 'danger' \| 'success' \| 'well'`, `children`, `className`, `title` | Static tones via Tailwind token utilities. | — | `components/ResultsTable.tsx`, `components/ServersSettingsPanel.tsx`, `layouts/AppLayout.tsx`, `pages/Dashboard.tsx`, `pages/Results/Index.tsx` |
-| `Button` | Action button (`<button type="button">` by default). | `tone?: 'default' \| 'primary' \| 'danger'`, `children`, plus `ButtonHTMLAttributes` | Hover, active (`scale(0.97)` + shadow shift), focus-visible (global outline), disabled (`opacity` or `--primary-off`). Loading handled by caller text + `disabled`. | `btn-glass`, `btn-plain` / `btn-primary` / `btn-danger` | `components/RetentionSettingsPanel.tsx`, `components/ScheduleSettingsPanel.tsx`, `components/ServersSettingsPanel.tsx`, `layouts/AppLayout.tsx`, `pages/Dashboard.tsx` |
+| `Badge` | Pill status, metadata, or counter label. | `tone?: 'default' \| 'well'`, `children`, `className`, `title` | Static tones via Tailwind token utilities. | — | `components/ResultsTable.tsx`, `components/ServersSettingsPanel.tsx`, `layouts/AppLayout.tsx`, `pages/Dashboard.tsx`, `pages/Results/Index.tsx` |
+| `Button` | Action button (`<button type="button">` by default). | `tone?: 'default' \| 'primary' \| 'danger' \| 'danger-quiet'`, `children`, plus `ButtonHTMLAttributes` | Hover, active (`scale(0.97)` + shadow shift), focus-visible (global outline), disabled (`opacity` or `--primary-off`). Loading handled by caller text + `disabled`. | `btn-glass`, `btn-plain` / `btn-primary` / `btn-danger` / `btn-danger-quiet` | `components/RetentionSettingsPanel.tsx`, `components/ScheduleSettingsPanel.tsx`, `components/ServersSettingsPanel.tsx`, `layouts/AppLayout.tsx`, `pages/Dashboard.tsx` |
 | `ButtonLink` | Button-styled link using Inertia `<Link>`, a plain `<a>` when `external`, or a disabled `<span>` when `href` is absent. | `href?: string \| null`, `external?: boolean`, `children`, `className` | Hover, active, focus-visible (global outline), disabled (`aria-disabled="true"` + `pointer-events-none` when no `href`). | `btn-glass`, `btn-plain` | `components/Pagination.tsx`, `pages/Login.tsx` |
 | `Dot` | 8px decorative status light (`aria-hidden="true"`). | `color?: string`, `variant?: 'solid' \| 'halo' \| 'off'`, `live?: boolean` | Pulsing animation when `live` (disabled under reduced motion). | `dot`, `dot-halo`, `dot-off`, `dot-live` | `components/ResultsTable.tsx`, `components/ServerPicker.tsx`, `pages/Dashboard.tsx` |
 | `EnterSection` | Fades and raises a section into place once on mount with stagger. | `index: number`, `children` | Respects `useReducedMotion` (`initial: false`). | — | `pages/Dashboard.tsx`, `pages/Results/Index.tsx`, `pages/Settings.tsx` |
@@ -244,7 +259,7 @@ Every primitive is domain-free and styles itself with tokens and recipes from `r
 - `FailureNotice.tsx` — Danger banner announcing the most recent failed speed test. Uses `GlassPanel`.
 - `LineChart.tsx` — Chart.js line chart with token-resolved colors, crosshair, end labels, and custom left-to-right reveal plugin (Chart.js `animation: false`). Uses no `ui/` primitives.
 - `Pagination.tsx` — Previous / page counter / Next navigation bar. Uses `ButtonLink`.
-- `ResultsTable.tsx` — Horizontally scrollable table of speed test results with status badges and tabular metrics. Uses `Badge`, `Dot`.
+- `ResultsTable.tsx` — Day-grouped speed test history tables in one horizontal scroll container with aligned fixed columns, status icons, manual trigger pills, and download/upload speed bars scaled to the page maximum. Uses `Badge`, `Dot`, and `lib/results.ts`. Its layout is in `resources/css/layout.css`: `.results-scroll`, `.results-table` (with `.results-col-*`, `.results-num`, `.results-error`), and `.speed-meter` (with `-track`, `-fill`, `-value`, and `-download` / `-upload` for the color).
 - `RetentionSettingsPanel.tsx` — Retention policy form (`keep` vs `days`) with two-step deletion confirmation. Uses `SettingsSection`, `Button`, `FieldError`, `SegmentedControl`, `TextField`.
 - `ScheduleSettingsPanel.tsx` — Schedule frequency/time zone/cron form with next-test summary `<dl>`. Uses `SettingsSection`, `Button`, `Select`, `TextField`.
 - `SeriesLegend.tsx` — Toggleable legend chips with solid or dashed line swatches. Uses `ToggleChip`.
@@ -258,7 +273,7 @@ Every primitive is domain-free and styles itself with tokens and recipes from `r
 
 | Need | Use |
 | --- | --- |
-| Primary, default, or destructive action button | `Button` (`tone="primary" \| "default" \| "danger"`) |
+| Primary, default, solid danger, or quiet danger action button | `Button` (`tone="primary" \| "default" \| "danger" \| "danger-quiet"`) |
 | Button that navigates to a URL (or is disabled when URL is null) | `ButtonLink` (`external` for full page loads) |
 | Text or number input with label, hint, and error | `TextField` |
 | Search input with magnifier icon | `SearchField` |
@@ -284,7 +299,7 @@ From [ADR 0009](adr/0009-liquid-glass-design-system.md):
 
 - Add a primitive or component only when a page actually needs it, not in advance.
 - Keep all raw colors, text sizes, radii, and outer elevation shadows inside `resources/css/tokens.css`.
-- Stay within the token limits (checked in review, not by a script): **5 text sizes**, **3 radii**, and **3 elevation shadows** (plus the primary button glow at rest and pressed). A new value either replaces an existing one or documents a reason in the change that adds it.
+- Stay within the token limits (checked in review, not by a script): **5 text sizes**, **3 radii**, and **3 elevation shadows** (plus the primary and danger button glows at rest and pressed). A new value either replaces an existing one or documents a reason in the change that adds it.
 - Define both themes together in one `light-dark()` declaration.
 - Reuse the single glass recipe in `resources/css/glass.css`; variants only set variables.
 - Register a new color token with `@property` if JavaScript reads it via `getComputedStyle`.
@@ -312,9 +327,10 @@ From [ADR 0009](adr/0009-liquid-glass-design-system.md):
 
 Verified in the current codebase:
 
-- **Raw padding, gap, and dimension values in CSS without tokens:** `resources/css/glass.css` uses raw pixel values for padding, gaps, offsets, glow sizes, dot size, and sweep line size; `resources/css/layout.css` uses raw pixel values for shell `max-width` (`1192px`), `.chart-plot` height (`270px`), and `.settings-section` column width and gaps (`260px`, `14px`, `28px`).
+- **Raw padding, gap, and dimension values in CSS without tokens:** `resources/css/glass.css` uses raw pixel values for padding, gaps, offsets, glow sizes, dot size, and sweep line size; `resources/css/layout.css` uses raw pixel values for shell `max-width` (`1192px`), `.chart-plot` height (`270px`), and `.settings-section` column width and gaps (`260px`, `14px`, `28px`), and the column widths, row height, and speed bar sizes of the history table.
+- **Component styles in the primitives layer:** `.results-*` and `.speed-meter*` in `resources/css/layout.css` belong only to `ResultsTable.tsx`. They are there because `scripts/check-tokens.sh` forbids Tailwind arbitrary values.
 - **Settings panels and `ServerCombobox` call the Inertia `router` directly:** `RetentionSettingsPanel.tsx`, `ScheduleSettingsPanel.tsx`, `ServersSettingsPanel.tsx`, and `ServerCombobox.tsx` issue `router.put`, `router.post`, `router.delete`, or `router.get` calls inside the component layer rather than receiving callbacks from `pages/Settings.tsx`.
-- **Recipe helper tokens and raw numbers in `resources/css/glass.css`:** `--glass-rim`, `--ctl-rim`, `--popover-fill`, `--popover-filter`, `--popover-shadow`, and `--popover-scrollbar` are defined inside `:root` in `glass.css` with raw pixel and percentage values. `btn-danger:hover` uses raw `opacity: 0.9`, `.lit::before`/`.lit::after` use raw blur radii and opacities, and `.dot-live` / `.panel-sweep > span` hardcode `1.2s` and `1.5s` animation durations instead of motion tokens.
+- **Recipe helper tokens and raw numbers in `resources/css/glass.css`:** `--glass-rim`, `--ctl-rim`, `--popover-fill`, `--popover-filter`, `--popover-shadow`, and `--popover-scrollbar` are defined inside `:root` in `glass.css` with raw pixel and percentage values. `.lit::before`/`.lit::after` use raw blur radii and opacities, and `.dot-live` / `.panel-sweep > span` hardcode `1.2s` and `1.5s` animation durations instead of motion tokens.
 - **`AccountMenu` trigger in `layouts/AppLayout.tsx` bypasses `Button`:** it renders a raw `<button>` with `btn-glass btn-plain` classes directly because it needs a circular `h-control w-control p-0` button and a `ref` for `Popover`.
 - **`ServerCombobox.tsx` duplicates popover markup instead of using `Popover`:** it renders its own `<m.div className="glass-popover ...">` (full-width listbox with input focus retained via `aria-activedescendant`) and uses a raw `<button>` for its `Close` control.
 - **Direct `AnimatePresence` + `m` usage outside `ui/`:** `pages/Results/Index.tsx` animates the active date filter `Badge`, and `components/ServersSettingsPanel.tsx` animates selected server `<li>` rows directly using `presenceMotion`.

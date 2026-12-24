@@ -24,10 +24,7 @@ export default function Login({ configured, status, autheliaLogoutURL }: Readonl
                     </div>
 
                     {message ? (
-                        <p
-                            role="alert"
-                            className="rounded-control border border-rim bg-glass-danger px-4 py-3 text-label text-danger"
-                        >
+                        <p role="alert" className="danger-notice px-4 py-3 text-label text-danger">
                             {message}
                         </p>
                     ) : null}

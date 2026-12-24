@@ -66,6 +66,7 @@ function SelectedServerList({ selected, busyId, errorFor, onRemove, reduceMotion
                                 {error ? <FieldError>{error}</FieldError> : null}
                             </div>
                             <Button
+                                tone="danger-quiet"
                                 aria-label={`Remove ${serverText(server)}`}
                                 disabled={busyId !== null}
                                 onClick={() => onRemove(server.id)}

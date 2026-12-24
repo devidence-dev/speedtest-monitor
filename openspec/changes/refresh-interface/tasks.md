@@ -57,6 +57,13 @@
 - [x] 3.19 Write the test first for the names of providers. Then use the function wherever a server name is shown. Verify that `npm test` passes.
 - [x] 3.20 History table: a turquoise badge for completed tests, a header strip, softer units and cities, and a highlighted row. Verify with the results feature tests and in review task 4.2.
 
+### 3.5 History table and danger buttons
+
+- [x] 3.21 Write the tests first in `resources/js/lib/results.test.ts`: tests grouped by day in the configured time zone and in the order received, the day label ("Wednesday 23 Dec"), two years with the same day and month kept apart, an empty list, and the share of a value (highest, small, null, highest of zero or none). Then write `resources/js/lib/results.ts`. Verify that `npm test` passes.
+- [x] 3.22 Rebuild `ResultsTable` and the heading of the history as the design says. Remove what no longer has a user (badge tones, tokens, CSS). Verify with `npm run types:check`, Biome, `scripts/check-tokens.sh`, and in review task 4.2 with real data.
+- [x] 3.23 Write the contrast tests first in `tokens.test.ts` for the danger text on `--glass-danger` and on the quiet button, and for the white label on the solid button at rest and under the pointer, in both themes. Then add the danger tokens and recipes, and use them in "Remove", "Delete and save", the retention notice, the failure notice, and the login alert. Verify that `npm test` and `scripts/check-tokens.sh` pass.
+- [x] 3.24 Update `docs/design-system.md` and ADR 0009 for the new tokens, tones, and the glow of the danger button. Verify by reading both against `tokens.css`.
+
 ## 4. Validation
 
 - [x] 4.1 Run `scripts/validate.sh` and `openspec validate refresh-interface --strict`. Fix every finding at its cause. Verify that both pass and record their output. (Note: `betterleaks` failed in Docker only because this is a git worktree whose `.git` file points outside the mounted directory; all other checks, Biome, `gocognit`, `govulncheck`, race tests, 90.3% coverage, 95 JS tests, TypeScript, tokens, and build passed.)

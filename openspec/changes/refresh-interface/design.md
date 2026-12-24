@@ -49,6 +49,14 @@ The Inertia installed is 3.11 (`@inertiajs/react`). Before coding, the implement
 - Props: `date` (the trimmed text) and `dateLabel` (string or null), next to `results` and `timezone`. No schema change.
 - Typing starts again at page 1 and replaces the browser history entry (`router.get` with `replace: true`).
 
+- The table drops the status and trigger columns, the repeated date, and the header strip. "Completed" was the loudest thing of each row and almost never changed, while a drop to 76 Mbps looked like any other row.
+- One `<table>` per day, each with the same fixed column widths: Time 18 %, Server 17 %, Download 21 %, Upload 20 %, Ping, Jitter, and Loss 8 % each. The first header cell is the day. All of them share one horizontal scroll box, with a minimum table width of 1000px.
+- The text of the first and last columns lines up with the title and the date field. Row lines are as wide as the text. The hover fill reaches 12px further on both sides.
+- Rows are 52px high. The figure uses `--size-heading` and the unit `--size-caption`. The bar is up to 84px wide and 5px high, on `--glass-well`, and fades from 22 % of its color to the full `--series-download-1` or `--series-upload-1`.
+- No rule says which test is slow. The bar shows it, so nothing has to be configured. On a page where every test is slow, every bar is long: the figure says it.
+- The title and the number of tests share one line.
+- The owner chose this table in the design canvas on 2026-12-23, over one without bars and one with a chart per day.
+
 ### Settings
 
 - Each section has its title and description in a column on the left and its controls in a panel on the right. On a phone the title goes above.
@@ -67,15 +75,17 @@ The Inertia installed is 3.11 (`@inertiajs/react`). Before coding, the implement
 - Glass follows Moji's shader where CSS can: a rim lit along one diagonal (two inset shadows, strong at the top left, weaker at the bottom right), a soft gloss on the bevel, and stronger color behind the veil. Refraction is left out: only Chromium can bend a backdrop with an SVG filter.
 - The blur of `.glass` sits on a pseudo-element. An element with `backdrop-filter` is the backdrop root of its children, so a list inside a panel could not blur what lies outside that panel.
 - The owner approved the look in a mockup on 2026-12-23. Its values are the source for `tokens.css`.
-- Dark theme: the ground of today with its cyan and blue lights, near-black panels, and a silver rim. Controls have a rim of their own, much weaker, so that they never look white.
+- Dark theme: the ground of today with its cyan and blue lights, deep navy panels, and a silver rim. The first panels were a neutral near-black under a white sheen, and the owner found them grey, so the fill and the sheen are blue. Controls have a rim of their own, much weaker, so that they never look white.
 - Light theme: broad blue bands with soft edges, and more translucent white panels. `saturate` is 1.12 here and 1.9 in the dark theme, because more turns the blue into neon.
 - Lights: 6 to 10 radial gradients on one layer behind the content, in three hues, one per cell of a 3 by 4 grid at a random place in it. They are chosen once per load and do not move, so they cost no animation frames. Their strength is limited by the contrast of the text over them.
 - Series and server buttons take the color of their line: tinted glass with a colored edge in the dark theme, a soft tint without an edge and colored text in the light one. One color for all was tried in turquoise and in blue, and fought with the color of the series.
 - "Test now" and the Save buttons are panes of tinted glass whose edge glows in their own hue, without a bevel. "Test now" has two small lights behind it.
+- Danger buttons follow the same recipe in red. `tone="danger"` is always solid and is only for "Delete and save". `tone="danger-quiet"` is for "Remove": up to ten solid red buttons in a list would compete with Save.
+- In the light theme, `--glass-danger` is white glass. The pink fill was almost opaque, so nothing showed through it, and the owner rejected it. Red stays in the text, the icon, and the edge (`--danger-rim`).
 - The navigation has no container, only a mark on the current page, and one icon per page.
 - Status: completed tests are turquoise (`--success`), as in the owner's dependency report. All server dots share one green.
 - Light series palette, checked per chart on the blue panel: the tones of a color differ by at least 15 for normal vision and 11 with color blindness. The third tone has a contrast under 3:1, so it relies on the name at the end of the line and the tooltip.
-- No sixth text size, fourth radius, or fourth elevation shadow. The glow of the primary button has its own two (ADR 0009). Text contrast is at least 4.5:1 in both themes.
+- No sixth text size, fourth radius, or fourth elevation shadow. The glow of the primary button and that of the danger button have their own two each (ADR 0009). Text contrast is at least 4.5:1 in both themes.
 
 ## Alternatives
 

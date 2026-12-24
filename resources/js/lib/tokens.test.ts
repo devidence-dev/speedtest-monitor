@@ -136,7 +136,11 @@ function themeContrastFailures(css: string, theme: Theme): string[] {
     const well = parseColor(extractLightDark(css, '--glass-well')[theme]);
     const primary = parseColor(extractLightDark(css, '--primary')[theme]);
     const success = parseColor(extractLightDark(css, '--success')[theme]);
-    const successBg = parseColor(extractLightDark(css, '--glass-success')[theme]);
+    const danger = parseColor(extractLightDark(css, '--danger')[theme]);
+    const glassDanger = parseColor(extractLightDark(css, '--glass-danger')[theme]);
+    const dangerFill = parseColor(extractLightDark(css, '--danger-fill')[theme]);
+    const dangerFillHover = parseColor(extractLightDark(css, '--danger-fill-hover')[theme]);
+    const dangerQuiet = parseColor(extractLightDark(css, '--danger-quiet')[theme]);
     const statusOn = parseColor(extractLightDark(css, '--status-on')[theme]);
 
     const failures: string[] = [];
@@ -146,7 +150,10 @@ function themeContrastFailures(css: string, theme: Theme): string[] {
         const popoverBg = composite(popover, backdrop.color);
         const wellBg = composite(well, panelBg);
         const primaryBg = composite(primary, panelBg);
-        const successBadgeBg = composite(successBg, panelBg);
+        const dangerNoticeBg = composite(glassDanger, panelBg);
+        const dangerQuietBg = composite(dangerQuiet, panelBg);
+        const dangerFillBg = composite(dangerFill, panelBg);
+        const dangerFillHoverBg = composite(dangerFillHover, panelBg);
         const chip =
             theme === 'light'
                 ? {
@@ -169,7 +176,15 @@ function themeContrastFailures(css: string, theme: Theme): string[] {
                 fg: primaryInk,
                 bg: composite(primaryHover, panelBg),
             },
-            { name: `success badge (${backdrop.label})`, fg: success, bg: successBadgeBg },
+            { name: `--success on panel (${backdrop.label})`, fg: success, bg: panelBg },
+            { name: `--danger on --glass-danger (${backdrop.label})`, fg: danger, bg: dangerNoticeBg },
+            { name: `--danger on quiet button (${backdrop.label})`, fg: danger, bg: dangerQuietBg },
+            { name: `danger solid label (${backdrop.label})`, fg: primaryInk, bg: dangerFillBg },
+            {
+                name: `danger solid label under the pointer (${backdrop.label})`,
+                fg: primaryInk,
+                bg: dangerFillHoverBg,
+            },
             { name: `server chip (${backdrop.label})`, fg: chip.fg, bg: chip.bg },
         ];
 
@@ -187,13 +202,20 @@ function themeContrastFailures(css: string, theme: Theme): string[] {
 describe('tokens.css contrast and definitions', () => {
     const css = readFileSync(TOKENS_PATH, 'utf8');
 
-    it('defines required glass, rim, status, light hue, and primary tokens', () => {
+    it('defines required glass, rim, status, light hue, primary, and danger tokens', () => {
         for (const token of [
             '--glass-popover',
             '--glass-well',
             '--glass-hover',
             '--success',
-            '--glass-success',
+            '--glass-danger',
+            '--danger-fill',
+            '--danger-fill-hover',
+            '--danger-quiet',
+            '--danger-rim',
+            '--danger-edge',
+            '--danger-glow',
+            '--danger-drop',
             '--status-on',
             '--ctl-edge',
             '--ctl-top',
@@ -209,9 +231,11 @@ describe('tokens.css contrast and definitions', () => {
         ]) {
             extractLightDark(css, token);
         }
+        extractColor(css, '--shadow-danger');
+        extractColor(css, '--shadow-danger-active');
     });
 
-    it('has at least 4.5:1 contrast for ink, soft ink, primary, success, and chips across grounds and lights', () => {
+    it('has at least 4.5:1 contrast for ink, soft ink, primary, danger, success, and chips across grounds and lights', () => {
         const failures = [...themeContrastFailures(css, 'light'), ...themeContrastFailures(css, 'dark')];
         assert.deepEqual(failures, [], failures.join('\n'));
     });

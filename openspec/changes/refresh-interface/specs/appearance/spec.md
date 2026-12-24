@@ -101,6 +101,25 @@ Panels, bars, fields, lists that open over the page, and buttons SHALL share one
 - **WHEN** the device asks for less transparency
 - **THEN** the list, the fields, the buttons, and the panels are opaque, and no lights are shown
 
+### Requirement: Mark danger without losing the glass
+
+In the light theme, a surface that warns SHALL be clear white glass, with red only in its text, its icon, and its edge, and never a pink fill. The button that deletes data for good SHALL be solid red glass. A button that removes something the reader can add again SHALL be quiet glass with red text, and SHALL turn solid red under the pointer, with keyboard focus, and while pressed.
+
+#### Scenario: Remove a server
+
+- **WHEN** the reader points at "Remove" in the list of servers, or reaches it with the keyboard
+- **THEN** that button turns solid red with white text, and the other ones stay quiet
+
+#### Scenario: Confirm a deletion
+
+- **WHEN** the settings ask to confirm that results will be deleted
+- **THEN** "Delete and save" is solid red, and in the light theme the notice around it is clear glass
+
+#### Scenario: Readable in both themes
+
+- **WHEN** a danger text or button stands over any part of the background, at rest or under the pointer
+- **THEN** its text keeps a contrast of at least 4.5:1
+
 ### Requirement: Show a test in progress
 
 While a test runs, a line SHALL sweep across the latest test panel and its dot SHALL pulse. Popovers SHALL fade and scale, and server rows and filter chips SHALL enter and leave.

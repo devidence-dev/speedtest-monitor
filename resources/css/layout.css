@@ -10,12 +10,123 @@
     height: 270px;
 }
 
-/* A line under each row that stays straight where the row has round ends. */
-.results-row:not(:last-child) td {
+/* One scroll box holds one table per day so columns align across days while hover fills extend 12px past the text. */
+.results-scroll {
+    margin: 0 -12px;
+    padding: 0 12px;
+    overflow-x: auto;
+}
+.results-table {
+    width: calc(100% + 24px);
+    min-width: 1000px;
+    margin: 0 -12px;
+    table-layout: fixed;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: var(--size-label);
+    line-height: 20px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+.results-table + .results-table {
+    margin-top: 28px;
+}
+.results-table thead th {
+    padding: 0 12px 10px;
+    text-align: left;
+    vertical-align: bottom;
+    font-size: var(--size-caption);
+    font-weight: 500;
+    color: var(--ink-soft);
+}
+.results-table thead th:first-child {
+    font-size: var(--size-label);
+    font-weight: 600;
+    color: var(--ink);
+}
+.results-table th.results-num,
+.results-table td.results-num {
+    text-align: right;
+}
+.results-col-time {
+    width: 18%;
+}
+.results-col-server {
+    width: 17%;
+}
+.results-col-download {
+    width: 21%;
+}
+.results-col-upload {
+    width: 20%;
+}
+.results-col-metric {
+    width: 8%;
+}
+.results-table td,
+.results-table tbody th {
+    height: 52px;
+    padding: 0 12px;
+    vertical-align: middle;
+    font-size: var(--size-label);
+    font-weight: 400;
+    color: var(--ink);
     background-image: linear-gradient(var(--hairline), var(--hairline));
     background-repeat: no-repeat;
-    background-position: 0 100%;
     background-size: 100% 1px;
+    background-position: 0 0;
+    transition: background-color var(--motion-quick);
+}
+.results-table tbody th {
+    background-size: calc(100% - 12px) 1px;
+    background-position: 100% 0;
+    border-start-start-radius: var(--radius-control);
+    border-end-start-radius: var(--radius-control);
+}
+.results-table td:last-child {
+    background-size: calc(100% - 12px) 1px;
+    border-start-end-radius: var(--radius-control);
+    border-end-end-radius: var(--radius-control);
+}
+.results-table td.results-error {
+    padding-block: 10px;
+    white-space: normal;
+    color: var(--ink-soft);
+}
+.results-table tbody tr:hover > * {
+    background-color: var(--glass-control-hover);
+}
+
+.speed-meter {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 14px;
+}
+.speed-meter-track {
+    flex: 1;
+    max-width: 84px;
+    height: 5px;
+    border-radius: var(--radius-round);
+    background: var(--glass-well);
+    overflow: hidden;
+}
+.speed-meter-fill {
+    display: block;
+    height: 100%;
+    border-radius: var(--radius-round);
+    background: linear-gradient(90deg, color-mix(in srgb, var(--meter-color) 22%, transparent), var(--meter-color));
+}
+.speed-meter-download {
+    --meter-color: var(--series-download-1);
+}
+.speed-meter-upload {
+    --meter-color: var(--series-upload-1);
+}
+.speed-meter-value {
+    flex: none;
+    width: 88px;
+    text-align: right;
 }
 
 .settings-section {

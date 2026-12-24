@@ -21,7 +21,40 @@ The history SHALL list all recorded tests, newest first, 25 per page, with their
 - **WHEN** no test was ever recorded
 - **THEN** the history says that there are no results yet
 
+#### Scenario: Status and trigger at a glance
+
+- **WHEN** the list holds a completed scheduled test, a completed manual test, and a failed test
+- **THEN** a completed test shows a check that a screen reader reads as "Completed", the manual one also says "Manual", the scheduled one has no trigger label, and the failed one shows the word "Failed" and its error in place of its values
+
 ## ADDED Requirements
+
+### Requirement: Group tests by day
+
+The history SHALL group the tests of a page by their day in the configured time zone. Each group SHALL start with the weekday and the date, and its rows SHALL show only the time.
+
+#### Scenario: Page with two days
+
+- **WHEN** a page holds tests of 23 and 22 December 2026
+- **THEN** the tests stand under "Wednesday 23 Dec" and "Tuesday 22 Dec", newest first, and the columns of both groups line up
+
+#### Scenario: Day in the configured time zone
+
+- **WHEN** a test started at 2026-12-24 02:00 UTC and the configured time zone is America/Guayaquil
+- **THEN** it stands under "Wednesday 23 Dec" at 21:00
+
+### Requirement: Make a drop in speed visible
+
+The download and the upload of each completed test SHALL be shown as a large figure with a small unit, next to a bar in the color that the dashboard gives to that direction. The length of a bar SHALL be the share of the highest value of its column on the page. The bars SHALL be hidden from screen readers, which read the figures.
+
+#### Scenario: Slow test
+
+- **WHEN** the highest download of the page is 1,443 Mbps and a test measured 76 Mbps
+- **THEN** the bar of that test is about 5 % long, and its figure says "76 Mbps"
+
+#### Scenario: No value
+
+- **WHEN** a test is running, or a completed test has no upload value
+- **THEN** the missing value is "—", without a bar
 
 ### Requirement: Filter by date
 

@@ -1,7 +1,7 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-    tone?: 'default' | 'primary' | 'danger';
+    tone?: 'default' | 'primary' | 'danger' | 'danger-quiet';
     children: ReactNode;
 }
 
@@ -9,6 +9,7 @@ const TONE_CLASS: Record<NonNullable<ButtonProps['tone']>, string> = {
     default: 'btn-plain',
     primary: 'btn-primary',
     danger: 'btn-danger',
+    'danger-quiet': 'btn-danger-quiet',
 };
 
 export function Button({ type = 'button', tone = 'default', className, children, ...props }: Readonly<ButtonProps>) {

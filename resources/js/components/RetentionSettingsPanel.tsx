@@ -137,12 +137,7 @@ export function RetentionSettingsPanel({
                 {mode === 'keep' && error ? <FieldError>{error}</FieldError> : null}
 
                 {confirmation ? (
-                    <div
-                        ref={noticeRef}
-                        role="alert"
-                        tabIndex={-1}
-                        className="flex flex-col gap-3 rounded-control border border-danger bg-glass-danger p-4"
-                    >
+                    <div ref={noticeRef} role="alert" tabIndex={-1} className="danger-notice flex flex-col gap-3 p-4">
                         <p className="text-label font-semibold text-danger">
                             {formatRetentionConfirmation(confirmation.count, confirmation.days)}
                         </p>

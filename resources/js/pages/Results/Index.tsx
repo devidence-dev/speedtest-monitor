@@ -156,30 +156,28 @@ export default function Index({ results, timezone, date, dateLabel }: Readonly<R
 
             <EnterSection index={0}>
                 <GlassPanel className="p-4 md:p-6">
-                    <div className="mb-3.5 flex flex-wrap items-start justify-between gap-3">
-                        <div className="flex flex-col gap-2">
+                    <div className="mb-2 flex flex-wrap items-start justify-between gap-3">
+                        <div className="flex flex-wrap items-baseline gap-3 sm:pt-2">
                             <h1 className="text-heading font-bold tracking-tight text-ink">History</h1>
-                            <div className="flex min-h-7 flex-wrap items-center gap-1.5">
-                                <Badge tone="well">
-                                    <span className="tabular-nums">{formatTestCount(results.total)}</span>
-                                </Badge>
-                                <AnimatePresence initial={false}>
-                                    {dateLabel ? (
-                                        <m.span
-                                            key={dateLabel}
-                                            className="inline-flex"
-                                            {...presenceMotion(reduceMotion, {
-                                                enter: { y: 4 },
-                                                leave: { y: -4 },
-                                                duration: MOTION_DURATIONS.chip,
-                                                ease: MOTION_EASE.enter,
-                                            })}
-                                        >
-                                            <Badge tone="well">{dateLabel}</Badge>
-                                        </m.span>
-                                    ) : null}
-                                </AnimatePresence>
-                            </div>
+                            <span className="text-label text-ink-soft tabular-nums">
+                                {formatTestCount(results.total)}
+                            </span>
+                            <AnimatePresence initial={false}>
+                                {dateLabel ? (
+                                    <m.span
+                                        key={dateLabel}
+                                        className="inline-flex"
+                                        {...presenceMotion(reduceMotion, {
+                                            enter: { y: 4 },
+                                            leave: { y: -4 },
+                                            duration: MOTION_DURATIONS.chip,
+                                            ease: MOTION_EASE.enter,
+                                        })}
+                                    >
+                                        <Badge tone="well">{dateLabel}</Badge>
+                                    </m.span>
+                                ) : null}
+                            </AnimatePresence>
                         </div>
 
                         <div className="flex w-full flex-col gap-1.5 sm:w-80">

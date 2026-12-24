@@ -128,16 +128,15 @@
     --series-ping-3: light-dark(#2dbb9f, #03755d);
 
     /* Glass */
-    --glass-panel: light-dark(rgb(255 255 255 / 0.54), rgb(20 26 35 / 0.62));
-    --glass-bar: light-dark(rgb(255 255 255 / 0.46), rgb(26 33 43 / 0.5));
+    --glass-panel: light-dark(rgb(255 255 255 / 0.54), rgb(8 17 34 / 0.6));
+    --glass-bar: light-dark(rgb(255 255 255 / 0.46), rgb(12 23 44 / 0.5));
     --glass-control: light-dark(rgb(255 255 255 / 0.5), rgb(90 115 150 / 0.07));
     --glass-control-hover: light-dark(rgb(255 255 255 / 0.78), rgb(90 115 150 / 0.14));
     --glass-thumb: light-dark(rgb(255 255 255 / 0.92), rgb(70 105 160 / 0.17));
     --glass-well: light-dark(rgb(30 95 160 / 0.09), rgb(0 0 0 / 0.24));
-    --glass-popover: light-dark(rgb(238 247 255 / 0.8), rgb(20 27 37 / 0.78));
+    --glass-popover: light-dark(rgb(238 247 255 / 0.8), rgb(11 21 40 / 0.78));
     --glass-hover: light-dark(rgb(20 100 215 / 0.11), rgb(150 185 235 / 0.13));
-    --glass-danger: light-dark(rgb(255 231 229 / 0.86), rgb(255 69 58 / 0.18));
-    --glass-success: light-dark(rgb(10 170 195 / 0.18), rgb(22 203 231 / 0.18));
+    --glass-danger: light-dark(rgb(255 255 255 / 0.54), rgb(255 69 58 / 0.18));
     --glass-saturate: 1.9;
 
     /* Silver rim: panels, bar, popovers */
@@ -155,7 +154,7 @@
 
     --edge: light-dark(rgb(11 27 37 / 0.1), rgb(0 0 0 / 0.35));
     --shine: light-dark(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.09));
-    --sheen: light-dark(rgb(255 255 255 / 0.35), rgb(255 255 255 / 0.07));
+    --sheen: light-dark(rgb(255 255 255 / 0.35), rgb(90 155 255 / 0.06));
     --shade: light-dark(rgb(25 90 155 / 0.28), rgb(0 0 0 / 0.55));
     --blur-panel: 26px;
     --blur-control: 14px;
@@ -174,16 +173,27 @@
     --lit-cyan: #38c6ff;
     --lit-indigo: light-dark(#7f8cff, #4a5cff);
 
+    /* Danger button and notice (Delete and save, Remove, alerts) */
+    --danger-fill: light-dark(rgb(212 0 34 / 0.88), rgb(234 24 48 / 0.84));
+    --danger-fill-hover: light-dark(rgb(192 0 30 / 0.92), rgb(196 12 40 / 0.88));
+    --danger-quiet: light-dark(rgb(255 255 255 / 0.34), rgb(255 40 80 / 0.13));
+    --danger-rim: light-dark(rgb(200 10 40 / 0.34), rgb(255 110 150 / 0.32));
+    --danger-edge: light-dark(rgb(255 176 190 / 0.75), rgb(255 128 170 / 0.6));
+    --danger-glow: light-dark(rgb(255 96 116 / 0.6), rgb(255 84 140 / 0.6));
+    --danger-drop: light-dark(rgb(214 0 40 / 0.7), rgb(255 30 90 / 0.8));
+
     /* Series and server toggle chip tinting (light theme mixes over soft white) */
     --toggle-light-base: rgb(255 255 255 / 0.74);
     --toggle-light-ink-mix: #0b1520;
 
-    /* Elevation: panels rest on the ground, popovers float over content. The primary glow is the approved look of that button. */
+    /* Elevation: panels rest on the ground, popovers float over content. The primary and danger glows are the approved look of those buttons. */
     --shadow-panel: 0 14px 32px -18px var(--shade);
     --shadow-popover: 0 20px 44px -16px var(--shade);
     --shadow-thumb: 0 4px 12px -5px var(--shade);
     --shadow-primary: 0 10px 26px -12px var(--primary-drop);
     --shadow-primary-active: 0 3px 10px -5px var(--primary-drop);
+    --shadow-danger: 0 10px 24px -12px var(--danger-drop);
+    --shadow-danger-active: 0 3px 10px -5px var(--danger-drop);
 
     /* Shape: a control, a panel, and fully round */
     --radius-control: 12px;
@@ -237,8 +247,10 @@
         --glass-thumb: light-dark(#ffffff, #40525f);
         --glass-well: light-dark(#e6ecf2, #1b2835);
         --glass-popover: light-dark(#ffffff, #101c28);
-        --glass-danger: light-dark(#ffe3e1, #45191b);
-        --glass-success: light-dark(#dff7fa, #0f363d);
+        --glass-danger: light-dark(#ffffff, #45191b);
+        --danger-fill: light-dark(#c8001f, #d41830);
+        --danger-fill-hover: light-dark(#b0001b, #b80c28);
+        --danger-quiet: light-dark(#f1f5f9, #3b1820);
         --primary: light-dark(#0a4fcc, #0a52d8);
         --primary-hover: light-dark(#0844b8, #084ac8);
         --primary-off: light-dark(#d3e2f5, #14304f);
