@@ -21,7 +21,7 @@ export function updateRevealStarts(
 ): RevealState {
     const starts = new Map<string, number>();
 
-    if (!previous || previous.revealKey !== revealKey) {
+    if (previous?.revealKey !== revealKey) {
         assignStaggered(starts, keys, nowMs);
         return { revealKey, starts };
     }
