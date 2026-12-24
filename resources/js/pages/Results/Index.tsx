@@ -142,7 +142,12 @@ export default function Index({ results, timezone, date, dateLabel }: Readonly<R
         debouncerRef.current?.schedule(next);
     };
 
-    const showHint = date !== '' && dateLabel === null;
+    let statusText = '';
+    if (filterFailed) {
+        statusText = FILTER_FAILED_MESSAGE;
+    } else if (date !== '' && dateLabel === null) {
+        statusText = INVALID_DATE_HINT;
+    }
 
     return (
         <>
@@ -209,9 +214,7 @@ export default function Index({ results, timezone, date, dateLabel }: Readonly<R
                                     className="min-h-11 w-full rounded-round border border-hairline bg-glass-well py-0 pr-4 pl-10 text-label text-ink placeholder:text-ink-soft focus:border-accent"
                                 />
                             </label>
-                            <p className="min-h-5 pl-3.5 text-caption text-ink-soft" role="status">
-                                {filterFailed ? FILTER_FAILED_MESSAGE : showHint ? INVALID_DATE_HINT : ''}
-                            </p>
+                            <output className="block min-h-5 pl-3.5 text-caption text-ink-soft">{statusText}</output>
                         </div>
                     </div>
 

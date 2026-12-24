@@ -56,7 +56,7 @@ describe('theme helpers', () => {
         assert.ok(script.includes(THEME_STORAGE_KEY), 'inline script must use THEME_STORAGE_KEY');
         assert.ok(script.includes("'light'") || script.includes('"light"'), 'inline script must handle light');
         assert.ok(script.includes("'dark'") || script.includes('"dark"'), 'inline script must handle dark');
-        assert.ok(script.includes('data-theme'), 'inline script must set data-theme');
+        assert.ok(script.includes('dataset.theme'), 'inline script must set data-theme');
         assert.ok(script.includes('try') && script.includes('catch'), 'inline script must guard blocked storage');
     });
 });

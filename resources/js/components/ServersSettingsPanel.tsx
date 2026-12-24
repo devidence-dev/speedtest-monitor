@@ -73,6 +73,13 @@ function optionDetail(option: PickerOption): string {
     return parts.filter(Boolean).join(' · ');
 }
 
+function optionAction(option: PickerOption, busy: boolean): string {
+    if (option.selected) {
+        return '✓ Selected';
+    }
+    return busy ? 'Adding…' : 'Add';
+}
+
 interface ComboboxOptionRowProps {
     option: PickerOption;
     optionId: string;
@@ -92,7 +99,6 @@ function ComboboxOptionRow({
     onSelect,
     onHover,
 }: Readonly<ComboboxOptionRowProps>) {
-    const actionLabel = option.selected ? '✓ Selected' : busy ? 'Adding…' : 'Add';
     const classes = [
         'flex w-full items-center justify-between gap-3 rounded-control px-3 py-2 text-left transition-colors',
         option.disabled ? 'cursor-default' : 'cursor-pointer hover:bg-glass-well',
@@ -141,7 +147,7 @@ function ComboboxOptionRow({
                         : 'shrink-0 text-label font-semibold text-accent'
                 }
             >
-                {actionLabel}
+                {optionAction(option, busy)}
             </span>
         </div>
     );
@@ -211,9 +217,7 @@ function ComboboxListbox({
             </div>
 
             <div className="flex items-center justify-between gap-2 px-3 pt-2 pb-1">
-                <span className="text-caption text-ink-soft" role="status">
-                    {statusNote ?? 'Closest first'}
-                </span>
+                <output className="text-caption text-ink-soft">{statusNote ?? 'Closest first'}</output>
                 <button
                     type="button"
                     onMouseDown={(event) => event.preventDefault()}

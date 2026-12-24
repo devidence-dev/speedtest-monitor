@@ -79,11 +79,12 @@ export function ScheduleSettingsPanel({ schedule }: Readonly<ScheduleSettingsPan
             ? 'No test scheduled'
             : schedule.next.map((instant) => formatDateTime(instant, schedule.timezone)).join(' · ');
 
-    const noteText = isDirty
-        ? 'Unsaved changes. The figures describe the saved schedule.'
-        : saved
-          ? 'Schedule saved.'
-          : '';
+    let noteText = '';
+    if (isDirty) {
+        noteText = 'Unsaved changes. The figures describe the saved schedule.';
+    } else if (saved) {
+        noteText = 'Schedule saved.';
+    }
 
     return (
         <section className="settings-section border-t border-hairline pt-5" aria-labelledby="settings-schedule-heading">

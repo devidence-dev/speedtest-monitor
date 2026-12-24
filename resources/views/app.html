@@ -4,7 +4,17 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <link rel="icon" href="/favicon.ico">
-        <script>(function(){try{var t=localStorage.getItem('speedtest.theme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t);}}catch(e){}})();</script>
+        <script>
+            // Before the first paint, so the other theme never shows. Same key and values as lib/theme.ts.
+            try {
+                const theme = localStorage.getItem('speedtest.theme');
+                if (theme === 'light' || theme === 'dark') {
+                    document.documentElement.dataset.theme = theme;
+                }
+            } catch {
+                // The browser blocks storage: follow the device.
+            }
+        </script>
         {{viteReactRefresh}}
         {{vite "resources/js/app.tsx" (print "resources/js/pages/" .Component ".tsx")}}
         {{.Head}}

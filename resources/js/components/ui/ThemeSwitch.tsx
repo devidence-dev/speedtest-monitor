@@ -60,15 +60,15 @@ function ThemeIcon({ theme }: Readonly<{ theme: Theme }>) {
 }
 
 export function ThemeSwitch({ className }: Readonly<{ className?: string }>) {
-    const [theme, setLocalTheme] = useState<Theme>(() => readStoredTheme());
+    const [selected, setSelected] = useState<Theme>(() => readStoredTheme());
     const reduceMotion = useReducedMotion() ?? false;
 
     const handleSelect = (next: Theme) => {
-        setLocalTheme(next);
+        setSelected(next);
         setTheme(next, { reduceMotion });
     };
 
-    const activeIndex = OPTIONS.findIndex((option) => option.value === theme);
+    const activeIndex = OPTIONS.findIndex((option) => option.value === selected);
     const style = {
         '--count': OPTIONS.length,
         '--index': Math.max(0, activeIndex),
@@ -82,7 +82,7 @@ export function ThemeSwitch({ className }: Readonly<{ className?: string }>) {
                     key={option.value}
                     type="button"
                     aria-label={option.label}
-                    aria-pressed={theme === option.value}
+                    aria-pressed={selected === option.value}
                     title={option.label}
                     onClick={() => handleSelect(option.value)}
                 >

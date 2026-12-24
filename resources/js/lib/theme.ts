@@ -47,9 +47,9 @@ export function applyThemeAttribute(theme: Theme): void {
     }
     const attr = themeAttribute(theme);
     if (attr === null) {
-        document.documentElement.removeAttribute('data-theme');
+        delete document.documentElement.dataset.theme;
     } else {
-        document.documentElement.setAttribute('data-theme', attr);
+        document.documentElement.dataset.theme = attr;
     }
 }
 

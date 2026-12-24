@@ -77,11 +77,12 @@ export function RetentionSettingsPanel({
         submit({ days: confirmation.days, confirmed_count: confirmation.count });
     };
 
-    const noteText = saved
-        ? 'Retention saved.'
-        : mode === 'days'
-          ? 'You confirm the exact number before anything is deleted.'
-          : '';
+    let noteText = '';
+    if (saved) {
+        noteText = 'Retention saved.';
+    } else if (mode === 'days') {
+        noteText = 'You confirm the exact number before anything is deleted.';
+    }
 
     return (
         <section
