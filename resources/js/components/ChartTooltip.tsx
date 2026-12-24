@@ -1,15 +1,6 @@
 import { useLayoutEffect, useRef } from 'react';
-import { placeTooltip, type TooltipContent } from '../lib/tooltip';
+import { type ChartTooltipState, placeTooltip } from '../lib/tooltip';
 import { LineSample } from './SeriesLegend';
-
-export interface ChartTooltipState {
-    x: number;
-    chartWidth: number;
-    plotTop: number;
-    plotBottom: number;
-    timestampMs: number;
-    content: TooltipContent;
-}
 
 export interface ChartTooltipProps {
     tooltip: ChartTooltipState | null;

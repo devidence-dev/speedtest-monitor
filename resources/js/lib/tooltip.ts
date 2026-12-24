@@ -124,12 +124,7 @@ export function placeTooltip(
 }
 
 /** The moment closest to a target. Averages have extra points at both ends of the range, which are not tests. */
-export function nearestTest(
-    moments: readonly number[],
-    targetMs: number,
-    startMs: number,
-    endMs: number,
-): number | null {
+function nearestTest(moments: readonly number[], targetMs: number, startMs: number, endMs: number): number | null {
     let nearest: number | null = null;
     for (const moment of moments) {
         if (moment === startMs || moment === endMs) {
@@ -140,4 +135,47 @@ export function nearestTest(
         }
     }
     return nearest;
+}
+
+/** The point of each line at the test closest to a target. A line without a value there has none. */
+export function itemsAtNearestTest(
+    lines: readonly (readonly { x: number; y: number | null }[])[],
+    targetMs: number,
+    startMs: number,
+    endMs: number,
+): { line: number; index: number }[] {
+    const moments = lines.flatMap((points) => points.filter((point) => point.y !== null).map((point) => point.x));
+    const moment = nearestTest(moments, targetMs, startMs, endMs);
+    return lines.flatMap((points, line) => {
+        const index = points.findIndex((point) => point.x === moment && point.y !== null);
+        return index < 0 ? [] : [{ line, index }];
+    });
+}
+
+export interface ChartTooltipState {
+    x: number;
+    chartWidth: number;
+    plotTop: number;
+    plotBottom: number;
+    timestampMs: number;
+    content: TooltipContent;
+}
+
+export function sameTooltipState(a: ChartTooltipState | null, b: ChartTooltipState | null): boolean {
+    if (a === b) {
+        return true;
+    }
+    if (!a || !b) {
+        return false;
+    }
+    if (
+        a.x !== b.x ||
+        a.chartWidth !== b.chartWidth ||
+        a.plotTop !== b.plotTop ||
+        a.plotBottom !== b.plotBottom ||
+        a.timestampMs !== b.timestampMs
+    ) {
+        return false;
+    }
+    return JSON.stringify(a.content) === JSON.stringify(b.content);
 }

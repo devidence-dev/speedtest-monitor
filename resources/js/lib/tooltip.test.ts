@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { buildTooltip, nearestTest, placeTooltip, TOOLTIP_GAP } from './tooltip.ts';
+import { buildTooltip, itemsAtNearestTest, placeTooltip, sameTooltipState, TOOLTIP_GAP } from './tooltip.ts';
 
 describe('buildTooltip', () => {
     it('returns null when there are no points or all values are unknown', () => {
@@ -349,14 +349,38 @@ describe('placeTooltip', () => {
     });
 });
 
-describe('nearestTest', () => {
+describe('itemsAtNearestTest', () => {
+    const solid = [
+        { x: 20, y: 1 },
+        { x: 60, y: null },
+    ];
+    const average = [0, 20, 60, 100].map((x) => ({ x, y: 2 }));
+
     it('skips the end points of the averages', () => {
-        assert.equal(nearestTest([0, 20, 60, 100], 2, 0, 100), 20);
-        assert.equal(nearestTest([0, 20, 60, 100], 99, 0, 100), 60);
-        assert.equal(nearestTest([0, 20, 60, 100], 45, 0, 100), 60);
+        assert.deepEqual(itemsAtNearestTest([solid, average], 2, 0, 100), [
+            { line: 0, index: 0 },
+            { line: 1, index: 1 },
+        ]);
+        assert.deepEqual(itemsAtNearestTest([average], 99, 0, 100), [{ line: 0, index: 2 }]);
     });
 
-    it('returns null without tests', () => {
-        assert.equal(nearestTest([0, 100], 50, 0, 100), null);
+    it('leaves out a line without a value at that moment', () => {
+        assert.deepEqual(itemsAtNearestTest([solid, average], 55, 0, 100), [{ line: 1, index: 2 }]);
+    });
+
+    it('returns nothing without tests', () => {
+        assert.deepEqual(itemsAtNearestTest([[{ x: 0, y: 2 }]], 50, 0, 100), []);
+    });
+});
+
+describe('sameTooltipState', () => {
+    const state = { x: 1, chartWidth: 300, plotTop: 0, plotBottom: 200, timestampMs: 5, content: { groups: [] } };
+
+    it('is true for equal content and false once something moves or changes', () => {
+        assert.equal(sameTooltipState(state, { ...state }), true);
+        assert.equal(sameTooltipState(null, null), true);
+        assert.equal(sameTooltipState(state, null), false);
+        assert.equal(sameTooltipState(state, { ...state, chartWidth: 280 }), false);
+        assert.equal(sameTooltipState(state, { ...state, content: { groups: [{ serverId: 1, columns: [] }] } }), false);
     });
 });

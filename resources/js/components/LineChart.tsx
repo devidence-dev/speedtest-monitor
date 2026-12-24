@@ -28,8 +28,14 @@ import {
 import type { ChartLine, SeriesColorToken, SeriesHue, XYPoint } from '../lib/dashboard';
 import { placeEndLabels } from '../lib/labels';
 import { THEME_CHANGE_EVENT } from '../lib/theme';
-import { buildTooltip, nearestTest, type TooltipPointInput } from '../lib/tooltip';
-import { ChartTooltip, type ChartTooltipState } from './ChartTooltip';
+import {
+    buildTooltip,
+    type ChartTooltipState,
+    itemsAtNearestTest,
+    sameTooltipState,
+    type TooltipPointInput,
+} from '../lib/tooltip';
+import { ChartTooltip } from './ChartTooltip';
 
 declare module 'chart.js' {
     interface InteractionModeMap {
@@ -46,16 +52,15 @@ Interaction.modes.nearestTest = (chart, event) => {
     if (target === undefined || !chart.isPointInArea(position)) {
         return [];
     }
-    const visible = chart.getSortedVisibleDatasetMetas().map((meta) => ({
-        meta,
-        points: chart.data.datasets[meta.index].data as XYPoint[],
-    }));
-    const moments = visible.flatMap(({ points }) => points.filter((point) => point.y !== null).map((point) => point.x));
-    const moment = nearestTest(moments, target, axis.min, axis.max);
-    return visible.flatMap(({ meta, points }): InteractionItem[] => {
-        const index = points.findIndex((point) => point.x === moment && point.y !== null);
-        return index < 0 ? [] : [{ element: meta.data[index], datasetIndex: meta.index, index }];
-    });
+    const metas = chart.getSortedVisibleDatasetMetas();
+    const lines = metas.map((meta) => chart.data.datasets[meta.index].data as XYPoint[]);
+    return itemsAtNearestTest(lines, target, axis.min, axis.max).map(
+        ({ line, index }): InteractionItem => ({
+            element: metas[line].data[index],
+            datasetIndex: metas[line].index,
+            index,
+        }),
+    );
 };
 
 export interface LineChartProps {
@@ -118,25 +123,6 @@ function captionPx(): number {
 
 function labelFont(): string {
     return `${captionPx()}px ${readToken('--font-ui')}`;
-}
-
-function sameTooltipState(a: ChartTooltipState | null, b: ChartTooltipState | null): boolean {
-    if (a === b) {
-        return true;
-    }
-    if (!a || !b) {
-        return false;
-    }
-    if (
-        a.x !== b.x ||
-        a.chartWidth !== b.chartWidth ||
-        a.plotTop !== b.plotTop ||
-        a.plotBottom !== b.plotBottom ||
-        a.timestampMs !== b.timestampMs
-    ) {
-        return false;
-    }
-    return JSON.stringify(a.content) === JSON.stringify(b.content);
 }
 
 function buildTooltipState(
@@ -217,6 +203,23 @@ function measureRightPadding(ctx: CanvasRenderingContext2D, lines: readonly Char
     return Math.min(maxWidth, MAX_END_LABEL_WIDTH);
 }
 
+function drawPointHalo(ctx: CanvasRenderingContext2D, x: number, y: number, color: string, opacity: number): void {
+    ctx.save();
+    ctx.fillStyle = color;
+    ctx.globalAlpha = opacity * 0.28;
+    ctx.beginPath();
+    ctx.arc(x, y, TIP_HALO_RADIUS, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.globalAlpha = opacity;
+    ctx.shadowColor = color;
+    ctx.shadowBlur = 16;
+    ctx.beginPath();
+    ctx.arc(x, y, TIP_RADIUS, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+}
+
 const activePointHaloPlugin: Plugin<'line'> = {
     id: 'activePointHalo',
     afterDatasetsDraw(chart) {
@@ -235,20 +238,7 @@ const activePointHaloPlugin: Plugin<'line'> = {
             if (!Number.isFinite(x) || !Number.isFinite(y)) {
                 continue;
             }
-            ctx.save();
-            ctx.fillStyle = color;
-            ctx.globalAlpha = 0.28;
-            ctx.beginPath();
-            ctx.arc(x, y, TIP_HALO_RADIUS, 0, Math.PI * 2);
-            ctx.fill();
-
-            ctx.globalAlpha = 1;
-            ctx.shadowColor = color;
-            ctx.shadowBlur = 16;
-            ctx.beginPath();
-            ctx.arc(x, y, TIP_RADIUS, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.restore();
+            drawPointHalo(ctx, x, y, color, 1);
         }
     },
 };
@@ -310,20 +300,7 @@ function drawRevealTip(
         return;
     }
 
-    ctx.save();
-    ctx.fillStyle = color;
-    ctx.globalAlpha = opacity * 0.28;
-    ctx.beginPath();
-    ctx.arc(interpolated.x, interpolated.y, TIP_HALO_RADIUS, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.globalAlpha = opacity;
-    ctx.shadowColor = color;
-    ctx.shadowBlur = 16;
-    ctx.beginPath();
-    ctx.arc(interpolated.x, interpolated.y, TIP_RADIUS, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
+    drawPointHalo(ctx, interpolated.x, interpolated.y, color, opacity);
 }
 
 function createRevealPlugin(

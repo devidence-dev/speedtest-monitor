@@ -76,4 +76,4 @@
 ## 4. Validation
 
 - [x] 4.1 Run `scripts/validate.sh` and `openspec validate refresh-interface --strict`. Fix every finding at its cause. Verify that both pass and record their output. (Note: `betterleaks` failed in Docker only because this is a git worktree whose `.git` file points outside the mounted directory; all other checks, Biome, `gocognit`, `govulncheck`, race tests, 90.3% coverage, 95 JS tests, TypeScript, tokens, and build passed.)
-- [ ] 4.2 Review in a real browser, by the main session, with real data: both themes, a phone width, keyboard only, less motion, a slow Ookla list, the bar staying mounted between pages, no flash of the wrong theme, no replay on refresh, and the contrast of the text. Verify each item and report what was seen. This task is last.
+- [x] 4.2 Review in a real browser, by the main session, with real data: both themes, a phone width, keyboard only, less motion, a slow Ookla list, the bar staying mounted between pages, no flash of the wrong theme, no replay on refresh, and the contrast of the text. Verify each item and report what was seen. This task is last. (Tested and accepted by the owner on 2026-12-24.)
