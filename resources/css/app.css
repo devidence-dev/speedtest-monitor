@@ -19,6 +19,7 @@
     --color-ink: var(--ink);
     --color-ink-soft: var(--ink-soft);
     --color-accent: var(--accent);
+    --color-on-accent: var(--on-accent);
     --color-danger: var(--danger);
     --color-hairline: var(--hairline);
 
@@ -27,6 +28,8 @@
     --color-glass-control: var(--glass-control);
     --color-glass-control-hover: var(--glass-control-hover);
     --color-glass-thumb: var(--glass-thumb);
+    --color-glass-well: var(--glass-well);
+    --color-glass-popover: var(--glass-popover);
     --color-glass-danger: var(--glass-danger);
 
     --color-rim: var(--rim);

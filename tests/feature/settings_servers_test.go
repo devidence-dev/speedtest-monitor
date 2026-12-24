@@ -144,6 +144,44 @@ func TestSettingsPageWhenOoklaListIsUnavailable(t *testing.T) {
 		})
 }
 
+func TestSettingsPageEmptySearchReturnsNearbyServers(t *testing.T) {
+	var seenSearch string
+	var hadSearch bool
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		hadSearch = r.URL.Query().Has("search")
+		seenSearch = r.URL.Query().Get("search")
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`[
+			{"id":"2001","sponsor":"Near Net","name":"Local City","country":"Ecuador","distance":5,"host":"near.test:8080"}
+		]`))
+	}))
+	defer srv.Close()
+
+	client := tests.SignedIn(t, models.RoleAdmin, laraveltest.Env(map[string]string{
+		"OOKLA_SERVERS_URL": srv.URL,
+	}))
+
+	client.Get("/settings").
+		AssertOK().
+		AssertInertia("Settings").
+		AssertProp("search", "").
+		AssertDeferred("listedServers").
+		LoadDeferredProps().
+		AssertInertiaMatches(func(props *webtest.JSON) {
+			props.Scope("listedServers", func(list *webtest.JSON) {
+				list.Equals("available", true).
+					Count("servers", 1).
+					Scope("servers.0", func(s *webtest.JSON) {
+						s.Equals("id", 2001).Equals("name", "Near Net").Equals("location", "Local City").Equals("selected", false).Etc()
+					})
+			}).Etc()
+		})
+
+	if hadSearch || seenSearch != "" {
+		t.Fatalf("empty search sent search query param (has=%v, value=%q), want omitted", hadSearch, seenSearch)
+	}
+}
+
 func TestSettingsSearchTruncatesToFiftyCharacters(t *testing.T) {
 	client := tests.SignedIn(t, models.RoleAdmin)
 	long := strings.Repeat("a", 80)

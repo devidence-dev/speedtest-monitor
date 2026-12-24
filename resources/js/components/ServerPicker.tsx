@@ -31,26 +31,32 @@ export function ServerPicker({ names, slots, onToggle }: Readonly<ServerPickerPr
     const full = !slots.includes(null);
 
     return (
-        <fieldset aria-label="Servers" className="flex flex-wrap items-center gap-2">
-            {[...names].map(([id, name]) => {
-                const tone = slotTone(slots, id);
-                return (
-                    <ToggleChip
-                        key={id}
-                        pressed={tone !== null}
-                        disabled={tone === null && full}
-                        onToggle={() => onToggle(id)}
-                        icon={<ToneSample tone={tone} />}
-                    >
-                        {name}
-                    </ToggleChip>
-                );
-            })}
+        <div className="flex flex-col items-start gap-1.5">
+            <fieldset
+                aria-label="Servers"
+                className="flex flex-wrap items-center gap-1 rounded-panel border border-rim bg-glass-well p-1"
+            >
+                <span className="hidden px-2.5 text-label font-semibold text-ink-soft sm:inline">Servers</span>
+                {[...names].map(([id, name]) => {
+                    const tone = slotTone(slots, id);
+                    return (
+                        <ToggleChip
+                            key={id}
+                            pressed={tone !== null}
+                            disabled={tone === null && full}
+                            onToggle={() => onToggle(id)}
+                            icon={<ToneSample tone={tone} />}
+                        >
+                            {name}
+                        </ToggleChip>
+                    );
+                })}
+            </fieldset>
             {full && names.size > MAX_VISIBLE_SERVERS ? (
                 <p className="text-caption text-ink-soft">
                     Up to {MAX_VISIBLE_SERVERS} servers at once. Turn one off to show another.
                 </p>
             ) : null}
-        </fieldset>
+        </div>
     );
 }

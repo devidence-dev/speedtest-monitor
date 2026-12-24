@@ -64,7 +64,8 @@
 .segmented[data-has-current="false"]::before {
     opacity: 0;
 }
-.segmented a {
+.segmented a,
+.segmented button {
     display: grid;
     place-items: center;
     min-height: 38px;
@@ -74,14 +75,23 @@
     font-weight: 600;
     color: var(--ink-soft);
     white-space: nowrap;
+    transition: color var(--motion-quick);
 }
 @media (min-width: 48rem) {
-    .segmented a {
+    .segmented a,
+    .segmented button {
         padding: 0 16px;
     }
 }
+.segmented-icons button {
+    width: 36px;
+    min-height: 36px;
+    padding: 0;
+}
 .segmented a[aria-current],
-.segmented a:hover {
+.segmented a:hover,
+.segmented button[aria-pressed="true"],
+.segmented button:hover {
     color: var(--ink);
 }
 
@@ -120,4 +130,68 @@
 .chart-plot {
     position: relative;
     height: 270px;
+}
+
+.status-dot {
+    width: 8px;
+    height: 8px;
+    flex: none;
+    border-radius: var(--radius-round);
+    background: var(--accent);
+}
+.status-dot-live {
+    animation: pulse-dot 1.2s ease-in-out infinite;
+}
+
+.panel-sweep {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border-radius: inherit;
+    pointer-events: none;
+}
+.panel-sweep > span {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 3px;
+    width: 34%;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    animation: sweep-line 1.5s ease-in-out infinite;
+}
+
+@keyframes pulse-dot {
+    50% {
+        opacity: 0.3;
+        transform: scale(0.8);
+    }
+}
+
+@keyframes sweep-line {
+    from {
+        transform: translateX(-100%);
+    }
+    to {
+        transform: translateX(300%);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .status-dot-live,
+    .panel-sweep > span {
+        animation: none;
+    }
+}
+
+.settings-section {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    align-items: start;
+}
+@media (min-width: 48rem) {
+    .settings-section {
+        grid-template-columns: 260px minmax(0, 1fr);
+        gap: 28px;
+    }
 }

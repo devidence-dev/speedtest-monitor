@@ -1,6 +1,13 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { buildTimeZoneOptions, CUSTOM_SCHEDULE, presetForExpression, SCHEDULE_PRESETS } from './schedule.ts';
+import {
+    buildTimeZoneOptions,
+    CUSTOM_SCHEDULE,
+    isRetentionDirty,
+    isScheduleDirty,
+    presetForExpression,
+    SCHEDULE_PRESETS,
+} from './schedule.ts';
 
 describe('schedule presets', () => {
     it('defines the expected cron expressions in order', () => {
@@ -38,5 +45,25 @@ describe('buildTimeZoneOptions', () => {
             options.map((option) => option.value),
             ['America/New_York', 'UTC'],
         );
+    });
+});
+
+describe('dirty checks', () => {
+    it('detects schedule changes and returns to unchanged when restored', () => {
+        assert.equal(isScheduleDirty('0 * * * *', 'UTC', '0 * * * *', 'UTC'), false);
+        assert.equal(isScheduleDirty(' 0 * * * * ', 'UTC', '0 * * * *', 'UTC'), false);
+        assert.equal(isScheduleDirty('*/30 * * * *', 'UTC', '0 * * * *', 'UTC'), true);
+        assert.equal(isScheduleDirty('0 * * * *', 'America/Guayaquil', '0 * * * *', 'UTC'), true);
+        assert.equal(isScheduleDirty('0 * * * *', 'UTC', '0 * * * *', 'UTC'), false);
+    });
+
+    it('detects retention changes and returns to unchanged when restored', () => {
+        assert.equal(isRetentionDirty('keep', '90', null), false);
+        assert.equal(isRetentionDirty('days', '90', null), true);
+        assert.equal(isRetentionDirty('keep', '90', 90), true);
+        assert.equal(isRetentionDirty('days', '90', 90), false);
+        assert.equal(isRetentionDirty('days', ' 90 ', 90), false);
+        assert.equal(isRetentionDirty('days', '30', 90), true);
+        assert.equal(isRetentionDirty('days', '90', 90), false);
     });
 });

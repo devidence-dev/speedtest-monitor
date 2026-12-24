@@ -39,3 +39,22 @@ export function buildTimeZoneOptions(savedTimeZone: string, supported?: readonly
     }
     return [...zones].sort((a, b) => a.localeCompare(b)).map((zone) => ({ value: zone, label: zone }));
 }
+
+export function isScheduleDirty(
+    currentExpression: string,
+    currentTimezone: string,
+    savedExpression: string,
+    savedTimezone: string,
+): boolean {
+    return currentExpression.trim() !== savedExpression || currentTimezone !== savedTimezone;
+}
+
+export function isRetentionDirty(mode: 'keep' | 'days', daysText: string, savedDays: number | null): boolean {
+    if (mode === 'keep') {
+        return savedDays !== null;
+    }
+    if (savedDays === null) {
+        return true;
+    }
+    return daysText.trim() !== String(savedDays);
+}

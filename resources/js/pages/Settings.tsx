@@ -2,7 +2,7 @@ import { Head } from '@inertiajs/react';
 import { type RetentionConfirmation, RetentionSettingsPanel } from '../components/RetentionSettingsPanel';
 import { ScheduleSettingsPanel, type ScheduleSummary } from '../components/ScheduleSettingsPanel';
 import { type ListedServers, ServersSettingsPanel, type SettingsServerRow } from '../components/ServersSettingsPanel';
-import { AppLayout } from '../layouts/AppLayout';
+import { EnterSection } from '../components/ui/EnterSection';
 
 export interface SettingsProps {
     servers: SettingsServerRow[];
@@ -24,18 +24,24 @@ export default function Settings({
     retentionConfirmation,
 }: Readonly<SettingsProps>) {
     return (
-        <AppLayout current="settings">
+        <div className="flex flex-col gap-6">
             <Head title="Settings — Speedtest Monitor" />
-            <h1 className="sr-only">Settings</h1>
+            <h1 className="pt-1 text-heading font-bold tracking-tight text-ink">Settings</h1>
 
-            <ServersSettingsPanel
-                servers={servers}
-                maxServers={maxServers}
-                search={search}
-                listedServers={listedServers}
-            />
-            <ScheduleSettingsPanel schedule={schedule} />
-            <RetentionSettingsPanel retentionDays={retentionDays} retentionConfirmation={retentionConfirmation} />
-        </AppLayout>
+            <EnterSection index={0}>
+                <ServersSettingsPanel
+                    servers={servers}
+                    maxServers={maxServers}
+                    search={search}
+                    listedServers={listedServers}
+                />
+            </EnterSection>
+            <EnterSection index={1}>
+                <ScheduleSettingsPanel schedule={schedule} />
+            </EnterSection>
+            <EnterSection index={2}>
+                <RetentionSettingsPanel retentionDays={retentionDays} retentionConfirmation={retentionConfirmation} />
+            </EnterSection>
+        </div>
     );
 }

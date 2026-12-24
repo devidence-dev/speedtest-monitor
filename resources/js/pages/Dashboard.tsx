@@ -1,14 +1,16 @@
 import { Head, Link, router, usePage } from '@inertiajs/react';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useReducedMotion } from 'motion/react';
+import { type ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
 import { FailureNotice } from '../components/FailureNotice';
 import { SeriesPanel } from '../components/SeriesPanel';
 import { ServerPicker } from '../components/ServerPicker';
-import { StatTile } from '../components/StatTile';
+import { AnimatedNumber } from '../components/ui/AnimatedNumber';
+import { Badge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
+import { EnterSection } from '../components/ui/EnterSection';
 import { GlassPanel } from '../components/ui/GlassPanel';
 import { SegmentedControl } from '../components/ui/SegmentedControl';
 import { Select } from '../components/ui/Select';
-import { AppLayout } from '../layouts/AppLayout';
 import {
     dashboardHref,
     describeStatus,
@@ -45,20 +47,21 @@ export interface DashboardProps {
     points: ChartPoint[];
 }
 
-function StatusText({
+function StatusChip({
     running,
     nextTestAt,
     timezone,
     nowMs,
-}: Readonly<Pick<DashboardProps, 'running' | 'nextTestAt' | 'timezone'> & { nowMs: number }>) {
+    reduceMotion,
+}: Readonly<Pick<DashboardProps, 'running' | 'nextTestAt' | 'timezone'> & { nowMs: number; reduceMotion: boolean }>) {
     const status = describeStatus(running, nextTestAt, timezone, nowMs);
-    if (status.value === null) {
-        return <>{status.label}</>;
-    }
+    const dotClass = running && !reduceMotion ? 'status-dot status-dot-live' : 'status-dot';
     return (
-        <>
-            {status.label} <b className="font-semibold text-ink">{status.value}</b>
-        </>
+        <Badge tone="well">
+            <span className={dotClass} aria-hidden="true" />
+            {status.label}
+            {status.value ? <strong className="font-semibold tabular-nums text-ink">{status.value}</strong> : null}
+        </Badge>
     );
 }
 
@@ -70,44 +73,35 @@ function formatMsValue(value: number): string {
     return `${formatLatency(value)} ms`;
 }
 
-interface DashboardChartsProps {
-    points: ChartPoint[];
-    range: TimeRange;
-    timezone: string;
-    nowMs: number;
-    slots: ServerSlots;
-    names: ReadonlyMap<number, string>;
+interface MetricItemProps {
+    label: string;
+    value: number | null;
+    format: (value: number) => string;
+    unit: string;
+    colorToken?: string;
+    className?: string;
 }
 
-function DashboardCharts({ points, range, timezone, nowMs, slots, names }: Readonly<DashboardChartsProps>) {
-    const { startMs, endMs } = useMemo(() => rangeWindow(range, nowMs), [range, nowMs]);
-    const ticks = useMemo(() => buildAxisTicks(startMs, endMs, range, timezone), [startMs, endMs, range, timezone]);
-    const formatTick = useCallback(
-        (ms: number) => (range === '24h' ? formatTime(ms, timezone) : formatDate(ms, timezone)),
-        [range, timezone],
-    );
-    const formatTooltipTitle = useCallback((ms: number) => formatDateTime(ms, timezone), [timezone]);
-    const shared = { points, slots, names, startMs, endMs, ticks, formatTick, formatTooltipTitle };
-
+function MetricItem({ label, value, format, unit, colorToken, className }: Readonly<MetricItemProps>) {
     return (
-        <>
-            <SeriesPanel
-                {...shared}
-                title="Speed"
-                unit="Mbps"
-                definitions={SPEED_SERIES_DEFS}
-                storageKey={SPEED_SERIES_KEY}
-                formatValue={formatMbpsValue}
-            />
-            <SeriesPanel
-                {...shared}
-                title="Latency"
-                unit="ms"
-                definitions={LATENCY_SERIES_DEFS}
-                storageKey={LATENCY_SERIES_KEY}
-                formatValue={formatMsValue}
-            />
-        </>
+        <div className={['flex flex-col gap-1', className ?? ''].filter(Boolean).join(' ')}>
+            <dt className="flex items-center gap-2 text-label font-medium text-ink-soft">
+                {colorToken ? (
+                    <span
+                        className="h-2 w-2 shrink-0 rounded-round"
+                        style={{ backgroundColor: `var(${colorToken})` }}
+                        aria-hidden="true"
+                    />
+                ) : null}
+                {label}
+            </dt>
+            <dd className="text-figure font-bold leading-tight tracking-tight tabular-nums text-ink">
+                <AnimatedNumber value={value} format={format} />
+                {value === null ? null : (
+                    <small className="ml-1 text-body font-medium tracking-normal text-ink-soft">{unit}</small>
+                )}
+            </dd>
+        </div>
     );
 }
 
@@ -132,25 +126,169 @@ function ManualTestControls({
 }: Readonly<ManualTestControlsProps>) {
     const busy = running || starting;
     return (
-        <div className="flex flex-wrap items-center gap-2">
-            {options.length > 0 ? (
-                <Select
-                    label="Server for manual test"
-                    value={serverId}
-                    options={options}
-                    disabled={busy}
-                    onChange={onServerChange}
-                />
-            ) : null}
-            <Button disabled={busy} onClick={onStart} className="whitespace-nowrap">
-                {busy ? 'Testing…' : 'Test now'}
-            </Button>
+        <div className="flex w-full flex-col gap-2 sm:w-auto sm:items-end">
+            <div className="flex w-full items-center gap-2 sm:w-auto">
+                {options.length > 0 ? (
+                    <Select
+                        label="Server for manual test"
+                        value={serverId}
+                        options={options}
+                        disabled={busy}
+                        onChange={onServerChange}
+                        className="grow sm:grow-0"
+                    />
+                ) : null}
+                <Button tone="primary" disabled={busy} onClick={onStart} className="shrink-0 whitespace-nowrap">
+                    {busy ? 'Testing…' : 'Test now'}
+                </Button>
+            </div>
             {error ? (
                 <p role="alert" className="text-caption font-medium text-danger">
                     {error}
                 </p>
             ) : null}
         </div>
+    );
+}
+
+interface LatestTestPanelProps {
+    latest: Result | null;
+    running: boolean;
+    nextTestAt: string | null;
+    timezone: string;
+    nowMs: number;
+    reduceMotion: boolean;
+    testControls: ReactNode;
+}
+
+function LatestTestPanel({
+    latest,
+    running,
+    nextTestAt,
+    timezone,
+    nowMs,
+    reduceMotion,
+    testControls,
+}: Readonly<LatestTestPanelProps>) {
+    return (
+        <GlassPanel className="relative overflow-hidden p-4 md:p-5">
+            {running && !reduceMotion ? (
+                <div className="panel-sweep" aria-hidden="true">
+                    <span />
+                </div>
+            ) : null}
+
+            <div className="flex flex-wrap items-start justify-between gap-4">
+                <div className="flex min-w-0 flex-col gap-2">
+                    <h1 className="text-heading font-bold tracking-tight text-ink">Latest test</h1>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                        {latest ? (
+                            <>
+                                <Badge tone="well">
+                                    <strong className="font-semibold tabular-nums text-ink">
+                                        {formatDateTime(latest.started_at, timezone)}
+                                    </strong>
+                                </Badge>
+                                <Badge tone="well" className="max-w-full min-w-0" title={formatServer(latest.server)}>
+                                    <span className="truncate">{formatServer(latest.server)}</span>
+                                </Badge>
+                            </>
+                        ) : null}
+                        <StatusChip
+                            running={running}
+                            nextTestAt={nextTestAt}
+                            timezone={timezone}
+                            nowMs={nowMs}
+                            reduceMotion={reduceMotion}
+                        />
+                    </div>
+                </div>
+                {testControls}
+            </div>
+
+            {latest ? (
+                <dl className="mt-5 grid grid-cols-2 gap-y-4 border-t border-hairline pt-4 md:grid-cols-4 md:gap-y-0">
+                    <MetricItem
+                        label="Download"
+                        value={latest.download_bps}
+                        format={formatSpeed}
+                        unit="Mbps"
+                        colorToken="--series-download-1"
+                        className="pr-4 md:pr-6"
+                    />
+                    <MetricItem
+                        label="Upload"
+                        value={latest.upload_bps}
+                        format={formatSpeed}
+                        unit="Mbps"
+                        colorToken="--series-upload-1"
+                        className="border-l border-hairline pl-4 md:px-6"
+                    />
+                    <MetricItem
+                        label="Ping"
+                        value={latest.ping_ms}
+                        format={formatLatency}
+                        unit="ms"
+                        colorToken="--series-ping-1"
+                        className="pr-4 md:border-l md:border-hairline md:px-6"
+                    />
+                    <MetricItem
+                        label="Packet loss"
+                        value={latest.packet_loss}
+                        format={formatPercent}
+                        unit="%"
+                        className="border-l border-hairline pl-4 md:pl-6"
+                    />
+                </dl>
+            ) : (
+                <p className="mt-4 border-t border-hairline pt-4 text-label text-ink-soft">No results yet.</p>
+            )}
+        </GlassPanel>
+    );
+}
+
+interface DashboardChartsProps {
+    points: ChartPoint[];
+    range: TimeRange;
+    timezone: string;
+    nowMs: number;
+    slots: ServerSlots;
+    names: ReadonlyMap<number, string>;
+}
+
+function DashboardCharts({ points, range, timezone, nowMs, slots, names }: Readonly<DashboardChartsProps>) {
+    const { startMs, endMs } = useMemo(() => rangeWindow(range, nowMs), [range, nowMs]);
+    const ticks = useMemo(() => buildAxisTicks(startMs, endMs, range, timezone), [startMs, endMs, range, timezone]);
+    const formatTick = useCallback(
+        (ms: number) => (range === '24h' ? formatTime(ms, timezone) : formatDate(ms, timezone)),
+        [range, timezone],
+    );
+    const formatTooltipTitle = useCallback((ms: number) => formatDateTime(ms, timezone), [timezone]);
+    const shared = { points, slots, names, startMs, endMs, ticks, formatTick, formatTooltipTitle, revealKey: range };
+
+    return (
+        <>
+            <EnterSection index={2}>
+                <SeriesPanel
+                    {...shared}
+                    title="Speed"
+                    unit="Mbps"
+                    definitions={SPEED_SERIES_DEFS}
+                    storageKey={SPEED_SERIES_KEY}
+                    formatValue={formatMbpsValue}
+                />
+            </EnterSection>
+            <EnterSection index={3}>
+                <SeriesPanel
+                    {...shared}
+                    title="Latency"
+                    unit="ms"
+                    definitions={LATENCY_SERIES_DEFS}
+                    storageKey={LATENCY_SERIES_KEY}
+                    formatValue={formatMsValue}
+                />
+            </EnterSection>
+        </>
     );
 }
 
@@ -167,6 +305,7 @@ export default function Dashboard({
 }: Readonly<DashboardProps>) {
     const { auth } = usePage<SharedAuthProps>().props;
     const isAdmin = auth?.user?.role === 'admin';
+    const reduceMotion = useReducedMotion() ?? false;
 
     // usePoll keeps the interval it was mounted with.
     useEffect(() => {
@@ -226,9 +365,6 @@ export default function Dashboard({
         });
     };
 
-    const hasAnyResult = latest !== null || failure !== null || points.length > 0;
-    const status = <StatusText running={running} nextTestAt={nextTestAt} timezone={timezone} nowMs={nowMs} />;
-
     const testControls = isAdmin ? (
         <ManualTestControls
             running={running}
@@ -245,59 +381,38 @@ export default function Dashboard({
     ) : null;
 
     return (
-        <AppLayout current="dashboard" status={status}>
+        <>
             <Head title="Dashboard — Speedtest Monitor" />
-            <h1 className="sr-only">Dashboard</h1>
 
             {failure ? (
                 <FailureNotice date={formatDateTime(failure.started_at, timezone)} message={failure.error} />
             ) : null}
 
-            {!hasAnyResult ? (
-                <GlassPanel className="p-5">
-                    <p className="text-ink-soft">No results yet.</p>
-                </GlassPanel>
-            ) : null}
-
-            {!latest && testControls ? <div className="flex justify-end">{testControls}</div> : null}
+            <EnterSection index={0}>
+                <LatestTestPanel
+                    latest={latest}
+                    running={running}
+                    nextTestAt={nextTestAt}
+                    timezone={timezone}
+                    nowMs={nowMs}
+                    reduceMotion={reduceMotion}
+                    testControls={testControls}
+                />
+            </EnterSection>
 
             {latest ? (
                 <>
-                    <dl className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
-                        <StatTile
-                            label="Download"
-                            value={formatSpeed(latest.download_bps)}
-                            unit="Mbps"
-                            colorToken="--series-download-1"
-                        />
-                        <StatTile
-                            label="Upload"
-                            value={formatSpeed(latest.upload_bps)}
-                            unit="Mbps"
-                            colorToken="--series-upload-1"
-                        />
-                        <StatTile
-                            label="Ping"
-                            value={formatLatency(latest.ping_ms)}
-                            unit="ms"
-                            colorToken="--series-ping-1"
-                        />
-                        <StatTile label="Packet loss" value={formatPercent(latest.packet_loss)} unit="%" />
-                    </dl>
-
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                        <p className="text-label text-ink-soft">
-                            Latest completed test: {formatDateTime(latest.started_at, timezone)},{' '}
-                            {formatServer(latest.server)}
-                        </p>
-                        <div className="flex max-w-full flex-wrap items-center gap-3">
-                            {testControls}
-                            {names.size > 0 ? (
-                                <ServerPicker names={names} slots={slots} onToggle={handleServerToggle} />
-                            ) : null}
+                    <EnterSection index={1}>
+                        <div className="flex flex-wrap items-center justify-between gap-3">
+                            <div>
+                                {names.size > 0 ? (
+                                    <ServerPicker names={names} slots={slots} onToggle={handleServerToggle} />
+                                ) : null}
+                            </div>
                             <SegmentedControl
                                 label="Time range"
                                 keepsPlace
+                                className="w-full sm:w-auto"
                                 items={[
                                     { href: dashboardHref('24h'), label: '24 hours', current: range === '24h' },
                                     { href: dashboardHref('week'), label: 'Week', current: range === 'week' },
@@ -305,7 +420,7 @@ export default function Dashboard({
                                 ]}
                             />
                         </div>
-                    </div>
+                    </EnterSection>
 
                     <DashboardCharts
                         points={points}
@@ -323,6 +438,6 @@ export default function Dashboard({
                     </p>
                 </>
             ) : null}
-        </AppLayout>
+        </>
     );
 }

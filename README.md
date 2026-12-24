@@ -6,7 +6,9 @@ Decisions and their reasons are in [docs/adr](docs/adr/README.md).
 
 ## Status
 
-Working: Authelia OIDC login with group-based roles (`admin` / `user`), scheduled and manual tests, one at a time, saved with their measurements or their error, importing history from a Speedtest Tracker SQLite database, the dashboard (`/`), the paginated results history (`/results`), and the administration settings page (`/settings`).
+Working: Authelia OIDC login with group-based roles (`admin` / `user`), scheduled and manual tests, one at a time, saved with their measurements or their error, importing history from a Speedtest Tracker SQLite database, the dashboard (`/`), the paginated results history (`/results`) with a date filter, and the administration settings page (`/settings`).
+
+The theme follows the device, and the switch in the bar sets light or dark for that browser.
 
 ## Administration
 

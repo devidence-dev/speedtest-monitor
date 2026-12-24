@@ -12,6 +12,7 @@ import {
 import { useEffect, useRef } from 'react';
 import type { ChartLine, XYPoint } from '../lib/dashboard';
 import { placeEndLabels } from '../lib/labels';
+import { THEME_CHANGE_EVENT } from '../lib/theme';
 
 Chart.register(LineController, LineElement, PointElement, LinearScale, Tooltip);
 
@@ -330,6 +331,7 @@ export function LineChart({
 
         const media = window.matchMedia('(prefers-color-scheme: dark)');
         media.addEventListener('change', draw);
+        window.addEventListener(THEME_CHANGE_EVENT, draw);
 
         const observer =
             typeof ResizeObserver === 'undefined'
@@ -350,6 +352,7 @@ export function LineChart({
 
         return () => {
             media.removeEventListener('change', draw);
+            window.removeEventListener(THEME_CHANGE_EVENT, draw);
             observer?.disconnect();
             chart?.destroy();
         };
