@@ -128,16 +128,16 @@
     --series-ping-3: light-dark(#2dbb9f, #03755d);
 
     /* Glass */
-    --glass-panel: light-dark(rgb(255 255 255 / 0.54), rgb(8 17 34 / 0.6));
-    --glass-bar: light-dark(rgb(255 255 255 / 0.46), rgb(12 23 44 / 0.5));
+    --glass-panel: light-dark(rgb(255 255 255 / 0.54), rgb(16 19 25 / 0.6));
+    --glass-bar: light-dark(rgb(255 255 255 / 0.46), rgb(22 26 33 / 0.5));
     --glass-control: light-dark(rgb(255 255 255 / 0.5), rgb(90 115 150 / 0.07));
     --glass-control-hover: light-dark(rgb(255 255 255 / 0.78), rgb(90 115 150 / 0.14));
     --glass-thumb: light-dark(rgb(255 255 255 / 0.92), rgb(70 105 160 / 0.17));
     --glass-well: light-dark(rgb(30 95 160 / 0.09), rgb(0 0 0 / 0.24));
-    --glass-popover: light-dark(rgb(238 247 255 / 0.8), rgb(11 21 40 / 0.78));
+    --glass-popover: light-dark(rgb(238 247 255 / 0.8), rgb(18 22 29 / 0.78));
     --glass-hover: light-dark(rgb(20 100 215 / 0.11), rgb(150 185 235 / 0.13));
     --glass-danger: light-dark(rgb(255 255 255 / 0.54), rgb(255 69 58 / 0.18));
-    --glass-saturate: 1.9;
+    --glass-saturate: 1.4;
 
     /* Silver rim: panels, bar, popovers */
     --rim: light-dark(rgb(255 255 255 / 0.55), rgb(214 224 236 / 0.1));
@@ -165,13 +165,13 @@
     --primary-off: light-dark(rgb(20 100 215 / 0.12), rgb(20 100 225 / 0.16));
     --primary-ink: #ffffff;
     --primary-rim: rgb(120 190 255 / 0.6);
-    --primary-glow: rgb(110 185 255 / 0.55);
-    --primary-drop: rgb(20 110 255 / 0.75);
+    --primary-glow: rgb(110 185 255 / 0.3);
+    --primary-drop: rgb(20 110 255 / 0.5);
     --primary-active-rim: rgb(150 205 255 / 0.8);
     --primary-active-glow: rgb(130 195 255 / 0.7);
     --primary-off-rim: light-dark(rgb(255 255 255 / 0.6), rgb(110 175 255 / 0.18));
-    --lit-cyan: #38c6ff;
-    --lit-indigo: light-dark(#7f8cff, #4a5cff);
+    --lit-cyan: rgb(56 198 255 / 0.4);
+    --lit-indigo: light-dark(rgb(127 140 255 / 0.4), rgb(74 92 255 / 0.4));
 
     /* Danger button and notice (Delete and save, Remove, alerts) */
     --danger-fill: light-dark(rgb(212 0 34 / 0.88), rgb(234 24 48 / 0.84));
