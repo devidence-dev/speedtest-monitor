@@ -105,6 +105,18 @@
 
     /* Ink */
     --ink: light-dark(#0f1d2b, #f4f6f9);
+    --logo-main: light-dark(#0b1b25, #f2f7fb);
+    --logo-sub: light-dark(#334c5a, #9fb6c6);
+    /* Publisher wordmark gradients (same in both themes) */
+    --logo-blue-start: #0d8cff;
+    --logo-blue-mid: #0a84ff;
+    --logo-blue-end: #2d9bff;
+    --logo-stem-start: #28d6e6;
+    --logo-stem-mid: #14b8f3;
+    --logo-stem-end: #1565ff;
+    --logo-dot-core: #66f0ff;
+    --logo-dot-mid: #1fc8ee;
+    --logo-dot-edge: #1995ff;
     --ink-soft: light-dark(#40566b, #aeb8c4);
     --ink-ground: light-dark(#1c3145, #cdd7e2);
     --accent: light-dark(#0a5cb5, #64d2ff);

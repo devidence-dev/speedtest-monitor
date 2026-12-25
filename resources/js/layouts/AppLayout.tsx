@@ -1,5 +1,6 @@
 import { Form, usePage } from '@inertiajs/react';
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
+import { PublisherLogo } from '../components/PublisherLogo';
 import { Button } from '../components/ui/Button';
 import { GlassBar } from '../components/ui/GlassBar';
 import { Popover } from '../components/ui/Popover';
@@ -179,18 +180,24 @@ export function AppLayout({ children }: Readonly<AppLayoutProps>) {
         <>
             <div className="lights-layer" aria-hidden="true" style={{ backgroundImage: lights }} />
             <div className="page-shell flex flex-col gap-5 px-3 pt-3 pb-8 md:px-5 md:pt-5 md:pb-12">
-                <GlassBar className="flex-wrap justify-between gap-3 rounded-panel p-2 md:flex-nowrap md:rounded-round md:p-1.5 md:pl-5">
+                <GlassBar className="flex-wrap justify-between gap-2 rounded-panel p-2 md:flex-nowrap md:rounded-round md:px-4 md:py-1.5">
                     {/* The brand and the tools share the free room equally, so the navigation stands in the middle. */}
-                    <strong className="whitespace-nowrap pl-2 tracking-tight md:flex-1 md:pl-0">
-                        Speedtest<span className="hidden lg:inline"> Monitor</span>
+                    <strong className="flex items-center gap-1 whitespace-nowrap text-label tracking-tight sm:gap-2 sm:text-body md:flex-1">
+                        <img src="/favicon.svg" alt="" className="size-6 sm:size-8" />
+                        <span>
+                            Speedtest<span className="brand-tight:sr-only"> Monitor</span>
+                        </span>
                     </strong>
-                    <div className="flex items-center gap-2 md:order-3 md:flex-1 md:justify-end">
+                    <div className="flex items-center gap-2 md:order-3 md:min-w-max md:flex-1 md:justify-end">
                         <ThemeSwitch />
                         {user ? <AccountMenu user={user} component={page.component} /> : null}
                     </div>
                     <SegmentedControl bare label="Pages" items={navItems} className="w-full md:order-2 md:w-auto" />
                 </GlassBar>
                 <main className="flex flex-col gap-5">{children}</main>
+                <footer>
+                    <PublisherLogo />
+                </footer>
             </div>
         </>
     );

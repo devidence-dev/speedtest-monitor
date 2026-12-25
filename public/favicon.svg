@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+    <title>Speedtest Monitor</title>
+    <defs>
+        <linearGradient id="dial" x1="8" y1="10" x2="53" y2="54" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#13d9e5"/>
+            <stop offset=".5" stop-color="#118cf5"/>
+            <stop offset="1" stop-color="#164fef"/>
+        </linearGradient>
+    </defs>
+    <g fill="none" stroke="url(#dial)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20 54q-7 0-11-12a24 24 0 1 1 46-1q-3 13-14 13Z"/>
+        <path d="M20 42h5q4 0 7-4l10-13"/>
+    </g>
+</svg>

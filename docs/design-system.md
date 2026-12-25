@@ -8,6 +8,21 @@ Read this before adding a token, CSS class, primitive, or shared component. Ever
 - Source of truth for Tailwind mappings: `resources/css/app.css`
 - Source of truth for Motion timings: `resources/js/lib/motion.ts`
 
+## Product identity
+
+The closed dial in [public/favicon.svg](../public/favicon.svg) is the master artwork. Keep the rising trace separate from the bottom rim. It sits next to the product name in the header and above the sign-in heading. Both images use empty alt text because the adjacent text names the product. See [ADR 0013](adr/0013-product-identity.md).
+
+Center each export on a square canvas. Scale the entire 64-unit viewBox, including its margins. Use the navy dark ground for launcher backgrounds.
+
+| Asset under `public/` | Size in pixels | Artwork |
+| --- | --- | --- |
+| `favicon.ico` | 16, 32, 48 | Full size, transparent |
+| `apple-touch-icon.png` | 180 | 80%, opaque square |
+| `icons/monitor-192.png`, `icons/monitor-512.png` | 192, 512 | 80%, rounded background with a radius of 15 viewBox units |
+| `icons/monitor-maskable-512.png` | 512 | 72%, opaque square with the dial inside the central 80% diameter circle |
+
+The root view links both favicons, the touch icon and [the web app manifest](../public/manifest.webmanifest).
+
 ## 1. The four layers
 
 The interface is organized in four layers. **A layer uses only the layers below it.**
@@ -54,6 +69,8 @@ Text, semantic status colors, and hairline dividers.
 | Token | When to use it | Tailwind utility |
 | --- | --- | --- |
 | `--ink` | Primary foreground text. | `text-ink`, `bg-ink`, `border-ink` |
+| `--logo-main`, `--logo-sub` | Main lettering and domain suffix in the devidence.dev wordmark, from the automation-hub report. | — |
+| `--logo-blue-*`, `--logo-stem-*`, `--logo-dot-*` | Gradient stops of the devidence.dev wordmark (blue letters, the stem and dot of the i). Same in both themes. | — |
 | `--ink-soft` | Secondary/muted text, placeholders, chart axis labels, and icons. | `text-ink-soft` |
 | `--ink-ground` | Text sitting directly on the page ground (e.g., settings descriptions, dashboard history link). | `text-ink-ground` |
 | `--accent` | Focus rings, active option checks, inline links, active sweep line, and fallback dot/chip color. | `text-accent`, `border-accent` |
@@ -278,6 +295,7 @@ Every primitive is domain-free and styles itself with tokens and recipes from `r
 - `FailureNotice.tsx` — Danger banner announcing the most recent failed speed test. Uses `GlassPanel`.
 - `LineChart.tsx` — Chart.js line chart with token-resolved colors, active point halo, end labels, custom left-to-right reveal plugin (Chart.js `animation: false`), an `external` tooltip handler feeding `ChartTooltip`, and its own `nearestTest` interaction mode, which skips the end points of the averages.
 - `Pagination.tsx` — Previous / page counter / Next navigation bar. Uses `ButtonLink`.
+- `PublisherLogo.tsx` — Accessible devidence.dev credit below sign-in and in the shared footer. It inlines the wordmark SVG paths and gradients (no external file: WebKit does not resolve gradients in an external `<use>`), sourced from `automation-hub/internal/services/depreport/assets/logo.svg`. The lettering inherits the report's theme colors through the two logo tokens.
 - `ResultsTable.tsx` — Day-grouped speed test history tables in one horizontal scroll container with aligned fixed columns, status icons, manual trigger pills, and download/upload speed bars scaled to the page maximum. Uses `Badge`, `Dot`, and `lib/results.ts`. Its layout is in `resources/css/layout.css`: `.results-scroll`, `.results-table` (with `.results-col-*`, `.results-num`, `.results-error`), and `.speed-meter` (with `-track`, `-fill`, `-value`, and `-download` / `-upload` for the color).
 - `RetentionSettingsPanel.tsx` — Retention policy form (`keep` vs `days`) with two-step deletion confirmation. Uses `SettingsSection`, `Button`, `FieldError`, `SegmentedControl`, `TextField`.
 - `ScheduleSettingsPanel.tsx` — Schedule frequency/time zone/cron form with next-test summary `<dl>`. Uses `SettingsSection`, `Button`, `Select`, `TextField`.

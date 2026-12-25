@@ -1,0 +1,14 @@
+{
+    "name": "Speedtest Monitor",
+    "short_name": "Speedtest",
+    "start_url": "/",
+    "scope": "/",
+    "display": "standalone",
+    "theme_color": "#060e16",
+    "background_color": "#060e16",
+    "icons": [
+        { "src": "/icons/monitor-192.png", "sizes": "192x192", "type": "image/png" },
+        { "src": "/icons/monitor-512.png", "sizes": "512x512", "type": "image/png" },
+        { "src": "/icons/monitor-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    ]
+}

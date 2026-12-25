@@ -1,4 +1,5 @@
 import { Head } from '@inertiajs/react';
+import { PublisherLogo } from '../components/PublisherLogo';
 import { ButtonLink } from '../components/ui/ButtonLink';
 import { GlassPanel } from '../components/ui/GlassPanel';
 
@@ -14,9 +15,10 @@ export default function Login({ configured, status, autheliaLogoutURL }: Readonl
     return (
         <div className="flex min-h-screen items-center justify-center px-4 py-12 text-ink">
             <Head title="Sign in — Speedtest Monitor" />
-            <main className="w-full max-w-md">
+            <main className="flex w-full max-w-md flex-col gap-5">
                 <GlassPanel className="flex flex-col gap-5 p-6 text-center md:p-8">
                     <div className="flex flex-col gap-2">
+                        <img src="/favicon.svg" alt="" width="64" height="64" className="mx-auto" />
                         <h1 className="text-heading font-bold tracking-tight">Speedtest Monitor</h1>
                         <p className="text-label text-ink-soft">
                             Sign in with your Authelia account to view connection history.
@@ -50,6 +52,7 @@ export default function Login({ configured, status, autheliaLogoutURL }: Readonl
                         </div>
                     ) : null}
                 </GlassPanel>
+                <PublisherLogo />
             </main>
         </div>
     );

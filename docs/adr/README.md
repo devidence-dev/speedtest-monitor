@@ -18,3 +18,4 @@ Statuses: **Accepted** (confirmed), **Proposed** (needs confirmation or testing)
 | [0010](0010-ookla-server-list.md) | Find servers through Ookla's public list | Accepted |
 | [0011](0011-production-image.md) | Private distroless image with the official Ookla CLI | Accepted |
 | [0012](0012-motion-library.md) | Motion library for the interface, pinned to 15.0.3 | Accepted |
+| [0013](0013-product-identity.md) | Product and publisher identity | Accepted |

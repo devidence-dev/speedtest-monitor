@@ -7,6 +7,13 @@
 @source "../js";
 @source not "../../storage";
 
+/* Widths where the header has no room for the full product name: small phones, and just above the one-row bar. */
+@custom-variant brand-tight {
+    @media (width < 24rem), (width >= 48rem) and (width < 55rem) {
+        @slot;
+    }
+}
+
 /* Some names repeat those of tokens.css, which wins because it is outside any layer. */
 @theme inline {
     --color-*: initial;
